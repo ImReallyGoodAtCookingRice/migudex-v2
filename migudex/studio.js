@@ -98,5 +98,11 @@ document.addEventListener("migu:motion", () => {
   syncStudio();
   playSticker($("#miku-encore img"), $("#miku-studio").open);
 });
+// Home links directly to the same studio used by the Pokédex button.
+function openLinkedStudio() {
+  if (location.hash === "#miku-studio" && !$("#miku-studio").open) $("#studio-open").click();
+}
+window.addEventListener("hashchange", openLinkedStudio);
 syncStudio();
+openLinkedStudio();
 /* github: ImReallyGoodAtCookingRice | discord: imreallygoodatcookingrice */

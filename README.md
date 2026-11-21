@@ -1,32 +1,76 @@
-# React + TypeScript + Vite
+# MIGUDEX · Creative Web
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+MIGUDEX is Prasant Baral’s local Pokémon field guide, team builder and battle simulator. The Pokédex, all six team slots, the Miku studio and Showdown legality checks share a single local Node server. Vite compiles the TypeScript and CSS for the interactive cover artwork. The small React field preview keeps its pinned React 18 runtime alongside the original application.
 
-Currently, two official plugins are available:
+## Start on Windows
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Double-click **Start MIGUDEX.cmd** in this folder. It installs missing player dependencies on first use, starts the server and opens the app. Keep using **http://127.0.0.1:5502** in the same browser profile to see your saved teams and collections. A different hostname or port has its own storage. The [Notepad startup guide](./START%20HERE%20-%20MIGUDEX.txt) covers stopping, restarting and troubleshooting.
 
-## React Compiler
+For development, install Node.js **22.12 or later** with npm and open a terminal in this folder. The first command installs both pinned dependency trees. The build type-checks the creative frontend and writes production assets into the app.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+npm run setup
+npm run build
+npm start
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Use `npm.cmd` in Windows PowerShell if its execution policy blocks `npm.ps1`. Stop the foreground server with Ctrl+C. For live editing, run `npm run dev` on the free port. The Vite watcher rebuilds stage assets on save. Refresh your tab for frontend edits and restart the command for server edits. `npm run preview` serves the built version with all APIs. Both start commands bind to the loopback interface.
+
+## Play
+
+- **Pokédex** groups 1,025 Pokémon by generation, type and favorites. Compare two, read their live move details, change studio scenes or import a collection backup.
+- **Competitive** keeps a six-slot team per format. Open a Pokémon, read a strategy, compare candidate builds, then take a concrete set through Showdown legality and save it to the bench. Switch to **Playthrough** to filter against game, level, available moves and items.
+- **Battle room** runs two teams locally against a CPU opponent or another player on the same device. The simulator consumes the same versioned rules modules as the server.
+
+The [player guide](./migudex/GUIDE.md) covers controls, backups and battle flow. The [design guide](./designs.md) describes page composition, both palettes, responsive layouts and motion.
+
+## Architecture
+
+| Location | Owns |
+| --- | --- |
+| `src/`, `vite.config.ts`, `scripts/develop.mjs` | Typed cover interactions, the stage stylesheet, the production asset build and development watcher. |
+| `migudex/` | Application root and CommonJS package. The real Home, Pokédex, Competitive and Battle HTML entry points live here. |
+| `migudex/data.js`, `facts.js`, `data/` | Local species and facts, browser API clients and the PokéAPI policy of a 12-second timeout and seven-day cache. |
+| `migudex/domain/` | Generation registry, type analysis, role heuristics and versioned JSON validation. |
+| `migudex/scripts/`, `competitive-data/` | Rules, format/game registries, source revisions, recommendation evidence, legality and battle-worker assets. |
+| `migudex/server.cjs` | Local HTML/assets, versioned React and battle-worker resources, and the existing HTTP API. |
+| `migudex/assets/creative/` | Built stage files and the Mona Sans SIL Open Font License. |
+| `migudex/tests/` | Node unit and contract tests, import/export round trips and Playwright browser tests. |
+| `migudex/skills/` | Reference material for developers. Skills are excluded from public HTTP routes. |
+
+The root and application have independent lockfiles. The outer workspace owns Vite, TypeScript and its installed creative tooling. The application pins Pokémon Showdown 0.11.11 and React/React DOM 18.3.1. Only modules used by the stage enter its browser bundle. Keep browser clients same-origin with the Node server.
+
+## Tests
+
+```sh
+npm run lint
+npm run build
+npm test
+npm --prefix migudex exec -- playwright-core install chromium
+npm run test:browser
+```
+
+A preinstalled Chromium-family browser can also run the browser suite. Point `MIGUDEX_BROWSER` to the executable before starting the tests. On this Windows computer, Brave is available at the following location.
+
+```powershell
+$env:MIGUDEX_BROWSER = "$env:LOCALAPPDATA\BraveSoftware\Brave-Browser\Application\brave.exe"
+npm.cmd run test:browser
+```
+
+The core suite uses Node's test runner to exercise validation, coverage, roles, source integrity, historical rules, imports, exports and the HTTP API. The browser suite starts isolated local servers on free ports. It exercises real navigation, bench editing, playthrough guidance, battle interactions and the home stage. Generated stage files should match the latest build before running browser tests.
+
+## Extend the data
+
+- **Generation.** Add a row to `migudex/domain/generations.js`. Supply the matching local source records, artwork and a compatible Showdown rules mod. Compare the era's type chart with the engine.
+- **Format or game.** Add the supported format or version-group mapping in `migudex/scripts/registry.cjs`. Supply acquisition records when game-specific advice relies on them. Validate an actual set and a full team under the exact format.
+- **Data provider.** Register its request policy in `migudex/data/pokeapi.js` for browser data or its revision and attribution in the server registry for competitive evidence. Keep the source and verification date visible to the player.
+
+The [application reference](./migudex/README.md) lists all HTTP contracts, extension fields, evidence rules and source audit commands.
+
+## Checkpoints and browser data
+
+Run `npm --prefix migudex run backup -- "before changing team editor"` before changes. After checks, run it again with a descriptive release label. Use `node migudex/scripts/verify-backup.cjs "back ups/<actual folder name>"` to verify the printed folder. The Node watcher also checks the application for changes after ten quiet seconds.
+
+Numbered snapshots contain the playable application and its compiled stage. Local Git checkpoints at the workspace root also preserve TypeScript, Vite configuration, launcher and documentation. The earlier Project work edition remains available for recovery. Browser saves travel independently via the workbench’s **Save JSON** and the Pokédex’s **Export collection**. The browser storage contract is documented in the [player guide](./migudex/GUIDE.md).
+
+Pokémon and character imagery retain their original credits. See [sprite rights](./migudex/assets/SPRITE-LICENSE.txt), [Miku credits](./migudex/assets/miku/CREDITS.md) and the [Mona Sans license](./migudex/assets/creative/Mona-Sans-OFL.txt).

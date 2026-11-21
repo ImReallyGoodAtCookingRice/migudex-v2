@@ -1,14 +1,20 @@
 # Prasant Baral | MIGUDEX
 
-Run the following commands from the folder containing `server.cjs` using Node.js 22 or later and npm.
+## Open the creative edition
+
+In **creative-web**, double-click **Start MIGUDEX.cmd**. The browser opens **http://127.0.0.1:5502**. Return to that address in the same browser profile for your existing teams, favorites and settings. Keep the server window open while you play. Press Ctrl+C in that window to stop it.
+
+On a clean checkout, install Node.js 22.12 or later with npm, then run these commands in the creative-web folder beside the Windows launcher.
 
 ```sh
 npm run setup
-npm test
+npm run build
 npm start
 ```
 
-Open **http://127.0.0.1:5502**. Keep this address when returning to your saved teams and favorites. Stop the server with Ctrl+C. Windows users can also launch **Start MIGUDEX.cmd**.
+Use the Home artwork's previous and next buttons to browse featured Pokémon. **View builds** opens the workbench with that species and generation selected. Switch to Miku colors to browse Classic, Sakura, Snow and Night. **Open studio** opens the Pokédex studio so you can set your preferred scene. Browsing on Home keeps your saved scene preference. The illustrated feature works with keyboard or touch and supports reduced motion.
+
+See the [workspace README](../README.md) for development, browser tests and generation and format registries, and the [design guide](../designs.md) for the page layouts.
 
 ## Build and refine a team
 
@@ -51,7 +57,7 @@ Favorites and teams stay in this browser on this exact site address. They are no
 
 Collection imports validate species numbers, merge unique favorites and fill open team slots in order. Team backups validate slot count, field types, move lists and the selected format before replacement. A team-clause conflict can be restored as a draft when its individual members pass legality. Showdown text imports require the whole team to pass.
 
-`Pokemon Sprites/sprites-master.zip` is your original 28 GB archive, preserved locally and excluded from Git. The selected assets used by the app are in `assets/` and are backed up to the private repository.
+The original sprite archive is kept separately. The selected assets needed by this app are in `assets/`.
 
 This guide lists species in their default forms. Alternate varieties are named in live details but do not have separate searchable cards. Type weaknesses ignore abilities and battle conditions; comparisons are not battle predictions.
 
@@ -70,7 +76,7 @@ For maintainers, `domain/` contains team and collection rules, `data/` contains 
 Data: https://github.com/PokeAPI/pokeapi and https://pokeapi.co/docs/v2
 Sprites: supplied PokeAPI sprite archive. See `assets/SPRITE-LICENSE.txt`.
 Pokémon imagery belongs to The Pokémon Company. This is an unofficial fan project.
-The Miku portrait was supplied by the user. More Miku backgrounds, chibi animations and decorations come from the expanded Miku_Collection folder. The full source library stays local; selected app assets are backed up. Logo source and artwork notes are in `assets/miku/CREDITS.md`.
+The Miku portrait was supplied by the user. More Miku backgrounds, chibi animations and decorations come from the expanded Miku_Collection folder. The selected app assets are included in local snapshots. Logo source and artwork notes are in `assets/miku/CREDITS.md`.
 
 github: ImReallyGoodAtCookingRice  
 discord: imreallygoodatcookingrice

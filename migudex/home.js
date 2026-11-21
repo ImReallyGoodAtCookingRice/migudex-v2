@@ -13,8 +13,7 @@
 
   function apply(miku, save = false) {
     document.body.classList.toggle("miku-colors", miku);
-    const art = document.querySelector(".home-art");
-    if (art) art.setAttribute("aria-label", miku ? "Hatsune Miku" : "Victini, Prasant’s favorite Pokémon");
+    document.dispatchEvent(new CustomEvent("migu:theme", { detail: { miku } }));
     if (toggle) {
       toggle.setAttribute("aria-pressed", String(miku));
       toggle.setAttribute("aria-label", miku ? "Switch to Victini theme" : "Switch to Miku theme");

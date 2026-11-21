@@ -50,7 +50,9 @@ function serveReact(req, res, pathname) {
   const entry = reactFiles.get(pathname);
   if (!entry || req.method !== "GET") return false;
   const runtime = process.env.MIGUDEX_RUNTIME || "C:/Stuff/Study Support/runtimes/migudex";
-  const manifest = require.resolve(entry[0] + "/package.json", { paths: [root, runtime] });
+  // Resolve the player runtime locally or in its configured install. The workspace also has React 19.
+  const local = path.join(root, "node_modules", entry[0], "package.json");
+  const manifest = fs.existsSync(local) ? local : require.resolve(path.resolve(runtime, "node_modules", entry[0], "package.json"));
   const file = path.join(path.dirname(manifest), "umd", entry[1]);
   res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "X-Content-Type-Options": "nosniff" });
   fs.createReadStream(file).on("error", () => res.destroy()).pipe(res);
@@ -141,7 +143,7 @@ async function handleRequest(req, res) {
         .some(
           (s) =>
             s.startsWith(".") ||
-            ["scripts", "tests", "competitive-data", "node_modules"].includes(
+            ["scripts", "tests", "skills", "competitive-data", "node_modules"].includes(
               s,
             ),
         ) ||

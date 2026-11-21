@@ -1,0 +1,42 @@
+MIGUDEX on Windows
+
+PLAY
+1. Open C:\Users\Miku 01\creative-web in File Explorer.
+2. Double-click Start MIGUDEX.cmd. On a new computer, install Node.js 22.12 or newer with npm first. The launcher installs missing app dependencies on first use. Internet access is needed for that installation.
+3. The browser opens http://127.0.0.1:5502. Keep the server window open while you play. If a server was already running, the launcher opens its browser tab and exits.
+4. To stop the server you started, focus its command window and press Ctrl+C. If Windows asks whether to terminate the batch job, type Y and press Enter.
+
+If Codex started the server in the background, you can leave it running and reopen the same address. To stop that instance, open Task Manager > Details, show the Command line column, and end the node.exe process whose command line contains C:\Users\Miku 01\creative-web\migudex\server.cjs. The launcher opens a normal command window the next time you start the server.
+
+USE POWERSHELL
+Enter each command on its own line. Run setup and build the first time, and after changing project dependencies.
+
+  cd "C:\Users\Miku 01\creative-web"
+  npm.cmd run setup
+  npm.cmd run build
+  npm.cmd start
+
+Open http://127.0.0.1:5502 in the same browser profile you used previously. The local server provides the competitive API and battle simulator.
+
+DEVELOP AND TEST
+Stop the regular server first. In the same directory, run:
+
+  npm.cmd run dev
+
+The watcher rebuilds the featured stage on save. Refresh the browser to see frontend changes. Restart this command after changing server code. Ctrl+C stops it.
+
+  npm.cmd run lint
+  npm.cmd test
+  npm.cmd --prefix migudex exec -- playwright-core install chromium
+  npm.cmd run test:browser
+
+If you already have a Chromium browser, set MIGUDEX_BROWSER to the full path of its executable in PowerShell, then run the browser tests. The README includes a Brave example.
+
+IF THE PAGE DOES NOT OPEN
+- Open http://127.0.0.1:5502 manually. "localhost" and different ports each have separate browser saves.
+- If the terminal says the port is occupied by an older copy, close the window running that copy and launch this version again.
+- If a dependency or generated asset is missing, repeat setup, build and start in the active folder above.
+- Save a team from the workbench with Save JSON. Export your Pokédex collection in the Pokédex. Those files let you restore data after changing browser profiles or moving to another computer.
+
+FILES
+README.md explains development, testing and recovery. migudex\GUIDE.md walks through the Pokédex, team editor and local battle room. designs.md explains the visual system.

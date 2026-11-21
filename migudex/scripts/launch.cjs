@@ -13,7 +13,14 @@ async function running() {
 }
 async function launch() {
   const alreadyRunning = await running();
-  if (!alreadyRunning) {
+  if (alreadyRunning) {
+    const bundle = await fetch(url + "/assets/creative/stage.js", {
+      method: "GET", signal: AbortSignal.timeout(3000),
+    });
+    await bundle.body?.cancel();
+    if (!bundle.ok)
+      throw Error("An older MIGUDEX copy is running at " + url + ". Stop its server and launch this copy again.");
+  } else {
     await require("../server.cjs").startServer({ watch: true });
     if (!(await running()))
       throw Error("MIGUDEX could not start on the selected port.");

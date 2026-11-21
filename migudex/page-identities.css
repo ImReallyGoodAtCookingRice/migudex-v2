@@ -1,0 +1,244 @@
+/* MIGUDEX · page-specific art direction. Shared motion and theme controls live in experience.css. */
+
+/* Pokédex — a mounted field specimen with its accession number and catalogue slip. */
+.dex-page .hero {
+  --mount-paper: #eae6d0;
+  --mount-ink: #333a2c;
+  --mount-rule: #a5a78f;
+}
+.dex-page .hero h1 em {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 500;
+  letter-spacing: -.055em;
+  text-shadow: none;
+}
+.dex-page .dex-fact {
+  padding: 1rem 0;
+  border: solid var(--line);
+  border-width: 1px 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.dex-page .hero-art {
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+.dex-page:not(.miku-mode) .hero-art {
+  background-color: var(--mount-paper);
+  background-image:
+    radial-gradient(circle, #424b351a .8px, transparent 1px),
+    linear-gradient(115deg, #fffaf166, transparent 72%);
+  background-size: 8px 8px, 100% 100%;
+}
+.dex-page:not(.miku-mode) .hero-art::before {
+  inset: 14px;
+  border: 1px solid var(--mount-rule);
+  background: transparent;
+}
+.dex-page:not(.miku-mode) .hero-art .art-word {
+  -webkit-text-stroke: 1px #667052;
+  color: transparent;
+  opacity: .72;
+  text-shadow: none;
+}
+.dex-page:not(.miku-mode) .hero-art .orbit {
+  border-color: #78816080;
+}
+.dex-page:not(.miku-mode) .hero-art .spark {
+  color: var(--mount-ink);
+}
+.dex-page .hero-art .art-coordinate {
+  top: 10px;
+  right: 23px;
+  padding: 0 6px;
+  font-size: .65rem;
+  line-height: 1.2;
+  letter-spacing: .12em;
+  font-variant-numeric: tabular-nums;
+}
+.dex-page:not(.miku-mode) .hero-art .art-coordinate {
+  background: var(--mount-paper);
+  color: var(--mount-ink);
+}
+.dex-page .hero-art .feature-label {
+  border-radius: 2px;
+  background: var(--panel);
+  border-color: var(--line);
+  border-top: 3px solid var(--lime);
+  box-shadow: 4px 4px 0 #0003;
+}
+.dex-page .hero-art .hero-motion {
+  font-size: .66rem;
+}
+.dex-page .section-heading {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 1rem;
+}
+.dex-page #collection-title { text-shadow: none; }
+.dex-page .pokemon-card {
+  border-radius: 4px;
+  box-shadow: none;
+}
+.dex-page .pokemon-card:is(:hover, :focus-within) {
+  border-color: var(--wash);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--wash) 35%, transparent);
+}
+.dex-page .pokemon-card:is(:hover, :focus-within)::before { opacity: 0; }
+.dex-page .pokemon-card .card-stage {
+  background: radial-gradient(ellipse at 50% 63%,color-mix(in srgb,var(--wash) 20%,var(--panel)),var(--panel) 78%);
+}
+.dex-page .pokemon-card .number {
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .09em;
+}
+.dex-page .pokemon-card .favorite { min-width: 36px; min-height: 36px; }
+
+/* Workbench — a drafting grid around the selected Pokémon, with square rails for tools. */
+.battle-page .competitive-heading {
+  border: solid var(--line);
+  border-width: 1px 0;
+  border-radius: 0;
+  background: var(--bg);
+  padding-inline: clamp(12px, 2vw, 32px);
+  box-shadow: none;
+}
+.battle-page .competitive-heading::before {
+  inset: 0 0 0 44%;
+  background-image:
+    linear-gradient(var(--battle-edge) 1px,transparent 1px),
+    linear-gradient(90deg,var(--battle-edge) 1px,transparent 1px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(90deg, transparent, black 66%);
+  opacity: .55;
+}
+.battle-page .competitive-heading h1 {
+  font-weight: 650;
+  letter-spacing: -.068em;
+}
+.battle-page .competitive-heading h1 em {
+  color: var(--accent);
+  background: none;
+}
+.battle-page .battle-heading-art i:nth-child(1) {
+  inset: 12% 9%;
+  width: auto;
+  height: auto;
+  border: 1px solid var(--battle-edge);
+  border-radius: 0;
+  transform: none;
+}
+.battle-page .battle-heading-art i:nth-child(2) {
+  width: 83%;
+  height: 1px;
+  border: 0;
+  border-top: 1px dashed var(--battle-edge);
+  transform: rotate(-20deg);
+}
+.battle-page .battle-heading-art i:nth-child(3) {
+  width: 1px;
+  height: 94%;
+  border: 0;
+  border-left: 1px dashed var(--battle-edge);
+  opacity: 1;
+}
+.battle-page .bench-links a { border-radius: 3px; }
+.battle-page .context-panel {
+  background: var(--panel);
+  border-radius: 3px;
+  border-left: 4px solid var(--accent);
+  box-shadow: none;
+}
+.battle-page .context-panel::before { content: none; }
+.battle-page .roster,
+.battle-page .profile-card,
+.battle-page .strategy-card,
+.battle-page #strategy-compare,
+.battle-page .team-panel { border-radius: 6px; }
+.battle-page .strategy-card {
+  border-left: 3px solid color-mix(in srgb, var(--accent) 38%, var(--line));
+}
+.battle-page .strategy-card:focus-within { border-left-color: var(--accent); }
+.battle-page .stat-track { border-radius: 1px; }
+
+/* Battle room — a printed match poster and a two-sided scoreboard. */
+.battle-room .room-intro {
+  position: relative;
+  isolation: isolate;
+  background: var(--fx-coral);
+  color: #161a20;
+  border-radius: 3px;
+  border-color: var(--fx-coral);
+  box-shadow: none;
+}
+.battle-room .room-intro::after {
+  content: "";
+  z-index: -1;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(118deg, transparent 0 24px, #171a2212 24px 26px);
+  mask-image: linear-gradient(110deg,black,transparent 63%);
+}
+.battle-room .room-intro h1 {
+  font-weight: 750;
+  letter-spacing: -.07em;
+  line-height: .95;
+  max-width: 10ch;
+}
+.battle-room .room-intro p { color: #25222b; line-height: 1.48; }
+.battle-room .room-portrait::before {
+  inset: 10% 1%;
+  background: #171c25;
+  border: 1px solid #171c25;
+  box-shadow: 0 0 0 6px var(--fx-coral), 0 0 0 7px #171c25;
+}
+.battle-room .room-portrait img { position: relative; }
+.battle-room .room-config,
+.battle-room .room-console,
+.battle-room .room-log {
+  border-radius: 3px;
+  background: var(--fx-panel);
+}
+.battle-room .room-team,
+.battle-room .room-side {
+  --player-signal: var(--fx-citron);
+  border-radius: 2px;
+  border-top: 3px solid var(--player-signal);
+}
+.battle-room .room-team:nth-child(2),
+.battle-room .room-side:nth-child(2) { --player-signal: var(--fx-coral); }
+.battle-room .room-field {
+  border-radius: 3px;
+  background: var(--fx-panel);
+}
+.battle-room .room-side { background: var(--fx-ground); }
+.battle-room .room-health {
+  position: relative;
+  border-radius: 1px;
+  height: 10px;
+}
+.battle-room .room-health::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(to right,transparent 0 calc(25% - 1px),#111826b8 calc(25% - 1px) 25%);
+}
+.battle-room .room-format { letter-spacing: .045em; }
+.battle-room .room-log li + li { border-top: 1px solid var(--fx-edge); }
+
+@media (max-width: 650px) {
+  .dex-page .hero-glyphs { display: none; }
+  .dex-page .hero h1 { margin-top: 0; }
+  .dex-page .hero-actions { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .dex-page .hero-actions .button { width: 100%; padding-inline: 6px; justify-content: center; }
+  .dex-page .hero-actions .theme-toggle { gap: 5px; }
+  .dex-page .hero-art .hero-motion { bottom: -25px; font-size: .7rem; }
+  .dex-page .pokemon-card .favorite { min-width: 44px; min-height: 44px; }
+  .dex-page .hero-art .hero-open { right: 6px; }
+  .battle-page .competitive-heading::before { inset-inline-start: 62%; }
+  .battle-room .room-intro { grid-template-columns: minmax(68px, 27%) minmax(0, 1fr); }
+  .battle-room .room-intro h1 { font-size: clamp(2rem, 9.3vw, 3rem); }
+}

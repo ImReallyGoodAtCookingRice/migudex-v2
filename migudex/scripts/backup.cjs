@@ -4,6 +4,10 @@ const fs = require("node:fs"),
 const main = path.resolve(__dirname, ".."),
   home = path.dirname(main),
   root = path.join(home, "back ups");
+function excluded(name) {
+  return [".git", ".cache", "node_modules"].includes(name) ||
+    (name !== ".env.example" && (name === ".env" || name.startsWith(".env.")));
+}
 function checkpoint(label = "saved changes") {
   fs.mkdirSync(root, { recursive: true });
   const nums = fs
@@ -15,7 +19,7 @@ function checkpoint(label = "saved changes") {
   const manifest = [];
   function copy(dir, dest) {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-      if (["node_modules", ".git", ".cache"].includes(e.name)) continue;
+      if (excluded(e.name)) continue;
       const src = path.join(dir, e.name),
         out = path.join(dest, e.name);
       if (e.isDirectory()) {
@@ -72,7 +76,7 @@ function differsFromLatest() {
   );
   function different(dir) {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-      if ([".git", ".cache", "node_modules"].includes(e.name)) continue;
+      if (excluded(e.name)) continue;
       const src = path.join(dir, e.name);
       if (e.isDirectory()) {
         if (different(src)) return true;

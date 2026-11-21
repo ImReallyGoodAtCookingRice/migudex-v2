@@ -13,6 +13,8 @@
   <script defer src="data/pokeapi.js"></script>
   <script defer src="domain/generations.js"></script>
   <script defer src="home.js"></script>
+  <link rel="stylesheet" href="assets/creative/stage.css">
+  <script type="module" src="assets/creative/stage.js"></script>
 </head>
 <body class="home-cinematic">
   <a class="skip" href="#main">Skip to content</a>
@@ -24,22 +26,26 @@
   <main id="main" class="home">
     <section class="home-hero">
       <div class="home-hero-copy" data-reveal>
-        <div class="eyebrow home-kicker"><span class="live-dot"></span> POKÉDEX + COMPETITIVE HUB</div>
-        <h1>Your dex.<br><em>Your team.</em><span class="home-title-star" aria-hidden="true">✳</span></h1>
+        <div class="eyebrow home-kicker">Pokémon field guide &amp; battle lab</div>
+        <h1>Your dex<span class="ink-dot">.</span><br><em>Your team<span class="ink-dot">.</span></em></h1>
         <p class="intro">Scout 1,025 Pokémon, plan for your next gym, or bring a team into the local battle arena.</p>
         <div class="hero-links"><a class="primary" href="competitive.html?gen=9&amp;game=sv&amp;species=dragonite&amp;mode=games">Plan a playthrough <span aria-hidden="true">↗</span></a><a class="secondary" href="competitive.html?gen=9&amp;species=dragonite">Build for competition <span aria-hidden="true">↗</span></a></div>
         <div class="home-shortcuts"><a href="pokedex.html">Explore the Pokédex ↗</a><a href="battle.html">Battle on this device ↗</a></div>
       </div>
-      <div class="home-art" data-depth aria-label="Victini, Prasant’s favorite Pokémon">
-        <div class="home-stage-grid" aria-hidden="true"></div>
-        <div class="home-stage-word" aria-hidden="true"><span class="home-word-victini">VICTINI</span><span class="home-word-miku">MIKU</span></div>
-        <div class="home-stage-disc" aria-hidden="true"></div><div class="home-stage-orbit" aria-hidden="true"></div><div class="home-stage-orbit second" aria-hidden="true"></div>
-        <div class="home-stage-cross cross-a" aria-hidden="true">✧</div><div class="home-stage-cross cross-b" aria-hidden="true">✦</div>
-        <img class="home-victini" src="assets/art/494.webp" alt="Victini" fetchpriority="high">
-        <div class="home-miku-portrait"><img src="assets/miku/stage-classic.webp" alt="Hatsune Miku"></div>
-        <div class="home-stage-caption"><span class="home-feature-star" aria-hidden="true">★</span><div><span class="eyebrow">THE BEST EVER</span><strong class="home-victini-name">Victini</strong><strong class="home-miku-name">Miku!</strong></div><span class="home-stage-number">0494</span></div>
-        <a class="home-stage-link" href="pokedex.html" aria-label="Open the Pokédex"><span aria-hidden="true">↗</span></a>
-      </div>
+      <figure class="feature-plate" id="feature-plate" aria-label="Featured Pokémon">
+        <div class="plate-surface">
+          <canvas class="plate-ribbon" aria-hidden="true"></canvas>
+          <div class="plate-fallback" aria-hidden="true"></div>
+          <div class="plate-index" aria-hidden="true">494</div>
+          <img class="plate-image" src="assets/art/494.webp" width="460" height="460" alt="Victini" fetchpriority="high">
+          <span class="plate-catalog">National Pokédex <b>№ 0494</b></span>
+        </div>
+        <figcaption class="plate-caption">
+          <div class="plate-info" aria-live="polite" aria-atomic="true"><span class="plate-types">Psychic / Fire</span><strong class="plate-name">Victini</strong></div>
+          <a class="plate-open" href="competitive.html?gen=8&amp;species=victini">View builds ↗</a>
+          <div class="plate-steps" hidden><button type="button" data-plate-step="-1" aria-label="Previous feature">←</button><button type="button" data-plate-step="1" aria-label="Next feature">→</button></div>
+        </figcaption>
+      </figure>
     </section>
     <section class="home-numbers" aria-label="MIGUDEX collection size" data-reveal>
       <div><strong>1,025</strong><span>Pokémon species</span></div><i aria-hidden="true">✦</i>
@@ -48,7 +54,7 @@
       <a href="competitive.html#guide">Sourced.<br>Rules checked.<span aria-hidden="true">↗</span></a>
     </section>
     <section class="home-explore" id="explore">
-      <div class="section-head" data-reveal><div><span class="eyebrow">EXPLORE MIGUDEX</span><h2>Pick your playground<span>.</span></h2></div><span class="home-section-spark" aria-hidden="true">✳</span></div>
+      <div class="section-head" data-reveal><div><h2>Explore MIGUDEX<span>.</span></h2></div><span class="home-section-spark" aria-hidden="true">✳</span></div>
       <div class="destinations">
         <a class="destination dex" href="pokedex.html" data-reveal data-depth>
           <div class="home-destination-copy"><span class="eyebrow">THE COLLECTION</span><h2>Meet the<br>whole dex.</h2><p>Browse species, discover shiny forms, save favorites and explore evolutions.</p><span class="home-card-action">Explore Pokédex <b aria-hidden="true">↗</b></span></div>

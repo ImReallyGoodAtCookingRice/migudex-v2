@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local runtime snapshots and private settings
+/back ups/
+.cache/
+.env
+.env.*
+!.env.example

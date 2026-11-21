@@ -6,4 +6,4 @@ node -e "const r=require('node:module').createRequire(require('path').join(proce
 if errorlevel 1 node scripts/setup.cjs
 if errorlevel 1 (pause & exit /b 1)
 node scripts/launch.cjs
-if errorlevel 1 pause
+if errorlevel 1 (pause & exit /b 1)

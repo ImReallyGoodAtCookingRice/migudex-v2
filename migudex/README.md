@@ -1,67 +1,12 @@
-# MIGUDEX
+# MIGUDEX application reference
 
-Prasant Baral's Pokémon explorer and competitive workbench.
+Prasant Baral's Pokémon explorer, competitive workbench and local battle room. This directory contains the runnable CommonJS application. The parent workspace owns the TypeScript source, Vite build and Windows launcher.
 
-`main` is the current application. The original study project in `05_Web` stays unchanged. Numbered, descriptive snapshots live beside `main` in `back ups`, starting with `back up 1 (original polished Pokedex)`.
+## Start and recover
 
-## Start
+From the [workspace root](../README.md), run `npm run setup`, `npm run build`, then `npm start`. Open **http://127.0.0.1:5502** in your usual browser profile. See the [player guide](./GUIDE.md) for team exports and studio controls. The root README documents the Windows launcher, development watcher, tests and how to create and verify snapshots.
 
-On Windows, double-click `Start MIGUDEX.cmd` to open the app with automatic local checkpoints. For terminal use, install Node.js 22 or later with npm. Open the migrated project’s `main` folder, or the extracted folder containing `package.json`.
-
-```powershell
-npm run setup
-npm test
-npm start
-```
-
-Open **http://127.0.0.1:5502**. The server listens only on this computer. Stop it with Ctrl+C. Opening the HTML file directly or using a plain static Live Server does not provide the competitive API; use `npm start` for the complete app.
-
-Setup installs the pinned dependencies inside this project's `node_modules` using the checked-in lockfile. Re-running setup repairs that installation. `node scripts/setup.cjs --check` checks the inputs without installing.
-
-For a different external runtime, set `MIGUDEX_RUNTIME` to a dedicated folder **both during setup and whenever you start the app**. Example:
-
-```powershell
-$env:MIGUDEX_RUNTIME = 'D:\App Runtimes\migudex'
-node scripts/setup.cjs
-npm start
-```
-
-On macOS/Linux, setup uses local `node_modules` by default, or an external folder supplied through `MIGUDEX_RUNTIME`. A local `node_modules` installation takes precedence in the runtime loader. Dependencies are excluded from snapshots and can be reinstalled from `package-lock.json`.
-
-## Work safely
-
-```powershell
-npm run backup -- "before changing team editor"
-npm run dev
-```
-
-`npm start` and `npm run dev` both start the local server and watch `main`. After file edits settle for 10 seconds, it creates a full numbered snapshot named `back up N (automatic saved changes)`. It does not refresh the browser or restart changed server code automatically: refresh the page for frontend changes; restart the server for backend changes.
-
-The watcher runs during either npm command. At startup it also checks for edits made while the app was closed. A normal Ctrl+C stop flushes pending edits. Multiple rapid saves form one snapshot after the quiet period. Wait for the `Saved back up ...` message before stopping the server. For an explicit completed milestone, run:
-
-```powershell
-npm test
-npm run backup -- "competitive hub completed and tested"
-```
-
-Each snapshot contains the application files, source data, selected artwork, and `SNAPSHOT.json` with SHA-256 checksums. It excludes `node_modules`, `.git` and `.cache`. An interrupted copy can leave an incomplete directory; only trust a snapshot with a successful verification result. Large original asset archives remain in `05_Web`; they are not necessary to run this copied application.
-
-```powershell
-node scripts/verify-backup.cjs "../back ups/back up 1 (original polished Pokedex)"
-```
-
-Keep snapshot folders unchanged. They are recoverable versions, not working folders.
-
-## Restore without overwriting work
-
-1. Stop MIGUDEX and create a named backup of current `main`.
-2. Verify the chosen older snapshot with `verify-backup.cjs`.
-3. Copy its contents to a **new, empty sibling folder**, such as `restore-preview`, leaving `main` and the snapshot untouched.
-4. Remove `SNAPSHOT.json` only from that new working copy if desired; it describes the original snapshot, not later edits.
-5. For competitive versions, run setup and start from the restored copy to check it. The initial Pokédex snapshot predates the competitive server; preview that version with a static server.
-6. Once verified, intentionally choose which working folder should become `main`. Preserve the previous working copy until its changes are accounted for.
-
-The standalone Project work copy uses local numbered snapshots. The private Study Work repository covers the original checkout. For off-computer recovery of this copy, keep a separate copy of a verified snapshot and your exported browser collections.
+Snapshots beside this application contain its runnable files and production stage assets. Recover into an empty folder, run `node scripts/setup.cjs` there, then `node server.cjs`. Use a separate test port until you have verified the restored copy. The workspace’s local Git history also restores the TypeScript and build tooling. For an external rules install, set `MIGUDEX_RUNTIME` to the same dedicated folder during setup and startup.
 
 ## Competitive hub
 

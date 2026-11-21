@@ -70,7 +70,7 @@ function setup() {
   if (!engine.Dex || !engine.TeamValidator)
     throw new Error("The installed rules engine could not be loaded.");
   console.log(`MIGUDEX is ready. Dependencies: ${runtime}`);
-  console.log("Run npm start from main, then open http://127.0.0.1:5502");
+  console.log(`Run npm start from ${main}, then open http://127.0.0.1:5502`);
 }
 try {
   setup();
