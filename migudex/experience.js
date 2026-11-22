@@ -20,7 +20,7 @@
   const tools = document.createElement("div");
   tools.className = "experience-tools";
   tools.innerHTML = '<button class="experience-motion" type="button"><span class="motion-symbol" aria-hidden="true"></span><span class="motion-label">Motion</span></button>';
-  header?.append(tools);
+  (header?.querySelector(".home-tools") || header)?.append(tools);
   const motionButton = tools.querySelector("button");
   const box = document.querySelector("#disable-animations");
   const atmosphere = document.createElement("div");
@@ -174,7 +174,7 @@
     else ring.remove();
   }
   document.addEventListener("click", event => {
-    if (event.detail && event.target.closest?.("button:not(:disabled), a[href], summary") && !tools.contains(event.target))
+    if (!body.classList.contains("home-cinematic") && event.detail && event.target.closest?.("button:not(:disabled), a[href], summary") && !tools.contains(event.target))
       burst(event.clientX, event.clientY);
   });
   document.addEventListener("toggle", event => {

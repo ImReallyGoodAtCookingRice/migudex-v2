@@ -20,61 +20,88 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="hub-header">
     <a class="hub-brand" href="index.html"><img src="assets/miku/miku-logo.svg" alt="">MIGUDEX<span>✦</span></a>
-    <nav aria-label="Main navigation"><a class="active" href="index.html" aria-current="page">Home</a><a href="pokedex.html">Pokédex</a><a href="competitive.html">Competitive</a></nav>
-    <button class="theme-button" aria-label="Toggle Miku colors">✦ Miku colors</button>
+    <nav aria-label="Main navigation"><a class="active" href="index.html" aria-current="page">Home</a><a href="pokedex.html">Pokédex</a><a href="competitive.html">Competitive</a><a href="battle.html">Battle room</a></nav>
+    <div class="home-tools"><button class="theme-button" aria-label="Toggle Miku colors">✦ Miku colors</button></div>
   </header>
   <main id="main" class="home">
-    <section class="home-hero">
-      <div class="home-hero-copy" data-reveal>
-        <div class="eyebrow home-kicker">Pokémon field guide &amp; battle lab</div>
-        <h1>Your dex<span class="ink-dot">.</span><br><em>Your team<span class="ink-dot">.</span></em></h1>
-        <p class="intro">Scout 1,025 Pokémon, plan for your next gym, or bring a team into the local battle arena.</p>
-        <div class="hero-links"><a class="primary" href="competitive.html?gen=9&amp;game=sv&amp;species=dragonite&amp;mode=games">Plan a playthrough <span aria-hidden="true">↗</span></a><a class="secondary" href="competitive.html?gen=9&amp;species=dragonite">Build for competition <span aria-hidden="true">↗</span></a></div>
-        <div class="home-shortcuts"><a href="pokedex.html">Explore the Pokédex ↗</a><a href="battle.html">Battle on this device ↗</a></div>
+    <section class="home-hero" aria-labelledby="home-title">
+      <div class="home-hero-copy">
+        <h1 id="home-title">Your dex. <em>Your team.</em></h1>
+        <p class="intro">Discover 1,025 Pokémon and build a team for the way you play.</p>
+        <div class="hero-links">
+          <a class="primary" href="competitive.html?gen=9&amp;game=sv&amp;species=dragonite&amp;mode=games">Plan a playthrough <span aria-hidden="true">↗</span></a>
+          <a class="secondary" href="competitive.html?gen=9&amp;species=dragonite">Build for competition <span aria-hidden="true">↗</span></a>
+        </div>
       </div>
-      <figure class="feature-plate" id="feature-plate" aria-label="Featured Pokémon">
+      <figure class="feature-plate" id="feature-plate" data-subject="victini" aria-label="Featured Pokémon">
         <div class="plate-surface">
-          <canvas class="plate-ribbon" aria-hidden="true"></canvas>
-          <div class="plate-fallback" aria-hidden="true"></div>
-          <div class="plate-index" aria-hidden="true">494</div>
-          <img class="plate-image" src="assets/art/494.webp" width="460" height="460" alt="Victini" fetchpriority="high">
-          <span class="plate-catalog">National Pokédex <b>№ 0494</b></span>
+          <picture class="plate-habitat" aria-hidden="true">
+            <source media="(max-width: 600px)" srcset="assets/creative/coastal-inlet-small.webp">
+            <img src="assets/creative/coastal-inlet.webp" width="1600" height="620" alt="" fetchpriority="high">
+          </picture>
+          <div class="plate-portrait">
+            <img class="plate-image" src="assets/art/494.webp" width="360" height="360" alt="Victini" fetchpriority="high">
+          </div>
+          <span class="plate-catalog"><span class="catalog-source">National Pokédex </span><b>№ 0494</b></span>
         </div>
         <figcaption class="plate-caption">
-          <div class="plate-info" aria-live="polite" aria-atomic="true"><span class="plate-types">Psychic / Fire</span><strong class="plate-name">Victini</strong></div>
+          <div class="plate-info" aria-live="polite" aria-atomic="true">
+            <strong class="plate-name">Victini</strong><span class="plate-types">Psychic / Fire</span><span class="plate-position"></span>
+          </div>
           <a class="plate-open" href="competitive.html?gen=8&amp;species=victini">View builds ↗</a>
-          <div class="plate-steps" hidden><button type="button" data-plate-step="-1" aria-label="Previous feature">←</button><button type="button" data-plate-step="1" aria-label="Next feature">→</button></div>
+          <div class="plate-steps" hidden>
+            <button type="button" data-plate-step="-1" aria-label="Previous feature">←</button>
+            <span class="plate-count" aria-hidden="true">01 / 03</span>
+            <button type="button" data-plate-step="1" aria-label="Next feature">→</button>
+          </div>
         </figcaption>
+        <p class="plate-status" role="status"></p>
       </figure>
     </section>
-    <section class="home-numbers" aria-label="MIGUDEX collection size" data-reveal>
+    <section class="home-numbers" aria-label="MIGUDEX collection size">
       <div><strong>1,025</strong><span>Pokémon species</span></div><i aria-hidden="true">✦</i>
       <div><strong id="home-generations">09</strong><span>Generations to explore</span></div><i aria-hidden="true">✦</i>
       <div><strong id="set-count" role="status" data-state="loading">Loading…</strong><span>Available source builds</span><button id="retry-build-count" class="count-retry" type="button" hidden>Retry count</button></div>
-      <a href="competitive.html#guide">Sourced.<br>Rules checked.<span aria-hidden="true">↗</span></a>
+      <a href="competitive.html#guide">Data &amp; rules<span aria-hidden="true">↗</span></a>
     </section>
-    <section class="home-explore" id="explore">
-      <div class="section-head" data-reveal><div><h2>Explore MIGUDEX<span>.</span></h2></div><span class="home-section-spark" aria-hidden="true">✳</span></div>
-      <div class="destinations">
-        <a class="destination dex" href="pokedex.html" data-reveal data-depth>
-          <div class="home-destination-copy"><span class="eyebrow">THE COLLECTION</span><h2>Meet the<br>whole dex.</h2><p>Browse species, discover shiny forms, save favorites and explore evolutions.</p><span class="home-card-action">Explore Pokédex <b aria-hidden="true">↗</b></span></div>
-          <div class="home-dex-art" aria-hidden="true"><div class="home-card-ring"></div><span>✧</span><img class="home-mew" src="assets/art/151.webp" alt="" loading="lazy"><img class="home-jirachi" src="assets/art/385.webp" alt="" loading="lazy"><img class="home-celebi" src="assets/art/251.webp" alt="" loading="lazy"></div>
+    <section class="home-explore" id="explore" aria-labelledby="explore-title">
+      <h2 class="manual-title" id="explore-title">Explore MIGUDEX</h2>
+      <div class="manual-spread">
+        <a class="manual-route manual-dex" href="pokedex.html" aria-labelledby="dex-route-title" aria-describedby="dex-route-description">
+          <div class="manual-scene">
+            <img class="manual-backdrop" src="assets/creative/forest-pool.webp" alt="" loading="lazy" decoding="async">
+            <img class="manual-pokemon" src="assets/art/151.webp" width="256" height="256" alt="Mew" loading="lazy" decoding="async">
+            <span class="manual-species">#0151 · Mew</span>
+          </div>
+          <div class="manual-copy">
+            <h3 id="dex-route-title">Explore the Pokédex</h3>
+            <p id="dex-route-description">Find a species, follow its evolutions, and save your favorite forms.</p>
+            <span class="manual-arrow" aria-hidden="true">↗</span>
+          </div>
         </a>
-        <a class="destination battle" href="competitive.html" data-reveal data-depth>
-          <div class="home-destination-copy"><span class="eyebrow">THE BATTLE LAB</span><h2>Make every<br>move count.</h2><p>Build your six, compare type matchups and check your team against its format’s rules.</p><span class="home-card-action">Build your team <b aria-hidden="true">↗</b></span></div>
-          <div class="home-battle-art" aria-hidden="true"><div class="home-battle-lines"></div><span class="home-battle-symbol">↗</span><img src="assets/art/984.webp" alt="" loading="lazy"><div class="home-build-mini"><span>GREAT TUSK</span><b>OU</b><div><i>252 Atk</i><i>252 Spe</i><i>4 Def</i></div></div></div>
+        <a class="manual-route manual-lab" href="competitive.html" aria-labelledby="lab-route-title" aria-describedby="lab-route-description">
+          <div class="manual-scene">
+            <img class="manual-backdrop" src="assets/creative/sunset-canyon.webp" alt="" loading="lazy" decoding="async">
+            <img class="manual-pokemon" src="assets/art/984.webp" width="256" height="256" alt="Great Tusk" loading="lazy" decoding="async">
+            <span class="manual-species">#0984 · Great Tusk</span>
+          </div>
+          <div class="manual-copy">
+            <h3 id="lab-route-title">Build a team</h3>
+            <p id="lab-route-description">Plan your six, compare matchups, and check each set against its format.</p>
+            <span class="manual-arrow" aria-hidden="true">↗</span>
+          </div>
         </a>
       </div>
     </section>
     <section class="quick-section">
-      <div class="section-head" data-reveal><div><span class="eyebrow">FROM KANTO TO PALDEA</span><h2>Choose your era<span>.</span></h2></div><a href="competitive.html">All generations <span aria-hidden="true">↗</span></a></div>
+      <div class="section-head"><div><span class="eyebrow">FROM KANTO TO PALDEA</span><h2>Choose your era<span>.</span></h2></div><a href="competitive.html">All generations <span aria-hidden="true">↗</span></a></div>
       <div class="era-cards">
-        <a class="home-era-kanto" href="competitive.html?gen=1&species=tauros&mode=games" data-reveal data-depth><div class="home-era-top"><span>RBY / GEN 01</span><b aria-hidden="true">↗</b></div><div class="home-era-art"><span aria-hidden="true">KANTO</span><img src="assets/art/128.webp" alt="Tauros" loading="lazy"></div><div class="home-era-copy"><h3>Tauros</h3><p>Red, Blue &amp; Yellow</p><span class="home-era-types">Normal</span></div></a>
-        <a class="home-era-galar" href="competitive.html?gen=8&species=victini" data-reveal data-depth><div class="home-era-top"><span>SS / GEN 08</span><b aria-hidden="true">↗</b></div><div class="home-era-art"><span aria-hidden="true">GALAR</span><img src="assets/art/494.webp" alt="Victini" loading="lazy"></div><div class="home-era-copy"><h3>Victini <span aria-hidden="true">★</span></h3><p>Sword &amp; Shield</p><span class="home-era-types">Psychic · Fire</span></div></a>
-        <a class="home-era-paldea" href="competitive.html?gen=9&species=greattusk" data-reveal data-depth><div class="home-era-top"><span>SV / GEN 09</span><b aria-hidden="true">↗</b></div><div class="home-era-art"><span aria-hidden="true">PALDEA</span><img src="assets/art/984.webp" alt="Great Tusk" loading="lazy"></div><div class="home-era-copy"><h3>Great Tusk</h3><p>Scarlet &amp; Violet</p><span class="home-era-types">Ground · Fighting</span></div></a>
+        <a class="home-era-kanto" href="competitive.html?gen=1&species=tauros&mode=games"><div class="home-era-top"><span>RBY / GEN 01</span><b aria-hidden="true">↗</b></div><div class="home-era-art"><span aria-hidden="true">KANTO</span><img src="assets/art/128.webp" alt="Tauros" loading="lazy"></div><div class="home-era-copy"><h3>Tauros</h3><p>Red, Blue &amp; Yellow</p><span class="home-era-types">Normal</span></div></a>
+        <a class="home-era-galar" href="competitive.html?gen=8&species=victini"><div class="home-era-top"><span>SS / GEN 08</span><b aria-hidden="true">↗</b></div><div class="home-era-art"><span aria-hidden="true">GALAR</span><img src="assets/art/494.webp" alt="Victini" loading="lazy"></div><div class="home-era-copy"><h3>Victini <span aria-hidden="true">★</span></h3><p>Sword &amp; Shield</p><span class="home-era-types">Psychic · Fire</span></div></a>
+        <a class="home-era-paldea" href="competitive.html?gen=9&species=greattusk"><div class="home-era-top"><span>SV / GEN 09</span><b aria-hidden="true">↗</b></div><div class="home-era-art"><span aria-hidden="true">PALDEA</span><img src="assets/art/984.webp" alt="Great Tusk" loading="lazy"></div><div class="home-era-copy"><h3>Great Tusk</h3><p>Scarlet &amp; Violet</p><span class="home-era-types">Ground · Fighting</span></div></a>
       </div>
     </section>
-    <section class="source-strip" data-reveal><span class="source-mark" aria-hidden="true">✳</span><div><span class="eyebrow">BUILT ON REAL GAME DATA</span><h3>A little detail. A better team.</h3><p>Smogon builds, generation-specific rules and clear validation results.</p></div><a href="competitive.html#guide">Inside the battle lab <span aria-hidden="true">↗</span></a></section>
+    <section class="source-strip"><span class="source-mark" aria-hidden="true">✳</span><div><span class="eyebrow">BUILT ON REAL GAME DATA</span><h3>A little detail. A better team.</h3><p>Smogon builds, generation-specific rules and clear validation results.</p></div><a href="competitive.html#guide">Inside the battle lab <span aria-hidden="true">↗</span></a></section>
   </main>
   <footer class="hub-footer"><div><img src="assets/miku/profile.webp" alt="Miku profile">Built by <b>imreallygoodatcookingrice</b></div><nav><a href="https://github.com/ImReallyGoodAtCookingRice">GitHub ↗</a><a href="https://www.twitch.tv/imreallygoodatcookingrice">Twitch ↗</a><a href="https://x.com/RPokemaste">X ↗</a></nav><small>Unofficial Pokémon / Miku fan project · Prasant Baral</small></footer>
 </body>

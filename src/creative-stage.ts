@@ -1,11 +1,10 @@
 import './creative-stage.css'
-import { attachRibbon } from './print-ribbon'
 
 declare global {
   interface Window {
     MiguExperience?: {
       enabled(): boolean
-      preview(element: Element, keyframes: Keyframe[], options: KeyframeAnimationOptions): Animation | null
+      animate(element: Element, frames: Keyframe[], options: KeyframeAnimationOptions): Animation | null
     }
   }
 }
@@ -31,54 +30,174 @@ function savedScene() {
 
 function mount(plate: HTMLElement) {
   const picture = plate.querySelector<HTMLImageElement>('.plate-image')!
+  const surface = plate.querySelector<HTMLElement>('.plate-surface')!
   const name = plate.querySelector<HTMLElement>('.plate-name')!
   const types = plate.querySelector<HTMLElement>('.plate-types')!
-  const index = plate.querySelector<HTMLElement>('.plate-index')!
+  const count = plate.querySelector<HTMLElement>('.plate-count')!
+  const announcement = plate.querySelector<HTMLElement>('.plate-position')!
+  const status = plate.querySelector<HTMLElement>('.plate-status')!
   const catalog = plate.querySelector<HTMLElement>('.plate-catalog')!
   const link = plate.querySelector<HTMLAnchorElement>('.plate-open')!
   const steps = plate.querySelector<HTMLElement>('.plate-steps')!
-  const canvas = plate.querySelector<HTMLCanvasElement>('.plate-ribbon')!
-  const ribbon = 'ResizeObserver' in window && 'IntersectionObserver' in window ? attachRibbon(canvas) : null
   let miku = document.body.classList.contains('miku-colors')
   let position = miku ? savedScene() : 0
   let speciesPosition = 0
+  let revision = 0
+  let displayed = species[0]
+  let prepared: { src: string; ready: Promise<HTMLImageElement> } | undefined
+  let crossing: { effects: Animation[]; settled: Promise<void> } | undefined
 
-  function paint(transition = false) {
-    const entry = (miku ? scenes : species)[position]
+  // Keep one decoded neighbour. A slow request can fill the browser's cache,
+  // but its result may only update the stage while it is the latest selection.
+  function prepare(src: string) {
+    if (prepared?.src === src) return prepared.ready
+    const image = new Image()
+    image.decoding = 'async'
+    image.src = src
+    const ready = image.decode().then(() => image).catch((error: unknown) => {
+      if (prepared?.ready === ready) prepared = undefined
+      throw error
+    })
+    prepared = { src, ready }
+    return ready
+  }
+
+  function settleMotion() {
+    crossing?.effects.forEach(animation => animation.cancel())
+  }
+  document.addEventListener('migu:motion', () => {
+    if (!window.MiguExperience?.enabled()) settleMotion()
+  })
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) settleMotion()
+  })
+  window.addEventListener('pagehide', settleMotion)
+
+  function crossfade(outgoing: HTMLImageElement, direction: number) {
+    outgoing.className = 'plate-image-outgoing'
+    outgoing.alt = ''
+    outgoing.setAttribute('aria-hidden', 'true')
+    picture.before(outgoing)
+    const offset = direction * 14
+    const timing = { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' }
+    const motion = window.MiguExperience!
+    const effects = [
+      motion.animate(outgoing, [{ opacity: 1, transform: 'none' },
+        { opacity: 0, transform: 'translateX(' + (-offset) + 'px)' }], { ...timing, fill: 'forwards' }),
+      motion.animate(picture, [{ opacity: 0, transform: 'translateX(' + offset + 'px)' },
+        { opacity: 1, transform: 'none' }], timing),
+    ].filter((animation): animation is Animation => !!animation)
+    const settled = Promise.allSettled(effects.map(animation => animation.finished)).then(() => {
+      outgoing.remove()
+      effects.forEach(animation => animation.cancel())
+      if (crossing?.effects === effects) crossing = undefined
+    })
+    crossing = { effects, settled }
+  }
+
+  async function show(direction = 0) {
+    const request = ++revision
+    const entries = miku ? scenes : species
+    const entry = entries[position]
+    status.textContent = ''
+    try {
+      if (picture.getAttribute('src') !== entry.image) await prepare(entry.image)
+    } catch {
+      if (request === revision) status.textContent = 'Couldn’t load ' + entry.name + '. Showing ' + displayed.name + '.'
+      return
+    }
+    if (request !== revision) return
+    if (crossing && displayed !== entry) {
+      // Finish the existing blend from its current position. Rapid taps coalesce
+      // into the newest decoded target without blank frames or stacked ghosts.
+      const previous = crossing
+      previous.effects.forEach(animation => animation.updatePlaybackRate(3))
+      await previous.settled
+      if (request !== revision) return
+    }
+    const outgoing = direction && displayed !== entry && picture.complete && picture.naturalWidth &&
+      window.MiguExperience?.enabled() && !document.hidden ? picture.cloneNode(false) as HTMLImageElement : null
+    displayed = entry
     plate.toggleAttribute('data-miku', miku)
+    if (miku) {
+      delete plate.dataset.subject
+      plate.style.setProperty('--studio-art', 'url(' + JSON.stringify(new URL(entry.image, document.baseURI).href) + ')')
+    } else {
+      plate.dataset.subject = entry.name.toLowerCase()
+      plate.style.removeProperty('--studio-art')
+    }
     plate.setAttribute('aria-label', miku ? 'Featured Miku studio scene' : 'Featured Pokémon')
     name.textContent = entry.name
     types.textContent = entry.descriptor
+    announcement.textContent = (position + 1) + ' of ' + entries.length
+    count.textContent = String(position + 1).padStart(2, '0') + ' / ' + String(entries.length).padStart(2, '0')
     picture.alt = entry.name
     if (picture.getAttribute('src') !== entry.image) picture.src = entry.image
-    index.textContent = entry.index
-    const label = document.createElement('b')
-    label.textContent = miku ? entry.index + ' / 04' : '№ ' + entry.index.padStart(4, '0')
-    catalog.replaceChildren(miku ? 'Studio scene ' : 'National Pokédex ', label)
+    if (miku) {
+      catalog.textContent = 'Miku studio'
+    } else {
+      const label = document.createElement('b')
+      label.textContent = '№ ' + entry.index.padStart(4, '0')
+      const source = document.createElement('span')
+      source.className = 'catalog-source'
+      source.textContent = 'National Pokédex '
+      catalog.replaceChildren(source, label)
+    }
     link.href = entry.href
     link.textContent = miku ? 'Open studio ↗' : 'View builds ↗'
     link.setAttribute('aria-label', miku ? 'Open Miku studio' : 'View builds for ' + entry.name)
-    ribbon?.select(position, miku)
-    if (transition) window.MiguExperience?.preview(picture, [
-      { opacity: .55, transform: 'translateY(5px)' }, { opacity: 1, transform: 'translateY(0)' },
-    ], { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)' })
+    if (outgoing) crossfade(outgoing, direction)
+    const neighbour = entries[(position + (direction || 1) + entries.length) % entries.length]
+    function warmNeighbour() {
+      if (request === revision) void prepare(neighbour.image).catch(() => {})
+    }
+    picture.decode().then(() => {
+      // A background image request made before load can hold up window.onload.
+      if (document.readyState === 'complete') warmNeighbour()
+      else window.addEventListener('load', warmNeighbour, { once: true })
+    }).catch(() => {
+      if (request === revision) status.textContent = entry.name + ' artwork is unavailable.'
+    })
+  }
+
+  function move(direction: number) {
+    const total = miku ? scenes.length : species.length
+    position = (position + direction + total) % total
+    if (!miku) speciesPosition = position
+    void show(direction)
   }
   steps.addEventListener('click', event => {
     const button = event.target instanceof Element && event.target.closest<HTMLButtonElement>('button[data-plate-step]')
-    if (!button) return
-    const total = miku ? scenes.length : species.length
-    position = (position + Number(button.dataset.plateStep) + total) % total
-    if (!miku) speciesPosition = position
-    paint(true)
+    if (button) move(Number(button.dataset.plateStep))
+  })
+  steps.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
+    event.preventDefault()
+    move(event.key === 'ArrowRight' ? 1 : -1)
+  })
+
+  let touch: { id: number; x: number; y: number } | null = null
+  surface.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'touch') return
+    if (!event.isPrimary || (event.target instanceof Element && event.target.closest('a, button'))) { touch = null; return }
+    touch = { id: event.pointerId, x: event.clientX, y: event.clientY }
+  })
+  surface.addEventListener('pointercancel', () => { touch = null })
+  surface.addEventListener('pointerup', event => {
+    if (!touch || event.pointerId !== touch.id) return
+    const dx = event.clientX - touch.x, dy = event.clientY - touch.y
+    touch = null
+    if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.6) move(dx < 0 ? 1 : -1)
   })
   document.addEventListener('migu:theme', () => {
     const selected = document.body.classList.contains('miku-colors')
     if (selected === miku) return
+    settleMotion()
     miku = selected
     position = miku ? savedScene() : speciesPosition
-    paint()
+    void show()
   })
-  paint()
+  void show()
   steps.hidden = false
 }
 

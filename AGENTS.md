@@ -22,6 +22,8 @@ In this checkout the project library is `migudex/skills`, and the personal libra
 
 ## UI and verification
 
+- For a design correction, use the user's annotated screenshot or description as the brief. Choose a single composition for that surface and use relevant skills to solve individual problems. Before release, inspect the complete viewport and the section being corrected. Check the subject inside its frame, equal outside gutters, text/art collisions, and a transition interrupted halfway through.
+
 - Home introduces the two kinds of play. The Pokédex foregrounds the specimen, Competitive foregrounds comparisons, and Battle foregrounds the turn. Preserve these different layouts in both Victini and Miku themes.
 - Make core actions keyboard- and touch-accessible. Use the shared motion preference, `prefers-reduced-motion` and the in-app `motion-off` state. Provide static artwork and functional controls when animation or WebGL is unavailable. Release GPU resources and avoid per-frame layout reads.
 - Run `npm run lint`, `npm run build`, `npm test` and `npm run test:browser` for a release. Exercise the relevant real page at desktop and narrow phone widths, keyboard access, both themes and reduced motion. Verify a real player path from choosing a Pokémon through validated team export when touching the workbench. Report checks actually performed.

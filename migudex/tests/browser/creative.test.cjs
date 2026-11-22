@@ -30,8 +30,7 @@ test("home art selector follows keyboard choices in each theme", async t => {
   assert.ok(await page.evaluate(() => Array.from(document.fonts).some(face =>
     face.family.includes("Mona MIGUDEX") && face.status === "loaded")),
     "the home poster loads its bundled typeface from the local server");
-  assert.ok(await page.locator(".plate-index").evaluate(el => parseFloat(getComputedStyle(el).fontSize) >= 100),
-    "the production stylesheet retains the large catalog numerals");
+  assert.equal(await page.locator(".plate-count").textContent(), "01 / 03");
   await next.focus();
   await page.keyboard.press("Enter");
   await expectPlate(page, "Dragonite");
@@ -51,30 +50,34 @@ test("home art selector follows keyboard choices in each theme", async t => {
   assert.deepEqual(errors, []);
 });
 
-test("the plate remains usable on a narrow reduced-motion phone without WebGL", async t => {
+test("the plate remains usable on a narrow reduced-motion phone", async t => {
   const page = await app.browser.newPage({
     viewport: { width: 320, height: 720 },
     hasTouch: true,
     reducedMotion: "reduce",
   });
   t.after(() => page.close());
-  await page.addInitScript(() => {
-    const getContext = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function(type, ...args) {
-      if (["webgl", "webgl2", "experimental-webgl"].includes(type)) return null;
-      return getContext.call(this, type, ...args);
-    };
-  });
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(app.base);
   await expectPlate(page, "Victini");
-  assert.equal(await page.locator(".plate-fallback").isVisible(), true);
+  assert.equal(await page.locator(".plate-habitat img").isVisible(), true);
   const target = await page.locator('#feature-plate [data-plate-step="1"]').boundingBox();
   assert.ok(target.width >= 44 && target.height >= 44, "the button has a full touch target");
+  await page.evaluate(() => {
+    window.addedMotionLayers = [];
+    const observer = new MutationObserver(records => {
+      for (const record of records) {
+        for (const node of record.addedNodes)
+          if (node.matches?.(".plate-image-outgoing")) window.addedMotionLayers.push(node);
+      }
+    });
+    observer.observe(document.querySelector(".plate-portrait"), { childList: true });
+  });
   await page.locator('#feature-plate [data-plate-step="1"]').tap();
   await expectPlate(page, "Dragonite");
   assert.equal(await page.evaluate(() => window.MiguExperience.enabled()), false);
+  assert.equal(await page.evaluate(() => window.addedMotionLayers.length), 0);
   const extraWidth = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   assert.ok(extraWidth <= 1, `Phone layout overflows by ${extraWidth}px`);
   assert.deepEqual(errors, []);
@@ -103,13 +106,13 @@ test("the home gallery previews other scenes without overwriting the saved studi
   assert.equal(await page.locator("dialog#miku-studio").isVisible(), false);
 });
 
-test("the printed plate and its build link are usable with JavaScript disabled", async t => {
+test("the featured artwork and its build link are usable with JavaScript disabled", async t => {
   const page = await app.browser.newPage({ javaScriptEnabled: false });
   t.after(() => page.close());
   await page.goto(app.base);
   await expectPlate(page, "Victini");
   assert.equal(await page.locator(".plate-steps").isVisible(), false);
-  assert.equal(await page.locator(".plate-fallback").isVisible(), true);
+  assert.equal(await page.locator(".plate-habitat img").isVisible(), true);
   await page.locator(".plate-open").click();
   const next = new URL(page.url());
   assert.equal(next.pathname, "/competitive.html");
@@ -130,5 +133,86 @@ test("the Pokédex, workbench and battle room load their route styling", async t
       return style?.cssRules.length || 0;
     });
     assert.ok(rules > 0, route + " needs the shared route stylesheet");
+  }
+});
+
+
+test("a delayed portrait cannot replace the latest selection or its build link", async t => {
+  const page = await app.browser.newPage();
+  t.after(() => page.close());
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  // Delay Dragonite even when its request came from the gallery's preload.
+  const started = page.waitForRequest("**/assets/art/149.webp");
+  await page.route("**/assets/art/149.webp", async route => { await gate; await route.continue(); });
+  try {
+    await page.goto(app.base, { waitUntil: "domcontentloaded" });
+    await expectPlate(page, "Victini");
+    await started;
+    const next = page.locator('[data-plate-step="1"]');
+    await next.press("Enter");
+    assert.equal(await page.locator(".plate-image").getAttribute("alt"), "Victini");
+    const response = page.waitForResponse("**/assets/art/149.webp");
+    await next.press("Enter");
+    await expectPlate(page, "Gengar");
+    release();
+    await response;
+    await page.waitForFunction(() => !document.querySelector(".plate-image-outgoing"));
+    assert.equal(await page.locator(".plate-image").getAttribute("alt"), "Gengar");
+    assert.equal(await page.locator(".plate-count").textContent(), "03 / 03");
+    assert.match(await page.locator(".plate-open").getAttribute("href"), /species=gengar/);
+  } finally { release(); }
+});
+
+test("featured portrait and Explore illustrations stay centered inside the available space", async t => {
+  const page = await app.browser.newPage({ reducedMotion: "reduce" });
+  t.after(() => page.close());
+  await page.goto(app.base);
+  for (const width of [320, 390, 768, 1440, 2440]) {
+    await page.setViewportSize({ width, height: 860 });
+    await expectPlate(page, "Victini");
+    const measurements = await page.evaluate(async () => {
+      const art = [...document.querySelectorAll(".plate-image, #explore .manual-pokemon")];
+      // Lazy images below the fold are needed to check the actual painting, including
+      // transparent margins, rather than the position of an empty element.
+      art.forEach(image => image.loading = "eager");
+      await Promise.all(art.map(image => image.decode()));
+      return art.map(image => {
+        const frame = image.closest(".plate-surface, .manual-scene").getBoundingClientRect();
+        const box = image.getBoundingClientRect();
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 128;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(image, 0, 0, 128, 128);
+        const rgba = ctx.getImageData(0, 0, 128, 128).data;
+        let left = 128, top = 128, right = -1, bottom = -1;
+        for (let p = 0; p < 128 * 128; ++p) {
+          if (rgba[p * 4 + 3] < 32) continue;
+          const x = p % 128, y = Math.floor(p / 128);
+          left = Math.min(left, x); right = Math.max(right, x);
+          top = Math.min(top, y); bottom = Math.max(bottom, y);
+        }
+        const fit = getComputedStyle(image).objectFit === "cover" ? Math.max : Math.min;
+        const scale = fit(box.width / image.naturalWidth, box.height / image.naturalHeight);
+        const w = image.naturalWidth * scale, h = image.naturalHeight * scale;
+        const x = box.x + (box.width - w) / 2, y = box.y + (box.height - h) / 2;
+        const l = x + left * w / 128, r = x + (right + 1) * w / 128;
+        const t = y + top * h / 128, b = y + (bottom + 1) * h / 128;
+        return {
+          name: image.alt, centerError: (l + r - frame.left - frame.right) / 2,
+          // Content must survive both object-fit cropping and the enclosing artwork window.
+          clearance: Math.min(l - Math.max(box.left, frame.left), Math.min(box.right, frame.right) - r,
+            t - Math.max(box.top, frame.top), Math.min(box.bottom, frame.bottom) - b),
+        };
+      });
+    });
+    assert.equal(measurements.length, 3);
+    for (const m of measurements) {
+      assert.ok(Math.abs(m.centerError) <= 4, width + "px " + m.name + " center error " + m.centerError);
+      assert.ok(m.clearance >= -2, width + "px " + m.name + " clipped by " + -m.clearance);
+    }
+    const bounds = await page.locator("#feature-plate").boundingBox();
+    assert.ok(Math.abs(bounds.x - (width - bounds.x - bounds.width)) <= 2, "feature center " + width);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   }
 });

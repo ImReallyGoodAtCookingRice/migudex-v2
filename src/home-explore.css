@@ -1,0 +1,133 @@
+/* The two routes use facing field illustrations. Each character has the same
+   central clear space, independent of the label or length of its description. */
+.home-cinematic .home-explore {
+  width: 100%;
+  margin: clamp(40px, 6vw, 80px) auto;
+}
+.manual-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 3vw, 38px);
+  margin: 0 0 clamp(20px, 3vw, 34px);
+  color: var(--ink);
+  font: 660 clamp(26px, 3vw, 44px)/1.05 "Mona MIGUDEX", "Space Grotesk", system-ui, sans-serif;
+  letter-spacing: -.048em;
+  text-align: center;
+}
+.manual-title::before, .manual-title::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--line);
+}
+.manual-spread {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 28px);
+}
+.manual-route {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--fx-panel, #161d20);
+  color: var(--ink);
+  text-decoration: none;
+}
+.manual-route:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.manual-scene {
+  position: relative;
+  display: grid;
+  isolation: isolate;
+  place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  height: clamp(174px, 16vw, 238px);
+  border-radius: 12px 12px 0 0;
+  overflow: hidden;
+  color: white;
+}
+.manual-dex { --field-accent: #b6ebd7; }
+.manual-lab { --field-accent: #ffc9ad; }
+.manual-dex .manual-scene { background: linear-gradient(160deg, #597c75, #284a49); }
+.manual-lab .manual-scene { background: linear-gradient(160deg, #b88c90, #734c55); }
+.manual-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.manual-scene .manual-pokemon {
+  position: relative;
+  display: block;
+  height: 88%;
+  max-width: 69%;
+  width: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  filter: drop-shadow(0 7px 4px #1a252433);
+}
+.manual-lab .manual-scene .manual-pokemon {
+  width: min(68%, 310px);
+  height: 89%;
+  object-fit: cover;
+}
+.manual-species {
+  position: absolute;
+  left: clamp(12px, 1.75vw, 24px);
+  bottom: 12px;
+  padding: 4px 7px;
+  border-radius: 3px;
+  color: #fff;
+  background: #132321ed;
+  font: 650 .68rem/1.2 ui-monospace, monospace;
+  letter-spacing: .035em;
+}
+.manual-copy {
+  position: relative;
+  padding: clamp(17px, 2vw, 26px) clamp(57px, 5.2vw, 86px) clamp(17px, 2vw, 26px) clamp(16px, 2vw, 27px);
+}
+.manual-copy h3 {
+  margin: 0;
+  font: 660 clamp(21px, 2.2vw, 32px)/1.12 "Mona MIGUDEX", "Space Grotesk", system-ui, sans-serif;
+  letter-spacing: -.045em;
+}
+.manual-copy p {
+  max-width: 47ch;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: clamp(.86rem, 1.03vw, .98rem);
+  line-height: 1.55;
+}
+.manual-arrow {
+  position: absolute;
+  right: clamp(14px, 1.6vw, 22px);
+  top: clamp(17px, 2vw, 26px);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--field-accent);
+  font: 500 1.15rem/1 system-ui, sans-serif;
+}
+.miku-colors .manual-route { background: #131d2e; }
+.miku-colors .manual-dex { --field-accent: #9eeddf; }
+.miku-colors .manual-lab { --field-accent: #ffc2df; }
+
+@media (hover: hover) and (pointer: fine) {
+  .manual-route:hover { border-color: var(--field-accent); }
+  .manual-route:hover .manual-arrow { color: var(--fx-ground); background: var(--field-accent); }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .home-cinematic:not(.motion-off) .manual-scene .manual-pokemon { transition: transform 220ms var(--fx-ease, ease-out); }
+  .home-cinematic:not(.motion-off) .manual-route:is(:hover, :focus-visible) .manual-pokemon { transform: translateY(-3px) scale(1.035); }
+}
+@media (max-width: 630px) {
+  .manual-spread { grid-template-columns: minmax(0, 1fr); }
+  .manual-scene { height: clamp(165px, 43vw, 209px); }
+}
