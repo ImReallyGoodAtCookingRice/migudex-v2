@@ -34,7 +34,7 @@ The [player guide](./migudex/GUIDE.md) covers controls, backups and battle flow.
 | `migudex/domain/` | Generation registry, type analysis, role heuristics and versioned JSON validation. |
 | `migudex/scripts/`, `competitive-data/` | Rules, format/game registries, source revisions, recommendation evidence, legality and battle-worker assets. |
 | `migudex/server.cjs` | Local HTML/assets, versioned React and battle-worker resources, and the existing HTTP API. |
-| `migudex/assets/creative/` | Built stage files, responsive coastal scenery and the Mona Sans SIL Open Font License. |
+| `migudex/assets/creative/` | Compiled Home CSS and JavaScript, local Mona Sans font and its SIL Open Font License. |
 | `migudex/tests/` | Node unit and contract tests, import/export round trips and Playwright browser tests. |
 | `migudex/skills/` | Reference material for developers. Skills are excluded from public HTTP routes. |
 

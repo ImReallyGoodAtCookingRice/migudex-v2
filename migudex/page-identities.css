@@ -1,11 +1,6 @@
 /* MIGUDEX · page-specific art direction. Shared motion and theme controls live in experience.css. */
 
-/* Pokédex — a mounted field specimen with its accession number and catalogue slip. */
-.dex-page .hero {
-  --mount-paper: #eae6d0;
-  --mount-ink: #333a2c;
-  --mount-rule: #a5a78f;
-}
+/* The featured subject shares the page canvas. Scene colours follow the original artwork. */
 .dex-page .hero h1 em {
   font-family: Georgia, "Times New Roman", serif;
   font-weight: 500;
@@ -20,56 +15,223 @@
   background: transparent;
   box-shadow: none;
 }
+.dex-page.miku-mode .hero::before { content: none; }
 .dex-page .hero-art {
-  border: 1px solid var(--line);
-  border-radius: 3px;
-}
-.dex-page:not(.miku-mode) .hero-art {
-  background-color: var(--mount-paper);
-  background-image:
-    radial-gradient(circle, #424b351a .8px, transparent 1px),
-    linear-gradient(115deg, #fffaf166, transparent 72%);
-  background-size: 8px 8px, 100% 100%;
-}
-.dex-page:not(.miku-mode) .hero-art::before {
-  inset: 14px;
-  border: 1px solid var(--mount-rule);
+  --subject-warm: #ff985d;
+  --subject-cool: #e9f6a1;
+  position: relative;
+  display: grid;
+  grid-template: "image image" auto "caption action" auto "motion motion" auto / minmax(0, 1fr) auto;
+  align-content: center;
+  justify-items: stretch;
+  align-self: center;
+  width: min(100%, 680px);
+  min-height: 0;
+  margin: 0 auto;
+  padding: 0 clamp(10px, 2vw, 32px);
+  gap: .45rem 1rem;
+  isolation: isolate;
+  border: 0;
   background: transparent;
+  box-shadow: none;
 }
-.dex-page:not(.miku-mode) .hero-art .art-word {
-  -webkit-text-stroke: 1px #667052;
-  color: transparent;
-  opacity: .72;
-  text-shadow: none;
+.dex-page.miku-mode .hero-art {
+  --subject-warm: #b891ed;
+  --subject-cool: #42d2d1;
 }
-.dex-page:not(.miku-mode) .hero-art .orbit {
-  border-color: #78816080;
+.dex-page.miku-mode[data-scene="sakura"] .hero-art { --subject-warm: #ff9bb9; --subject-cool: #b2e3dd; }
+.dex-page.miku-mode[data-scene="snow"] .hero-art { --subject-warm: #b4a4ec; --subject-cool: #85dced; }
+.dex-page.miku-mode[data-scene="night"] .hero-art { --subject-warm: #707be3; --subject-cool: #3aacd3; }
+.dex-page .hero-art::before,
+.dex-page.miku-mode .hero-art::before {
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 62% 45%, color-mix(in srgb,var(--subject-warm) 17%,transparent), transparent 53%),
+    radial-gradient(ellipse at 35% 56%, color-mix(in srgb,var(--subject-cool) 12%,transparent), transparent 58%);
 }
-.dex-page:not(.miku-mode) .hero-art .spark {
-  color: var(--mount-ink);
+.dex-page .hero-art .dex-hero-field {
+  grid-area: image;
+  position: relative;
+  inset: auto;
+  place-self: stretch;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
 }
+.dex-page .dex-hero-field::before,
+.dex-page .dex-hero-field::after {
+  position: absolute;
+  border: 0;
+  border-radius: 0;
+  pointer-events: none;
+  mask: none;
+}
+.dex-page .dex-hero-field::before {
+  inset: 3% 0 1%;
+  transform: none;
+  opacity: .42;
+  background:
+    radial-gradient(ellipse 15% 12% at 16% 15%, color-mix(in srgb,var(--subject-cool) 38%,transparent), transparent),
+    radial-gradient(ellipse 15% 12% at 84% 83%, color-mix(in srgb,var(--subject-warm) 40%,transparent), transparent),
+    linear-gradient(90deg, transparent,var(--subject-cool),transparent) left 3% top 13% / 25% 1px,
+    linear-gradient(90deg, transparent,var(--subject-warm),transparent) right 1% bottom 16% / 25% 1px;
+  background-repeat: no-repeat;
+}
+.dex-page .dex-hero-field::after {
+  inset: auto 3% 6%;
+  height: 1px;
+  transform: rotate(-7deg);
+  background: linear-gradient(90deg, transparent, var(--subject-cool) 24%, transparent 57%, var(--subject-warm) 81%, transparent);
+  opacity: .42;
+}
+.dex-page .hero-art:is(:hover, :focus-within) .dex-hero-field::before { opacity: 1; }
+.dex-page #hero-stage.hero-still [data-scroll-layer] { animation: none; translate: none; }
 .dex-page .hero-art .art-coordinate {
-  top: 10px;
-  right: 23px;
-  padding: 0 6px;
-  font-size: .65rem;
-  line-height: 1.2;
-  letter-spacing: .12em;
+  top: 0;
+  right: clamp(12px, 2vw, 30px);
+  z-index: 3;
+  padding: 6px 0;
+  font: 600 .68rem/1.3 "DM Sans", system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
+  letter-spacing: .15em;
+  color: var(--muted);
 }
-.dex-page:not(.miku-mode) .hero-art .art-coordinate {
-  background: var(--mount-paper);
-  color: var(--mount-ink);
+.dex-page .hero-art .hero-hitbox {
+  grid-area: image;
+  position: relative;
+  inset: auto;
+  place-self: center;
+  width: 76%;
+  max-width: 380px;
+  height: auto;
+  aspect-ratio: 1;
+  margin: 24px 0 12px;
+  border-radius: 0;
+}
+.dex-page .hero-hitbox:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 3px;
+}
+.dex-page .hero-art .hero-hitbox #hero-image:not(.pixel) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  filter: none;
+  transform: none;
+  animation: none;
+}
+.dex-page .hero-art .hero-hitbox #hero-image.pixel {
+  width: 54%;
+  height: 54%;
+  image-rendering: pixelated;
+}
+.dex-page.miku-mode .hero-art .hero-hitbox {
+  width: 100%;
+  max-width: none;
+  aspect-ratio: 1.38;
+  margin: 24px 0 12px;
+}
+.dex-page.miku-mode .hero-art .hero-hitbox #hero-image {
+  object-fit: cover;
+  object-position: center 37%;
+  mask-image: radial-gradient(ellipse 65% 66% at 50% 47%, #000 52%, #000b 74%, transparent 94%),
+    linear-gradient(to bottom, transparent, #000 13% 78%, transparent),
+    linear-gradient(to right, transparent, #000 15% 85%, transparent);
+  mask-composite: intersect;
+}
+/* The wide concert originals place Miku in the right-hand third.
+   Use the right side of the source and shift its frame left on the stage. */
+.dex-page.miku-mode .hero-art .hero-hitbox #hero-image:is([src*="stage-classic"],[src*="stage-night"]) {
+  justify-self: start;
+  width: 84%;
+  object-position: 100% 45%;
+}
+.dex-page.miku-mode .hero-art .hero-hitbox #hero-image[src*="profile"] {
+  object-position: center;
+  object-fit: contain;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dex-page:not(.motion-off) .hero-art:not(.hero-still) .dex-hero-field::before {
+    transition: opacity 300ms ease-out;
+  }
+  .dex-page.miku-mode:not(.motion-off) .hero-art:not(.hero-still) .hero-hitbox #hero-image {
+    transition: scale 430ms cubic-bezier(.2,.75,.2,1);
+  }
+  .dex-page.miku-mode:not(.motion-off) .hero-art.hero-hover:not(.hero-still) .hero-hitbox #hero-image { scale: 1.018; }
 }
 .dex-page .hero-art .feature-label {
-  border-radius: 2px;
-  background: var(--panel);
-  border-color: var(--line);
-  border-top: 3px solid var(--lime);
-  box-shadow: 4px 4px 0 #0003;
+  grid-area: caption;
+  position: relative;
+  inset: auto;
+  min-width: 0;
+  width: fit-content;
+  padding: 0;
+  transform: none;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  backdrop-filter: none;
+  box-shadow: none;
+  animation: none;
+}
+.dex-page .hero-art .feature-label::after { content: none; }
+.dex-page .feature-label > span:first-child {
+  font-size: .66rem;
+  letter-spacing: .14em;
+  color: var(--muted);
+}
+.dex-page .feature-label strong {
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: .6rem;
+  color: var(--text);
+  font-size: clamp(1.65rem, 3.1vw, 2.7rem);
+  line-height: 1;
+  letter-spacing: -.045em;
+  margin: .35rem 0 .5rem;
+}
+.dex-page .feature-label .tag {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-size: .75rem;
+  color: color-mix(in srgb, var(--type) 65%, var(--text));
+}
+.dex-page .feature-label .tag + .tag { margin-inline-start: .5rem; }
+.dex-page .hero-art .hero-open {
+  position: relative;
+  inset: auto;
+  grid-area: action;
+  align-self: center;
+  width: 46px;
+  height: 46px;
+  background-color: transparent;
+}
+.dex-page .hero-art .hero-open:is(:hover,:focus-visible) {
+  color: var(--lime);
+  border-color: var(--lime);
+  box-shadow: 0 0 18px color-mix(in srgb,var(--lime) 26%,transparent);
 }
 .dex-page .hero-art .hero-motion {
-  font-size: .66rem;
+  position: relative;
+  inset: auto;
+  grid-area: motion;
+  justify-self: end;
+  align-self: center;
+  min-height: 44px;
+  line-height: 1.5;
+  cursor: pointer;
+  font-size: .73rem;
+  letter-spacing: normal;
+}
+.dex-page .hero-motion input:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 3px;
 }
 .dex-page .section-heading {
   border-bottom: 1px solid var(--line);
@@ -162,39 +324,84 @@
 .battle-page .strategy-card:focus-within { border-left-color: var(--accent); }
 .battle-page .stat-track { border-radius: 1px; }
 
-/* Battle room — a printed match poster and a two-sided scoreboard. */
+/* Warm Dragonite scales and jade wings provide the light across the open battle entrance. */
 .battle-room .room-intro {
   position: relative;
   isolation: isolate;
-  background: var(--fx-coral);
-  color: #161a20;
-  border-radius: 3px;
-  border-color: var(--fx-coral);
+  display: grid;
+  grid-template-columns: minmax(0,1.12fr) minmax(0,.88fr);
+  align-items: center;
+  gap: clamp(1.2rem, 4vw, 4rem);
+  padding: clamp(1.6rem, 5vw, 4rem) clamp(.5rem, 3vw, 2.5rem);
+  color: var(--fx-ink);
+  border: 0;
+  background: transparent;
   box-shadow: none;
+  overflow: visible;
 }
-.battle-room .room-intro::after {
+.battle-room .room-intro::before {
   content: "";
-  z-index: -1;
   position: absolute;
-  inset: 0;
+  z-index: -1;
+  inset: -2% -1%;
   pointer-events: none;
-  background: repeating-linear-gradient(118deg, transparent 0 24px, #171a2212 24px 26px);
-  mask-image: linear-gradient(110deg,black,transparent 63%);
+  background:
+    radial-gradient(ellipse at 75% 54%, #f4ac4224, transparent 40%),
+    radial-gradient(ellipse at 67% 32%, color-mix(in srgb,var(--fx-citron) 12%,transparent), transparent 40%),
+    radial-gradient(ellipse at 79% 69%, #67d1ba26, transparent 38%);
 }
 .battle-room .room-intro h1 {
-  font-weight: 750;
-  letter-spacing: -.07em;
-  line-height: .95;
-  max-width: 10ch;
+  max-width: 9ch;
+  font-size: clamp(3rem, 6.2vw, 6.1rem);
+  line-height: .98;
+  letter-spacing: -.06em;
+  font-weight: 650;
+  text-wrap: balance;
 }
-.battle-room .room-intro p { color: #25222b; line-height: 1.48; }
+.battle-room .room-intro p {
+  color: var(--fx-muted);
+  font-size: clamp(.95rem, 1.3vw, 1.12rem);
+  margin-top: 1rem;
+  max-width: 38ch;
+  line-height: 1.55;
+}
+.battle-room .room-portrait {
+  min-width: 0;
+  display: grid;
+  place-items: center;
+}
 .battle-room .room-portrait::before {
-  inset: 10% 1%;
-  background: #171c25;
-  border: 1px solid #171c25;
-  box-shadow: 0 0 0 6px var(--fx-coral), 0 0 0 7px #171c25;
+  inset: auto;
+  width: 100%;
+  height: 21%;
+  bottom: 2%;
+  border: 0;
+  border-radius: 0;
+  transform: none;
+  box-shadow: none;
+  background:
+    radial-gradient(ellipse at 54% 45%, transparent 0 46%, #ffbc704f 47% 48%, transparent 49%),
+    radial-gradient(ellipse at 54% 45%, #59c3a630, transparent 65%);
 }
-.battle-room .room-portrait img { position: relative; }
+.battle-room .room-portrait::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: -6% 0 9%;
+  background:
+    linear-gradient(135deg, transparent 48%, color-mix(in srgb,var(--fx-citron) 34%,transparent) 50%, transparent 52%) left 4% top 13% / 24% 18%,
+    linear-gradient(135deg, transparent 48%, #ffc78a87 50%, transparent 52%) right 2% bottom 11% / 21% 14%;
+  background-repeat: no-repeat;
+}
+.battle-room .room-portrait img {
+  position: relative;
+  display: block;
+  width: min(84%, 300px);
+  height: auto;
+  max-width: none;
+  filter: none;
+}
 .battle-room .room-config,
 .battle-room .room-console,
 .battle-room .room-log {
@@ -235,10 +442,28 @@
   .dex-page .hero-actions { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
   .dex-page .hero-actions .button { width: 100%; padding-inline: 6px; justify-content: center; }
   .dex-page .hero-actions .theme-toggle { gap: 5px; }
-  .dex-page .hero-art .hero-motion { bottom: -25px; font-size: .7rem; }
   .dex-page .pokemon-card .favorite { min-width: 44px; min-height: 44px; }
-  .dex-page .hero-art .hero-open { right: 6px; }
   .battle-page .competitive-heading::before { inset-inline-start: 62%; }
-  .battle-room .room-intro { grid-template-columns: minmax(68px, 27%) minmax(0, 1fr); }
-  .battle-room .room-intro h1 { font-size: clamp(2rem, 9.3vw, 3rem); }
+  .battle-room .room-intro { grid-template-columns: minmax(0,1fr) minmax(0,.65fr); padding: 2rem .35rem; gap: .6rem; }
+  .battle-room .room-intro h1 { font-size: clamp(2.15rem, 8.5vw, 3.3rem); }
+  .battle-room .room-intro p { font-size: .94rem; }
+  .battle-room .room-portrait img { width: 100%; }
+  .dex-page .hero-art { max-width: 520px; }
+
+}
+
+.battle-room .room-config {
+  padding: clamp(1rem, 2.5vw, 2rem) clamp(.55rem, 3vw, 2.5rem);
+  border-width: 1px 0 0;
+  border-radius: 0;
+  border-color: var(--fx-edge);
+  background: transparent;
+}
+
+@media (max-width: 440px) {
+  .battle-room .room-intro { grid-template-columns: minmax(0,1fr) 38%; align-items: start; }
+  .battle-room .room-intro-copy { display: contents; }
+  .battle-room .room-intro h1 { grid-area: 1 / 1; align-self: center; }
+  .battle-room .room-intro p { grid-area: 2 / 1 / auto / -1; margin: 0; }
+  .battle-room .room-portrait { grid-area: 1 / 2; align-self: center; }
 }

@@ -13,9 +13,7 @@
   --home-gutter: clamp(16px, 4vw, 56px);
   --home-width: 77rem;
   --home-rule: #a7bbb631;
-  --caption-bg: #17201e;
 }
-.home-cinematic.miku-colors { --caption-bg: #16232d; }
 .home-cinematic::after { opacity: .06; }
 .home-cinematic .experience-atmosphere { display: none; }
 .home-cinematic .home {
@@ -45,16 +43,13 @@
 .home-hero-copy { display: grid; justify-items: center; text-align: center; }
 .home-cinematic .home-hero h1 {
   margin: 0;
-  font: 710 clamp(49px, 6.1vw, 89px)/1.02 "Mona MIGUDEX", system-ui, sans-serif;
+  font: 680 clamp(42px, 5.7vw, 76px)/1.04 "Mona MIGUDEX", system-ui, sans-serif;
   font-variation-settings: "wdth" 95;
-  letter-spacing: -.062em;
+  letter-spacing: -.045em;
+  text-wrap: balance;
 }
-.home-cinematic .home-hero h1 em {
-  display: inline-block;
-  font: italic 500 1.07em/.98 Georgia, "Times New Roman", serif;
-  letter-spacing: -.065em;
-  color: var(--accent);
-}
+.home-join { color: #ffb383; font-weight: 450; margin-inline: .03em; }
+.miku-colors .home-join { color: #8ae5db; }
 .home-cinematic .home-hero .intro {
   max-width: 55ch;
   margin: 12px 0 0;
@@ -78,168 +73,281 @@
   transition: background-color 160ms, border-color 160ms;
 }
 .home-cinematic .hero-links .secondary { background: transparent; border-color: #adc0bb57; }
-.home-cinematic .hero-links .secondary:hover { border-color: var(--accent); }
+.home-cinematic .hero-links .secondary:is(:hover, :focus-visible) {
+  border-color: var(--accent);
+  box-shadow: 4px -3px 16px color-mix(in srgb, var(--accent) 24%, transparent);
+}
+.home-cinematic .hero-links .primary:is(:hover, :focus-visible) {
+  box-shadow: 4px -3px 18px color-mix(in srgb, var(--accent) 36%, transparent);
+}
 .home-cinematic .hero-links a > span { font-size: 1em; }
 
 .feature-plate {
-  isolation: isolate;
   position: relative;
-  margin: 0;
+  isolation: isolate;
   min-width: 0;
-  overflow: clip;
-  border-radius: clamp(14px, 1.6vw, 22px);
-  background: var(--caption-bg);
-  box-shadow: 0 0 0 1px var(--home-rule);
+  margin: 0;
+}
+.feature-plate, [data-tone="victini"] {
+  --scene-light: #ffe3b5;
+  --scene-hot: #ff874b;
+  --scene-shadow: #ce4331;
+}
+[data-tone="dragonite"] {
+  --scene-light: #ffda92;
+  --scene-hot: #f4a659;
+  --scene-shadow: #2a9598;
+}
+[data-tone="gengar"] {
+  --scene-light: #c5b4ff;
+  --scene-hot: #a387e5;
+  --scene-shadow: #bf496c;
+}
+[data-tone="classic"] {
+  --scene-light: #b7fff1;
+  --scene-hot: #44cfbd;
+  --scene-shadow: #287b9d;
+}
+[data-tone="sakura"] {
+  --scene-light: #fff2dc;
+  --scene-hot: #f4a9c9;
+  --scene-shadow: #bd729d;
+}
+[data-tone="snow"] {
+  --scene-light: #f2f2ff;
+  --scene-hot: #94cced;
+  --scene-shadow: #8c87c9;
+}
+[data-tone="night"] {
+  --scene-light: #a5e7fe;
+  --scene-hot: #399cc5;
+  --scene-shadow: #4e58aa;
 }
 .plate-surface {
-  --scene-height: clamp(278px, 29.5vw, 395px);
+  --scene-height: clamp(283px, 30vw, 405px);
   position: relative;
   isolation: isolate;
-  overflow: hidden;
   height: var(--scene-height);
-  background: linear-gradient(#eacfb6 12%, #8fbdaf 70%, #647e50 86%);
   touch-action: pan-y pinch-zoom;
 }
-.plate-habitat, .plate-habitat img, .plate-portrait, .plate-surface::before, .plate-surface::after {
+.plate-field, .plate-portrait, .plate-light {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
   pointer-events: none;
 }
-.plate-habitat { display: block; }
-.plate-habitat img { display: block; object-fit: cover; object-position: center 60%; }
-.plate-surface::before {
-  content: "";
-  z-index: 1;
-  background: linear-gradient(170deg, #32326473, #49316833 65%, #13262c40);
-  opacity: 0;
+.plate-field {
+  inset: -5% -1% -6%;
+  overflow: clip;
+  /* Fade the light before its moving layer reaches a clip boundary. */
+  --field-edge: radial-gradient(ellipse 52% 56% at 50% 53%, #000 45%, #000e 65%, transparent 97%);
+  -webkit-mask-image: var(--field-edge);
+  mask-image: var(--field-edge);
 }
-.feature-plate[data-subject="gengar"] .plate-surface::before { opacity: .93; }
-.feature-plate[data-subject="dragonite"] .plate-surface::before { opacity: .13; }
-.plate-surface::after {
+.plate-light {
+  /* Each beam ends in transparency. The page ground shows through on all four
+     sides; there is no opaque stage to expose when the scroll layer moves. */
+  background: radial-gradient(ellipse 19% 38% at 51% 56%, color-mix(in srgb,var(--scene-light) 76%,transparent), transparent 100%),
+    radial-gradient(ellipse 37% 43% at 47% 58%, color-mix(in srgb,var(--scene-hot) 82%,transparent), transparent 98%),
+    radial-gradient(ellipse 45% 41% at 60% 58%, color-mix(in srgb,var(--scene-shadow) 61%,transparent), transparent 98%);
+}
+.plate-light::before, .plate-light::after {
   content: "";
-  inset: auto 0 9%;
-  width: clamp(65px, 8.4%, 108px);
-  height: 3.5%;
-  margin: auto;
-  background: radial-gradient(ellipse, #28321e6b, transparent 69%);
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 54%, black 20%, transparent 70%);
+  mask-image: radial-gradient(ellipse at 50% 54%, black 20%, transparent 70%);
+}
+.plate-light::before {
+  background:
+    radial-gradient(ellipse 80% 97% at 13% -38%, transparent 87%, color-mix(in srgb,var(--scene-hot) 17%,transparent) 94%, color-mix(in srgb,var(--scene-light) 44%,transparent) 96.8%, transparent 97.3%),
+    radial-gradient(ellipse 85% 97% at 19% -42%, transparent 90%, color-mix(in srgb,var(--scene-light) 22%,transparent) 96%, transparent 97%),
+    radial-gradient(ellipse 60% 140% at 94% 165%, transparent 83%, color-mix(in srgb,var(--scene-hot) 38%,transparent) 93%, transparent 93.8%);
+}
+/* Light follows the subject: wing trails for Dragonite, broken rings for
+   Gengar, and distant pin lights on the night stage. */
+.plate-light[data-tone="dragonite"]::before {
+  background: linear-gradient(146deg, transparent 40%, #ffe4aa45 40.6%, transparent 42%) 5% 60% / 70% 79%,
+    linear-gradient(149deg, transparent 44%, #ffcf832b 45%, transparent 48%) 5% 68% / 75% 84%,
+    linear-gradient(150deg, transparent 45%, #55d4c94a 46%, transparent 48%) 87% 30% / 42% 70%;
+  background-repeat: no-repeat;
+}
+.plate-light[data-tone="gengar"]::before {
+  background: radial-gradient(ellipse 29% 61% at 49% 59%, transparent 88%, #dabcff47 90%, transparent 92%),
+    radial-gradient(ellipse 41% 73% at 47% 60%, transparent 84%, #c770af35 86%, transparent 89%),
+    radial-gradient(ellipse 24% 44% at 58% 52%, transparent 84%, #e4bbff22 87%, transparent 92%);
+  -webkit-mask-image: linear-gradient(18deg, transparent 19%, #000 45%, transparent 59%, #0009 79%, transparent);
+  mask-image: linear-gradient(18deg, transparent 19%, #000 45%, transparent 59%, #0009 79%, transparent);
+}
+.plate-light[data-tone="night"]::before {
+  background:
+    radial-gradient(circle at 21% 42%, #bdeaff 0 1px, transparent 2px),
+    radial-gradient(circle at 27% 69%, #89dbf6 0 1px, transparent 2px),
+    radial-gradient(circle at 72% 24%, #d0f2ff 0 1px, transparent 2px),
+    radial-gradient(circle at 79% 49%, #a5dcff 0 1.5px, transparent 2.5px),
+    radial-gradient(ellipse 91% 80% at 65% -33%, transparent 95%, #90d7fe49 98%, transparent);
+}
+.plate-light::after {
+  inset: 66% 0 -5%;
+  background: radial-gradient(ellipse 31% 8% at 51% 65%, color-mix(in srgb,var(--scene-light) 48%,transparent), transparent),
+    radial-gradient(ellipse 40% 32% at 51% 64%, color-mix(in srgb,var(--scene-hot) 44%,transparent), transparent);
 }
 .plate-portrait {
-  z-index: 2;
-  /* Portrait assets have symmetrical transparent bounds. Keep this box on the
-     horizontal centreline; the feet meet the meadow at 89% of the scene. */
+  z-index: 1;
+  overflow: clip;
 }
 .plate-portrait > img {
   position: absolute;
   display: block;
   inset: 0;
   margin: auto;
-  width: 81%;
-  height: 81%;
-  max-width: 400px;
+  width: 80%;
+  height: 86%;
+  max-width: 410px;
   object-fit: contain;
   user-select: none;
   -webkit-user-drag: none;
-  filter: drop-shadow(0 3px 2px #15262930);
 }
-.feature-plate[data-miku] .plate-habitat,
-.feature-plate[data-miku] .plate-surface::after { visibility: hidden; }
-.feature-plate[data-miku] .plate-surface {
-  background: radial-gradient(ellipse at 50% 60%, #357783, transparent 66%), linear-gradient(118deg, #182d43, #162d36 48%, #172936);
-}
-.feature-plate[data-miku] .plate-surface::before {
-  inset: -28px;
-  width: auto;
-  height: auto;
-  background: var(--studio-art) center / cover;
-  opacity: .38;
-  filter: blur(25px);
-}
-.feature-plate:has(.plate-image[src$="sakura.webp"]) .plate-surface {
-  background: radial-gradient(ellipse at 50% 25%, #c5aabf, transparent 80%), #7d687d;
-}
-.feature-plate:has(.plate-image[src$="snow.webp"]) .plate-surface {
-  background: radial-gradient(ellipse at 50% 50%, #d3e5ef, transparent 75%), #8499ab;
-}
-.feature-plate:has(.plate-image[src$="night.webp"]) .plate-surface {
-  background: radial-gradient(ellipse at 50% 70%, #254055, transparent 69%), #101b2d;
-}
-/* Align each studio character by its visual centre inside the original wide still. */
+.feature-plate[data-miku] .plate-light::after { opacity: .45; }
+/* The masks intersect around the edges of the source still. Only the alpha
+   changes; the face, costume and linework retain the original image detail. */
 .plate-portrait > img[src*="assets/miku/"] {
   inset: 0 auto 0 50%;
   translate: var(--scene-offset, -50%) 0;
   width: auto;
   max-width: none;
   height: 100%;
-  mask-image: linear-gradient(to right, transparent, black 12% 90%, transparent);
-  filter: none;
+  --subject-x: 50%;
+  --edge-x: radial-gradient(ellipse 56% 66% at var(--subject-x) 48%, #000 40%, #000f 49%, #0009 73%, transparent 100%);
+  --edge-y: linear-gradient(to bottom, transparent, #000 9%, #000 86%, transparent);
+  --source-sides: linear-gradient(90deg, transparent, #000 10% 86%, transparent);
+  -webkit-mask-image: var(--edge-x), var(--edge-y), var(--source-sides);
+  mask-image: var(--edge-x), var(--edge-y), var(--source-sides);
+  -webkit-mask-composite: source-in, source-in;
+  mask-composite: intersect, intersect;
 }
-.plate-portrait > img[src$="classic.webp"] { --scene-offset: -74%; }
-.plate-portrait > img[src$="night.webp"] { --scene-offset: -76%; }
-.plate-portrait > img[src$="snow.webp"] { --scene-offset: -55%; }
-
+.plate-portrait > img[src$="classic.webp"] {
+  --scene-offset: -74%;
+  --subject-x: 69%;
+}
+.plate-portrait > img[src$="night.webp"] {
+  --scene-offset: -76%;
+  --subject-x: 72%;
+}
+.plate-portrait > img[src$="snow.webp"] {
+  --scene-offset: -55%;
+  --subject-x: 55%;
+}
+.feature-plate[data-miku] .plate-portrait {
+  /* The wider source still can extend beyond a phone's frame. Fade that
+     viewport edge as well as the edges inside the source illustration. */
+  --frame-edge: linear-gradient(90deg, transparent, #000 12% 88%, transparent);
+  -webkit-mask-image: var(--frame-edge);
+  mask-image: var(--frame-edge);
+}
 .plate-catalog {
   position: absolute;
-  z-index: 3;
-  top: clamp(12px, 1.65vw, 23px);
-  left: clamp(12px, 1.8vw, 26px);
-  display: inline-flex;
+  z-index: 2;
+  left: 3%;
+  top: 14%;
+  display: flex;
   align-items: center;
   gap: .65em;
-  padding: 6px 10px;
-  border-radius: 4px;
-  background: #102321e8;
-  color: #eef9ed;
-  font: 600 .67rem/1.4 ui-monospace, monospace;
-  letter-spacing: .05em;
+  font: 600 .69rem/1.5 ui-monospace, monospace;
+  letter-spacing: .08em;
+  color: var(--ink);
   text-transform: uppercase;
   pointer-events: none;
+}
+.plate-catalog::before {
+  content: "";
+  width: 20px;
+  height: 2px;
+  background: var(--scene-hot);
+  box-shadow: 0 0 10px var(--scene-hot);
+}
+.plate-catalog b {
+  color: var(--scene-light);
+  font-weight: 650;
 }
 .plate-caption {
   display: flex;
   align-items: center;
-  gap: clamp(15px, 2.3vw, 32px);
-  min-height: 76px;
-  padding: 12px clamp(14px, 2.1vw, 30px);
-  border-top: 1px solid #ffffff15;
+  gap: clamp(14px, 2.4vw, 34px);
+  padding: 4px 3% 21px;
 }
-.plate-info { display: flex; flex: 1; align-items: baseline; flex-wrap: wrap; gap: 2px 14px; min-width: 0; }
-.plate-name { font: 680 clamp(24px, 2.35vw, 34px)/1.08 "Mona MIGUDEX", system-ui, sans-serif; letter-spacing: -.045em; }
-.plate-types { color: var(--muted); font: 500 .75rem/1.4 system-ui, sans-serif; }
-.plate-open { display: inline-flex; align-items: center; min-height: 44px; font-size: .84rem; font-weight: 650; white-space: nowrap; color: var(--accent); }
-.plate-open:hover { text-decoration: underline; text-underline-offset: .25em; }
-.plate-steps { display: flex; align-items: center; gap: 8px; }
-.plate-steps[hidden], .plate-status:empty { display: none; }
-.plate-position { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.plate-count { min-width: 6ch; text-align: center; color: var(--muted); font: 500 .7rem/1 ui-monospace, monospace; }
+.plate-info {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+.plate-name {
+  font: 640 clamp(30px, 3.8vw, 53px)/1 "Mona MIGUDEX", system-ui, sans-serif;
+  letter-spacing: -.052em;
+}
+.plate-types {
+  color: var(--muted);
+  font-size: .84rem;
+}
+.plate-open {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--scene-light);
+  font-weight: 650;
+}
+.plate-open:hover, .plate-open:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: .32em;
+  text-shadow: 0 0 16px var(--scene-hot);
+}
+.plate-steps {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.plate-steps[hidden], .plate-status:empty { display:none; }
+.plate-position {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.plate-count {
+  min-width: 6ch;
+  text-align: center;
+  font: 500 .72rem/1 ui-monospace, monospace;
+  color: var(--muted);
+}
 .plate-steps button {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid #a9c6bc5c;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--scene-light) 40%, transparent);
   color: var(--ink);
   background: transparent;
-  font: 500 1.1rem/1 system-ui, sans-serif;
+  font: 500 1.15rem/1 system-ui, sans-serif;
 }
-.plate-steps button:is(:hover, :focus-visible) { border-color: var(--accent); color: var(--accent); }
-.plate-status { padding: 8px 20px 16px; color: var(--muted); }
-@keyframes home-page-appear { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: no-preference) {
-  html:not(.experience-still):has(.home-cinematic)::view-transition-new(root) {
-    animation: home-page-appear 220ms var(--fx-ease) both;
-  }
-  .home-cinematic:not(.motion-off) .plate-habitat {
-    transform: scale(1.025);
-    transition: transform 620ms var(--fx-ease);
-  }
-  .home-cinematic:not(.motion-off) [data-subject="dragonite"] .plate-habitat { transform: translateX(-.7%) scale(1.04); }
-  .home-cinematic:not(.motion-off) [data-subject="gengar"] .plate-habitat { transform: translateX(.7%) scale(1.04); }
-  .home-cinematic:not(.motion-off) .plate-surface::before { transition: opacity 400ms var(--fx-ease); }
-  .home-cinematic:not(.motion-off) .plate-steps button { transition: transform 140ms var(--fx-ease), border-color 140ms; }
-  .home-cinematic:not(.motion-off) .plate-steps button:active { transform: scale(.95); }
+.plate-steps button:is(:hover,:focus-visible,:active) {
+  border-color: var(--scene-light);
+  color: var(--scene-light);
+  background: radial-gradient(ellipse at 80% 8%,color-mix(in srgb,var(--scene-hot) 32%,transparent),transparent 82%);
+  box-shadow: 3px -3px 15px color-mix(in srgb, var(--scene-hot) 43%, transparent), inset -1px 1px 3px color-mix(in srgb, var(--scene-light) 55%, transparent);
+}
+.plate-status {
+  margin: 0;
+  padding: 6px 3% 15px;
+  color: var(--muted);
+}
+@keyframes home-page-appear { from { opacity:0; } to { opacity:1; } }
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.experience-still):has(.home-cinematic)::view-transition-new(root) { animation:home-page-appear 220ms var(--fx-ease) both; }
+  .home-cinematic:not(.motion-off) .plate-steps button { transition:transform 160ms var(--fx-ease), box-shadow 200ms var(--fx-ease),border-color 160ms; }
+  .home-cinematic:not(.motion-off) .plate-steps button:active { transform:scale(.94); }
 }
 
 .home-cinematic .home-numbers {

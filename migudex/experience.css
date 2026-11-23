@@ -78,6 +78,25 @@ html.experience-still::view-transition-group(*) { animation: none !important; }
   animation: sky-drift 15s ease-in-out infinite alternate;
 }
 @keyframes sky-drift { to { transform: translateY(12px); opacity: .35; } }
+/* The native view timeline is tied to the stationary scene. Only a decorative
+   child moves, using translate independently of its hover or gallery transform. */
+@keyframes migu-scene-depth {
+  from { translate: 0 -12px; }
+  to { translate: 0 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-scroll-driver="native"]:not(.experience-still) body:not(.motion-off) [data-scroll-scene] {
+    view-timeline: --migu-scene block;
+    view-timeline-inset: 0;
+  }
+  html[data-scroll-driver="native"]:not(.experience-still) body:not(.motion-off) [data-scroll-layer] {
+    animation: migu-scene-depth auto linear both;
+    animation-timeline: --migu-scene;
+  }
+  html[data-scroll-driver="measured"]:not(.experience-still) body:not(.motion-off) [data-scroll-layer] {
+    translate: 0 var(--scene-y, 0px);
+  }
+}
 @media(prefers-reduced-motion:reduce){
   html,body,body *,body *::before,body *::after {
     scroll-behavior:auto !important;

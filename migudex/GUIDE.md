@@ -12,7 +12,9 @@ npm run build
 npm start
 ```
 
-Use the Home artwork's previous and next buttons to browse featured Pokémon. **View builds** opens the workbench with that species and generation selected. Switch to Miku colors to browse Classic, Sakura, Snow and Night. **Open studio** opens the Pokédex studio so you can set your preferred scene. Browsing on Home keeps your saved scene preference. The illustrated feature works with keyboard or touch and supports reduced motion.
+Use the Home artwork’s arrows to browse featured Pokémon. You can also swipe across the portrait or focus an arrow and use the left and right keys. The colors follow your selection. **View builds** opens the corresponding species and generation. In Miku colors, browse Classic, Sakura, Snow and Night, then use **Open studio** to save a preferred scene.
+
+Scroll down to **Trainer tools** or **Play by generation** for direct links. A corner glow marks the hovered or focused link. **Motion** in the header and your system’s reduced-motion setting both turn off the scroll movement and gallery fades.
 
 See the [workspace README](../README.md) for development, browser tests and generation and format registries, and the [design guide](../designs.md) for the page layouts.
 

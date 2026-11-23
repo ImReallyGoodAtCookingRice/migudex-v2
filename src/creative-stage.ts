@@ -31,6 +31,7 @@ function savedScene() {
 function mount(plate: HTMLElement) {
   const picture = plate.querySelector<HTMLImageElement>('.plate-image')!
   const surface = plate.querySelector<HTMLElement>('.plate-surface')!
+  const light = plate.querySelector<HTMLElement>('.plate-light')!
   const name = plate.querySelector<HTMLElement>('.plate-name')!
   const types = plate.querySelector<HTMLElement>('.plate-types')!
   const count = plate.querySelector<HTMLElement>('.plate-count')!
@@ -73,7 +74,10 @@ function mount(plate: HTMLElement) {
   })
   window.addEventListener('pagehide', settleMotion)
 
-  function crossfade(outgoing: HTMLImageElement, direction: number) {
+  function crossfade(outgoing: HTMLImageElement, oldTone: string, direction: number) {
+    const oldLight = light.cloneNode(false) as HTMLElement
+    oldLight.dataset.tone = oldTone
+    light.after(oldLight)
     outgoing.className = 'plate-image-outgoing'
     outgoing.alt = ''
     outgoing.setAttribute('aria-hidden', 'true')
@@ -82,6 +86,8 @@ function mount(plate: HTMLElement) {
     const timing = { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' }
     const motion = window.MiguExperience!
     const effects = [
+      motion.animate(oldLight, [{ opacity: 1 }, { opacity: 0 }], { ...timing, fill: 'forwards' }),
+      motion.animate(light, [{ opacity: 0 }, { opacity: 1 }], timing),
       motion.animate(outgoing, [{ opacity: 1, transform: 'none' },
         { opacity: 0, transform: 'translateX(' + (-offset) + 'px)' }], { ...timing, fill: 'forwards' }),
       motion.animate(picture, [{ opacity: 0, transform: 'translateX(' + offset + 'px)' },
@@ -89,6 +95,7 @@ function mount(plate: HTMLElement) {
     ].filter((animation): animation is Animation => !!animation)
     const settled = Promise.allSettled(effects.map(animation => animation.finished)).then(() => {
       outgoing.remove()
+      oldLight.remove()
       effects.forEach(animation => animation.cancel())
       if (crossing?.effects === effects) crossing = undefined
     })
@@ -117,15 +124,14 @@ function mount(plate: HTMLElement) {
     }
     const outgoing = direction && displayed !== entry && picture.complete && picture.naturalWidth &&
       window.MiguExperience?.enabled() && !document.hidden ? picture.cloneNode(false) as HTMLImageElement : null
+    const oldTone = light.dataset.tone || 'victini'
+    const tone = miku ? sceneNames[position].toLowerCase() : entry.name.toLowerCase()
     displayed = entry
     plate.toggleAttribute('data-miku', miku)
-    if (miku) {
-      delete plate.dataset.subject
-      plate.style.setProperty('--studio-art', 'url(' + JSON.stringify(new URL(entry.image, document.baseURI).href) + ')')
-    } else {
-      plate.dataset.subject = entry.name.toLowerCase()
-      plate.style.removeProperty('--studio-art')
-    }
+    if (miku) delete plate.dataset.subject
+    else plate.dataset.subject = tone
+    light.dataset.tone = tone
+    plate.dataset.tone = tone
     plate.setAttribute('aria-label', miku ? 'Featured Miku studio scene' : 'Featured Pokémon')
     name.textContent = entry.name
     types.textContent = entry.descriptor
@@ -146,7 +152,7 @@ function mount(plate: HTMLElement) {
     link.href = entry.href
     link.textContent = miku ? 'Open studio ↗' : 'View builds ↗'
     link.setAttribute('aria-label', miku ? 'Open Miku studio' : 'View builds for ' + entry.name)
-    if (outgoing) crossfade(outgoing, direction)
+    if (outgoing) crossfade(outgoing, oldTone, direction)
     const neighbour = entries[(position + (direction || 1) + entries.length) % entries.length]
     function warmNeighbour() {
       if (request === revision) void prepare(neighbour.image).catch(() => {})

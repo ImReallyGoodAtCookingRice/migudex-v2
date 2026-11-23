@@ -121,14 +121,62 @@
   progress.className = "experience-progress";
   progress.setAttribute("aria-hidden", "true");
   body.append(progress);
+  // A scene supplies the timeline; the moving layer never supplies its geometry.
+  // Controls, the species portrait and its caption keep their actual hit boxes.
+  const scenes = Array.from(document.querySelectorAll("[data-scroll-scene]"));
+  const nativeTimeline = CSS.supports("view-timeline-name: --migu-scene") &&
+    CSS.supports("animation-timeline: --migu-scene");
+  const measuredScenes = nativeTimeline ? [] : scenes.map(scene => ({
+    scene, layers: scene.querySelectorAll("[data-scroll-layer]"), start: 0, span: 1, offset: null,
+  }));
+  if (scenes.length) root.dataset.scrollDriver = nativeTimeline ? "native" : "measured";
+
+  // Reveal once on entry. Until then content is already legible and focusable.
+  if (window.IntersectionObserver && document.querySelector("[data-scroll-reveal]")) {
+    const arrivals = new WeakMap();
+    const easing = getComputedStyle(root).getPropertyValue("--fx-ease").trim() || "ease-out";
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        if (!entry.target.matches(":focus-within") && !document.hidden) {
+          const animation = animate(entry.target,
+            [{ opacity: .82, translate: "0 10px" }, { opacity: 1, translate: "0 0" }],
+            { duration: 320, easing });
+          if (animation) arrivals.set(entry.target, animation);
+        }
+      }
+    });
+    document.querySelectorAll("[data-scroll-reveal]").forEach(element => observer.observe(element));
+    document.addEventListener("focusin", event => {
+      const section = event.target.closest?.("[data-scroll-reveal]");
+      if (section) arrivals.get(section)?.cancel();
+    });
+  }
   let scrollFrame = 0, maxScroll = 0;
   function updateScroll() {
     scrollFrame = 0;
-    progress.style.scale = `${maxScroll > 0 ? Math.min(1, scrollY / maxScroll) : 0} 1`;
-    body.classList.toggle("has-scrolled", scrollY > 18);
+    const top = window.scrollY;
+    progress.style.scale = `${maxScroll > 0 ? Math.min(1, top / maxScroll) : 0} 1`;
+    body.classList.toggle("has-scrolled", top > 18);
+    if (!measuredScenes.length || document.hidden || !enabled()) return;
+    for (const record of measuredScenes) {
+      const fraction = Math.min(1, Math.max(0, (top - record.start) / record.span));
+      const offset = (24 * fraction - 12).toFixed(2);
+      if (record.offset === offset) continue;
+      record.offset = offset;
+      record.layers.forEach(layer => layer.style.setProperty("--scene-y", offset + "px"));
+    }
   }
   function measure() {
-    maxScroll = root.scrollHeight - innerHeight;
+    const viewport = window.innerHeight;
+    const top = window.scrollY;
+    maxScroll = root.scrollHeight - viewport;
+    for (const record of measuredScenes) {
+      const bounds = record.scene.getBoundingClientRect();
+      record.start = top + bounds.top - viewport;
+      record.span = viewport + bounds.height;
+    }
     surface = null;
     updateScroll();
   }
@@ -159,7 +207,16 @@
     if (!scrollFrame) scrollFrame = requestAnimationFrame(updateScroll);
   }, { passive: true });
   window.addEventListener("resize", measure, { passive: true });
-  if (window.ResizeObserver) new ResizeObserver(measure).observe(body);
+  if (window.ResizeObserver) {
+    const observer = new ResizeObserver(measure);
+    observer.observe(body);
+    measuredScenes.forEach(record => observer.observe(record.scene));
+  }
+  if (measuredScenes.length) {
+    document.addEventListener("migu:motion", updateScroll);
+    document.addEventListener("visibilitychange", updateScroll);
+    window.addEventListener("pageshow", measure);
+  }
 
   function burst(x, y) {
     if (!enabled()) return;

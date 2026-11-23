@@ -128,17 +128,22 @@ function applyTheme() {
   document.body.classList.toggle("miku-mode", miku);
   $("#theme-toggle").setAttribute("aria-pressed", miku);
   $("#theme-label").textContent = miku ? "Victini mode" : "Miku mode";
-  $("#hero-word").textContent = miku ? "MIKU!" : "VICTINI!";
-  $("#hero-name").innerHTML = miku
-    ? "Miku! <span>01</span>"
-    : "Victini <span>#0494</span>";
+  $("#hero-name").textContent = miku ? "Hatsune Miku" : "Victini";
   $(".art-coordinate").firstChild.textContent = miku
     ? "VOCALOID / "
     : "DEX NUMBER / ";
   $("#hero-number").textContent = miku ? "01" : "0494";
-  $("#hero-tags").innerHTML = miku
-    ? '<span class="tag" style="--type:#39ddd1">♫ Hatsune Miku</span>'
-    : tags(byId.get(494));
+  if (miku) {
+    const scene = document.createElement("span");
+    scene.className = "tag";
+    scene.style.setProperty("--type", "var(--lime)");
+    scene.textContent = ["classic", "sakura", "snow", "night"].includes(miguSettings.scene)
+      ? title(miguSettings.scene) + " studio"
+      : "Studio portrait";
+    $("#hero-tags").replaceChildren(scene);
+  } else {
+    $("#hero-tags").innerHTML = tags(byId.get(494));
+  }
   $("#hero-image").alt = miku ? "Hatsune Miku" : "Victini";
   $("#hero-open").hidden = miku;
   $('meta[name="theme-color"]').content = miku ? "#0b1725" : "#101a1b";

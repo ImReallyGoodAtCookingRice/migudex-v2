@@ -29,6 +29,19 @@
   }
 
   apply(storedTheme());
+  // Some touch browsers synthesize :active only after release. Implicit touch
+  // capture on the hit element also delivers cancellation when a scroll starts.
+  for (const link of document.querySelectorAll(".field-link")) {
+    link.addEventListener("pointerdown", event => {
+      if (event.isPrimary && event.pointerType === "touch") link.dataset.pressed = "";
+    });
+    function release(event) {
+      if (event.isPrimary) delete link.dataset.pressed;
+    }
+    link.addEventListener("pointerup", release);
+    link.addEventListener("pointercancel", release);
+    link.addEventListener("lostpointercapture", release);
+  }
   toggle?.addEventListener("click", async () => {
     toggle.disabled = true;
     const next = !document.body.classList.contains("miku-colors");

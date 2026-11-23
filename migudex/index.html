@@ -26,19 +26,16 @@
   <main id="main" class="home">
     <section class="home-hero" aria-labelledby="home-title">
       <div class="home-hero-copy">
-        <h1 id="home-title">Your dex. <em>Your team.</em></h1>
-        <p class="intro">Discover 1,025 Pokémon and build a team for the way you play.</p>
+        <h1 id="home-title">Pokédex <span class="home-join">&amp;</span> Team Builder</h1>
+        <p class="intro">Find a Pokémon, compare movesets, or plan your next gym battle.</p>
         <div class="hero-links">
           <a class="primary" href="competitive.html?gen=9&amp;game=sv&amp;species=dragonite&amp;mode=games">Plan a playthrough <span aria-hidden="true">↗</span></a>
           <a class="secondary" href="competitive.html?gen=9&amp;species=dragonite">Build for competition <span aria-hidden="true">↗</span></a>
         </div>
       </div>
-      <figure class="feature-plate" id="feature-plate" data-subject="victini" aria-label="Featured Pokémon">
-        <div class="plate-surface">
-          <picture class="plate-habitat" aria-hidden="true">
-            <source media="(max-width: 600px)" srcset="assets/creative/coastal-inlet-small.webp">
-            <img src="assets/creative/coastal-inlet.webp" width="1600" height="620" alt="" fetchpriority="high">
-          </picture>
+      <figure class="feature-plate" id="feature-plate" data-subject="victini" data-tone="victini" aria-label="Featured Pokémon">
+        <div class="plate-surface" data-scroll-scene>
+          <div class="plate-field" data-scroll-layer aria-hidden="true"><div class="plate-light" data-tone="victini"></div></div>
           <div class="plate-portrait">
             <img class="plate-image" src="assets/art/494.webp" width="360" height="360" alt="Victini" fetchpriority="high">
           </div>
@@ -65,11 +62,11 @@
       <a href="competitive.html#guide">Data &amp; rules<span aria-hidden="true">↗</span></a>
     </section>
     <section class="home-explore" id="explore" aria-labelledby="explore-title">
-      <h2 class="manual-title" id="explore-title">Explore MIGUDEX</h2>
+      <h2 class="manual-title" id="explore-title" data-scroll-reveal>Trainer tools</h2>
       <div class="manual-spread">
-        <a class="manual-route manual-dex" href="pokedex.html" aria-labelledby="dex-route-title" aria-describedby="dex-route-description">
-          <div class="manual-scene">
-            <img class="manual-backdrop" src="assets/creative/forest-pool.webp" alt="" loading="lazy" decoding="async">
+        <a class="manual-route manual-dex field-link" href="pokedex.html" aria-labelledby="dex-route-title" aria-describedby="dex-route-description">
+          <div class="manual-scene" data-scroll-scene>
+            <div class="manual-field" aria-hidden="true" data-scroll-layer></div>
             <img class="manual-pokemon" src="assets/art/151.webp" width="256" height="256" alt="Mew" loading="lazy" decoding="async">
             <span class="manual-species">#0151 · Mew</span>
           </div>
@@ -79,9 +76,9 @@
             <span class="manual-arrow" aria-hidden="true">↗</span>
           </div>
         </a>
-        <a class="manual-route manual-lab" href="competitive.html" aria-labelledby="lab-route-title" aria-describedby="lab-route-description">
-          <div class="manual-scene">
-            <img class="manual-backdrop" src="assets/creative/sunset-canyon.webp" alt="" loading="lazy" decoding="async">
+        <a class="manual-route manual-lab field-link" href="competitive.html" aria-labelledby="lab-route-title" aria-describedby="lab-route-description">
+          <div class="manual-scene" data-scroll-scene>
+            <div class="manual-field" aria-hidden="true" data-scroll-layer></div>
             <img class="manual-pokemon" src="assets/art/984.webp" width="256" height="256" alt="Great Tusk" loading="lazy" decoding="async">
             <span class="manual-species">#0984 · Great Tusk</span>
           </div>
@@ -93,15 +90,31 @@
         </a>
       </div>
     </section>
-    <section class="quick-section">
-      <div class="section-head"><div><span class="eyebrow">FROM KANTO TO PALDEA</span><h2>Choose your era<span>.</span></h2></div><a href="competitive.html">All generations <span aria-hidden="true">↗</span></a></div>
+    <section class="quick-section" aria-labelledby="era-title">
+      <div class="section-head"><h2 id="era-title" data-scroll-reveal>Play by generation</h2><a href="competitive.html">All generations <span aria-hidden="true">↗</span></a></div>
       <div class="era-cards">
-        <a class="home-era-kanto" href="competitive.html?gen=1&species=tauros&mode=games"><div class="home-era-top"><span>RBY / GEN 01</span><b aria-hidden="true">↗</b></div><div class="home-era-art"><span aria-hidden="true">KANTO</span><img src="assets/art/128.webp" alt="Tauros" loading="lazy"></div><div class="home-era-copy"><h3>Tauros</h3><p>Red, Blue &amp; Yellow</p><span class="home-era-types">Normal</span></div></a>
-        <a class="home-era-galar" href="competitive.html?gen=8&species=victini"><div class="home-era-top"><span>SS / GEN 08</span><b aria-hidden="true">↗</b></div><div class="home-era-art"><span aria-hidden="true">GALAR</span><img src="assets/art/494.webp" alt="Victini" loading="lazy"></div><div class="home-era-copy"><h3>Victini <span aria-hidden="true">★</span></h3><p>Sword &amp; Shield</p><span class="home-era-types">Psychic · Fire</span></div></a>
-        <a class="home-era-paldea" href="competitive.html?gen=9&species=greattusk"><div class="home-era-top"><span>SV / GEN 09</span><b aria-hidden="true">↗</b></div><div class="home-era-art"><span aria-hidden="true">PALDEA</span><img src="assets/art/984.webp" alt="Great Tusk" loading="lazy"></div><div class="home-era-copy"><h3>Great Tusk</h3><p>Scarlet &amp; Violet</p><span class="home-era-types">Ground · Fighting</span></div></a>
+        <a class="home-era-kanto field-link" href="competitive.html?gen=1&species=tauros&mode=games">
+          <div class="home-era-top"><span>Generation I</span><b aria-hidden="true">↗</b></div>
+          <div class="home-era-art" data-scroll-scene><span aria-hidden="true" data-scroll-layer>Kanto</span><img src="assets/art/128.webp" alt="" loading="lazy"></div>
+          <div class="home-era-copy"><h3>Tauros</h3><p>Red, Blue &amp; Yellow</p><span class="home-era-types">Normal</span></div>
+        </a>
+        <a class="home-era-galar field-link" href="competitive.html?gen=8&species=victini">
+          <div class="home-era-top"><span>Generation VIII</span><b aria-hidden="true">↗</b></div>
+          <div class="home-era-art" data-scroll-scene><span aria-hidden="true" data-scroll-layer>Galar</span><img src="assets/art/494.webp" alt="" loading="lazy"></div>
+          <div class="home-era-copy"><h3>Victini</h3><p>Sword &amp; Shield</p><span class="home-era-types">Psychic · Fire</span></div>
+        </a>
+        <a class="home-era-paldea field-link" href="competitive.html?gen=9&species=greattusk">
+          <div class="home-era-top"><span>Generation IX</span><b aria-hidden="true">↗</b></div>
+          <div class="home-era-art" data-scroll-scene><span aria-hidden="true" data-scroll-layer>Paldea</span><img src="assets/art/984.webp" alt="" loading="lazy"></div>
+          <div class="home-era-copy"><h3>Great Tusk</h3><p>Scarlet &amp; Violet</p><span class="home-era-types">Ground · Fighting</span></div>
+        </a>
       </div>
     </section>
-    <section class="source-strip"><span class="source-mark" aria-hidden="true">✳</span><div><span class="eyebrow">BUILT ON REAL GAME DATA</span><h3>A little detail. A better team.</h3><p>Smogon builds, generation-specific rules and clear validation results.</p></div><a href="competitive.html#guide">Inside the battle lab <span aria-hidden="true">↗</span></a></section>
+    <section class="source-strip" aria-labelledby="rules-title">
+      <span class="source-mark" aria-hidden="true">✳</span>
+      <div><h2 id="rules-title">Build sources &amp; legality</h2><p>See where the movesets come from and how your chosen format checks a team.</p></div>
+      <a href="competitive.html#guide">Read the format guide <span aria-hidden="true">↗</span></a>
+    </section>
   </main>
   <footer class="hub-footer"><div><img src="assets/miku/profile.webp" alt="Miku profile">Built by <b>imreallygoodatcookingrice</b></div><nav><a href="https://github.com/ImReallyGoodAtCookingRice">GitHub ↗</a><a href="https://www.twitch.tv/imreallygoodatcookingrice">Twitch ↗</a><a href="https://x.com/RPokemaste">X ↗</a></nav><small>Unofficial Pokémon / Miku fan project · Prasant Baral</small></footer>
 </body>

@@ -44,10 +44,49 @@ test("home art selector follows keyboard choices in each theme", async t => {
   await page.locator(".theme-button").click();
   for (const scene of ["Classic Miku", "Sakura Miku", "Snow Miku", "Night Miku"]) {
     await expectPlate(page, scene);
+    await page.waitForFunction(() => document.querySelectorAll(".plate-light").length === 1);
+    const tone = scene.split(" ")[0].toLowerCase();
+    assert.equal(await page.locator(".plate-light").getAttribute("data-tone"), tone);
+    const visiblePaint = await page.locator(".plate-surface").evaluate(surface => ({
+      field: getComputedStyle(surface.querySelector(".plate-light")).backgroundImage,
+      backdrop: getComputedStyle(surface, "::before").backgroundImage,
+      softening: getComputedStyle(surface.querySelector(".plate-image")).filter,
+    }));
+    assert.match(visiblePaint.field, /radial-gradient/);
+    assert.doesNotMatch(visiblePaint.backdrop, /url\(/);
+    assert.equal(visiblePaint.softening, "none");
     await next.press("Enter");
   }
   await expectPlate(page, "Classic Miku");
   assert.deepEqual(errors, []);
+});
+
+test("turning motion off during a gallery change settles both the portrait and its light", async t => {
+  const page = await app.browser.newPage({ reducedMotion: "no-preference" });
+  t.after(() => page.close());
+  await page.goto(app.base);
+  await expectPlate(page, "Victini");
+  // Stop the browser timelines halfway through so the preference change is
+  // exercised even on a runner that cannot click twice within the 260ms fade.
+  await page.evaluate(() => {
+    const animate = window.MiguExperience.animate;
+    window.MiguExperience.animate = (element, frames, options) => {
+      const effect = animate(element, frames, options);
+      if (effect && element.closest("#feature-plate")) {
+        effect.pause();
+        effect.currentTime = Number(options.duration) / 2;
+      }
+      return effect;
+    };
+  });
+  await page.getByRole("button", { name: "Next feature" }).press("Enter");
+  await expectPlate(page, "Dragonite");
+  assert.equal(await page.locator(".plate-light").count(), 2);
+  await page.locator(".experience-motion").click();
+  await page.waitForFunction(() => document.querySelectorAll(".plate-light").length === 1);
+  assert.equal(await page.locator(".plate-portrait img").count(), 1);
+  assert.equal(await page.locator(".plate-light").getAttribute("data-tone"), "dragonite");
+  assert.equal(await page.locator(".plate-image").evaluate(el => getComputedStyle(el).opacity), "1");
 });
 
 test("the plate remains usable on a narrow reduced-motion phone", async t => {
@@ -61,7 +100,8 @@ test("the plate remains usable on a narrow reduced-motion phone", async t => {
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(app.base);
   await expectPlate(page, "Victini");
-  assert.equal(await page.locator(".plate-habitat img").isVisible(), true);
+  assert.equal(await page.locator(".plate-field").isVisible(), true);
+  assert.equal(await page.locator(".plate-surface img").count(), 1);
   const target = await page.locator('#feature-plate [data-plate-step="1"]').boundingBox();
   assert.ok(target.width >= 44 && target.height >= 44, "the button has a full touch target");
   await page.evaluate(() => {
@@ -112,7 +152,8 @@ test("the featured artwork and its build link are usable with JavaScript disable
   await page.goto(app.base);
   await expectPlate(page, "Victini");
   assert.equal(await page.locator(".plate-steps").isVisible(), false);
-  assert.equal(await page.locator(".plate-habitat img").isVisible(), true);
+  assert.equal(await page.locator(".plate-field").isVisible(), true);
+  assert.equal(await page.locator(".plate-surface img").count(), 1);
   await page.locator(".plate-open").click();
   const next = new URL(page.url());
   assert.equal(next.pathname, "/competitive.html");
@@ -162,6 +203,28 @@ test("a delayed portrait cannot replace the latest selection or its build link",
     assert.equal(await page.locator(".plate-count").textContent(), "03 / 03");
     assert.match(await page.locator(".plate-open").getAttribute("href"), /species=gengar/);
   } finally { release(); }
+});
+
+test("touching a destination lights its corners and cancelling the gesture releases it", async t => {
+  const page = await app.browser.newPage({
+    viewport: { width: 390, height: 875 }, hasTouch: true, isMobile: true, reducedMotion: "reduce",
+  });
+  t.after(() => page.close());
+  await page.goto(app.base);
+  const link = page.locator(".manual-dex");
+  await link.scrollIntoViewIfNeeded();
+  const box = await link.boundingBox();
+  const session = await page.context().newCDPSession(page);
+  const resting = await link.evaluate(element => getComputedStyle(element, "::after").opacity);
+  await session.send("Input.dispatchTouchEvent", {
+    type: "touchStart", touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }],
+  });
+  await page.waitForFunction(() => getComputedStyle(document.querySelector(".manual-dex"), "::after").opacity === "1");
+  await session.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] });
+  await page.waitForFunction(opacity =>
+    getComputedStyle(document.querySelector(".manual-dex"), "::after").opacity === opacity, resting);
+  assert.equal(await link.getAttribute("data-pressed"), null);
+  assert.equal(new URL(page.url()).pathname, "/");
 });
 
 test("featured portrait and Explore illustrations stay centered inside the available space", async t => {
