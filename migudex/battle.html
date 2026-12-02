@@ -6,31 +6,39 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0d1113">
   <title>Local battle room · MIGUDEX</title>
-  <link rel="icon" href="favicon.svg"><link rel="stylesheet" href="hub.css"><link rel="stylesheet" href="experience.css"><link rel="stylesheet" href="battle-room.css">
+  <link rel="icon" href="favicon.svg"><link rel="stylesheet" href="hub.css"><link rel="stylesheet" href="experience.css">
   <script defer src="experience.js"></script><script defer src="home.js"></script>
   <script defer src="data/workbench-api.js"></script><script defer src="domain/team-backup.js"></script>
   <script defer src="battle-practice.js"></script><script defer src="battle-room.js"></script>
-  <link rel="stylesheet" href="page-identities.css">
-</head>
+  <link rel="stylesheet" href="page-identities.css"><link rel="stylesheet" href="battle-room.css">
+  <link rel="stylesheet" href="site-navigation.css">
+  </head>
 <body class="battle-room">
   <a class="skip" href="#main">Skip to battle room</a>
-  <header class="hub-header"><a class="hub-brand" href="index.html"><img src="assets/miku/miku-logo.svg" alt="">MIGUDEX<span>✦</span></a>
-    <nav aria-label="Main navigation"><a href="pokedex.html">Pokédex</a><a href="competitive.html">Workbench</a><a href="battle.html" aria-current="page">Battle room</a></nav>
-    <button class="theme-button" type="button">Miku colors</button>
+  <header class="hub-header site-header"><a class="hub-brand" href="index.html"><img src="assets/miku/miku-logo.svg" alt="">MIGUDEX<span>✦</span></a>
+    <nav aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="pokedex.html">Pokédex</a>
+        <a href="competitive.html" data-builder-link>Team builder</a>
+        <a href="battle.html" class="active" aria-current="page">Battle room</a>
+      </nav>
+    <div class="home-tools"><button class="theme-button" type="button">Miku colors</button></div>
   </header>
   <main id="main" class="room">
     <section id="setup" class="room-setup" aria-labelledby="setup-title">
-      <div class="room-intro">
-        <div class="room-intro-copy"><h1 id="setup-title">Local battle room</h1><p>Choose a format and bring your team. Battle the CPU or pass the device to a second trainer.</p></div>
-        <div class="room-portrait"><img src="assets/art/149.webp" width="320" height="320" alt="Dragonite"></div>
+      <div class="match-heading">
+        <div><h1 id="setup-title">Battle room</h1><p>Choose your rules and teams, then take the field.</p></div>
+        <a class="room-builder-link" data-builder-link href="competitive.html#team">Edit my team <span aria-hidden="true">↗</span></a>
       </div>
-      <div class="room-config">
-        <div class="room-grid"><label>Battle format<select id="battle-format" disabled></select></label>
-          <label>Opponent<select id="battle-mode"><option value="cpu">CPU trainer</option><option value="local">Two players · one device</option></select></label></div>
-        <div id="team-sources" class="room-grid"></div>
+      <div class="match-settings">
+        <label>Battle format<select id="battle-format" disabled></select></label>
+        <label>Opponent<select id="battle-mode"><option value="cpu">CPU trainer</option><option value="local">Two players · one device</option></select></label>
+      </div>
+      <div id="team-sources" class="room-grid" aria-label="Battle teams"></div>
+      <div class="match-start">
         <p id="setup-status" role="status">Loading battle formats…</p>
-        <div class="room-buttons"><button type="button" class="primary" id="start-battle" disabled>Start battle</button>
-        <button type="button" id="retry-setup" class="secondary" hidden>Retry loading formats</button></div>
+        <button type="button" class="secondary" id="retry-setup" hidden>Retry loading formats</button>
+        <button type="button" class="primary" id="start-battle" disabled>Start battle</button>
       </div>
     </section>
     <section id="arena" class="room-arena" aria-labelledby="battle-heading" hidden>

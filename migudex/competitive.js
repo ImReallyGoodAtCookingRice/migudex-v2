@@ -62,6 +62,7 @@ const strategies = window.MiguStrategies.create({
     return true;
   },
   notify: toast,
+  openEditor: () => jumpTo("#build-area"),
 });
 const opts = (v) => (Array.isArray(v) ? v : [v]);
 try {
@@ -79,6 +80,69 @@ function toast(msg) {
     3200,
   );
 }
+// All sections stay in the document. Bookmarks, browser find and the Back
+// button keep working alongside the compact picker on phones.
+const smallRoster = matchMedia("(max-width: 760px)");
+function setRoster(open) {
+  const toggle = $("#roster-toggle");
+  toggle.hidden = !smallRoster.matches;
+  toggle.setAttribute("aria-expanded", String(open || !smallRoster.matches));
+  $("#roster-tools").hidden = smallRoster.matches && !open;
+}
+function jumpTo(selector, focusTarget) {
+  const target = $(selector);
+  if (!target || target.hidden) return;
+  if (location.hash !== selector) history.pushState(null, "", selector);
+  target.scrollIntoView({block: "start", behavior: "instant"});
+  (focusTarget || target).focus({preventScroll: true});
+}
+function openRoster() {
+  setRoster(true);
+  jumpTo("#workbench", $("#pokemon-search"));
+}
+setRoster(false);
+smallRoster.addEventListener("change", () => setRoster(false));
+$("#roster-toggle").addEventListener("click", () => {
+  if ($("#roster-tools").hidden) openRoster();
+  else setRoster(false);
+});
+$("[data-open-roster]").addEventListener("click", event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  openRoster();
+});
+if (location.hash === "#workbench") setRoster(true);
+window.addEventListener("hashchange", () => {
+  if (location.hash === "#workbench") setRoster(true);
+});
+
+// Cache section positions after size changes. Scrolling only compares offsets
+// against scrollY; the meter never moves a hit target or changes native scroll.
+const dockLinks = Array.from(document.querySelectorAll(".builder-nav a"));
+let sectionOffsets = [], navClearance = 0;
+function markSection() {
+  const current = sectionOffsets.filter(section => section.top <= scrollY + navClearance).at(-1)?.link || dockLinks[0];
+  for (const link of dockLinks) {
+    if (link === current) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  }
+}
+function measureSections() {
+  navClearance = $(".builder-nav").offsetHeight + $(".hub-header").offsetHeight + 18;
+  sectionOffsets = dockLinks.filter(link => !$(link.hash).hidden).map(link => ({
+    link, top: $(link.hash).getBoundingClientRect().top + scrollY,
+  }));
+  markSection();
+}
+if (window.ResizeObserver) {
+  const sizeObserver = new ResizeObserver(measureSections);
+  [$(".hub-header"), $(".builder-nav"), $(".competitive-main"), $("#build-area"), $("#strategy-panel"), $("#roster-tools"), $("#pokemon-profile")].forEach(el => sizeObserver.observe(el));
+}
+window.addEventListener("scroll", markSection, {passive:true});
+window.addEventListener("resize", measureSections);
+window.addEventListener("pageshow", measureSections);
+measureSections();
+
 function savedBench() {
   try { return structuredClone(backups.validateTeam(state.benches[state.format] ?? [])); }
   catch {
@@ -260,8 +324,7 @@ async function loadProfile(id, parentToken, editSlot = null) {
       state.working = structuredClone(savedBench()[editSlot]);
       state.result = null;
       renderEditor();
-      $("#active-build h3")?.scrollIntoView({block: "center"});
-      $("#check-build")?.focus({preventScroll: true});
+      jumpTo("#build-area");
     } else chooseBuild(p.builds.length ? 0 : -1, false);
     $("#app-status").textContent =
       `${p.format} · ${state.meta.engine} · ${p.builds.length} sourced build${p.builds.length === 1 ? "" : "s"} for ${p.species.name}`;
@@ -287,7 +350,7 @@ function renderProfile() {
     s = p.species;
   const keys = state.gen === 1 ? ["hp", "atk", "def", "spa", "spe"] : statKeys;
   $("#pokemon-profile").innerHTML =
-    `<article class="profile-card"><div class="profile-text"><span class="eyebrow">#${String(s.num).padStart(4, "0")} / GEN ${state.gen} / ${esc(s.tier || "Unranked")}</span><h2>${esc(s.name)}</h2><div class="tags">${s.types.map((t) => `<span class="tag" data-type="${esc(t.toLowerCase())}">${esc(t)}</span>`).join("")}</div><p class="profile-meta">${state.gen >= 3 ? esc(s.abilities.join(" · ")) : "Abilities did not exist in this generation."}</p><a class="profile-source" href="${esc(p.source)}" target="_blank" rel="noopener">Read Smogon analysis ↗</a></div><div class="battle-portrait"><div class="battle-ground" aria-hidden="true"><i></i><i></i></div><img class="portrait" src="assets/art/${s.num}.webp" alt="${esc(s.name)}">${s.forme ? '<span class="portrait-note">Base species portrait</span>' : ""}<button id="toggle-shiny" type="button" aria-pressed="false" aria-label="Show shiny artwork">✦ Shiny art</button></div><div class="base-stats" style="grid-template-columns:repeat(${keys.length},1fr)">${keys.map((k) => `<div class="base-stat">${state.gen === 1 && k === "spa" ? "Special" : statNames[statKeys.indexOf(k)]}<strong>${s.stats[k]}</strong><div class="stat-track"><i style="width:${Math.min(100, (s.stats[k] / 255) * 100)}%"></i></div></div>`).join("")}</div>${s.availability !== "Standard" ? `<p class="availability-warning">${esc(s.availability)} availability in this generation. A National Dex or special format may be required; the validator decides legality.</p>` : ""}</article>`;
+    `<article class="profile-card" data-type="${esc(s.types[0].toLowerCase())}"><div class="profile-text"><span class="eyebrow">#${String(s.num).padStart(4, "0")} / GEN ${state.gen} / ${esc(s.tier || "Unranked")}</span><h2>${esc(s.name)}</h2><div class="tags">${s.types.map((t) => `<span class="tag" data-type="${esc(t.toLowerCase())}">${esc(t)}</span>`).join("")}</div><p class="profile-meta">${state.gen >= 3 ? esc(s.abilities.join(" · ")) : "Abilities did not exist in this generation."}</p><a class="profile-source" href="${esc(p.source)}" target="_blank" rel="noopener">Read Smogon analysis ↗</a></div><div class="battle-portrait"><div class="battle-ground" aria-hidden="true"><i></i><i></i></div><img class="portrait" src="assets/art/${s.num}.webp" alt="${esc(s.name)}">${s.forme ? '<span class="portrait-note">Base species portrait</span>' : ""}<button id="toggle-shiny" type="button" aria-pressed="false" aria-label="Show shiny artwork">✦ Shiny art</button></div><div class="base-stats" style="grid-template-columns:repeat(${keys.length},1fr)">${keys.map((k) => `<div class="base-stat">${state.gen === 1 && k === "spa" ? "Special" : statNames[statKeys.indexOf(k)]}<strong>${s.stats[k]}</strong><div class="stat-track"><i style="width:${Math.min(100, (s.stats[k] / 255) * 100)}%"></i></div></div>`).join("")}</div>${s.availability !== "Standard" ? `<p class="availability-warning">${esc(s.availability)} availability in this generation. A National Dex or special format may be required; the validator decides legality.</p>` : ""}</article>`;
   const animate = window.MiguExperience?.preview || window.MiguExperience?.animate;
   if (animate && oldPortrait && oldTitle && oldTitle.textContent !== s.name) {
     const crossfade = (current, previous) => {
@@ -318,7 +381,7 @@ function renderProfile() {
 function renderBuildTabs() {
   const p = state.profile;
   $("#build-area").innerHTML =
-    `<div class="build-toolbar"><h3>${p.builds.length ? "Sourced builds" : "Build workshop"}</h3><small>${state.mode === "games" ? "Ordered by legality and move records" : p.builds.length ? "Source order" : "No curated set in this format"}</small></div>${p.versionNote ? `<p class="mechanics-note">${esc(p.versionNote)}</p>` : ""}<div class="build-tabs">${p.builds.map((b, i) => `<button data-build="${i}" aria-pressed="false">${esc(b.name)}${b.recorded != null ? ` · ${b.recorded}/${b.set.moves.length} moves` : ""}</button>`).join("")}<button data-build="-1" aria-pressed="false">＋ Custom build</button></div><div id="active-build"></div><section class="type-panel"><h3>Defensive type matchups · Gen ${state.gen}</h3><div class="matchups">${p.matchups
+    `<div class="build-toolbar"><h2>Moveset editor</h2><small>${state.mode === "games" ? "Ordered by legality and move records" : p.builds.length ? "Source order" : "No curated set in this format"}</small></div>${p.versionNote ? `<p class="mechanics-note">${esc(p.versionNote)}</p>` : ""}<div class="build-tabs">${p.builds.map((b, i) => `<button data-build="${i}" aria-pressed="false">${esc(b.name)}${b.recorded != null ? ` · ${b.recorded}/${b.set.moves.length} moves` : ""}</button>`).join("")}<button data-build="-1" aria-pressed="false">＋ Custom build</button></div><div id="active-build"></div><section class="type-panel"><h3>Defensive type matchups · Gen ${state.gen}</h3><div class="matchups">${p.matchups
       .filter((t) => t.multiplier !== 1)
       .map(
         (t) =>
@@ -525,6 +588,7 @@ async function checkBuild() {
 }
 function renderBench() {
   const team = savedBench(), format = activeFormat();
+  $("#nav-team-count").textContent = team.length + "/6";
   $("#bench-count").textContent = `${team.length} / 6`;
   $("#team-context").textContent = format?.name || "Select a format";
   $("#team-slots").innerHTML = window.MiguTeamView.slots(team, state.rows);
@@ -625,7 +689,18 @@ $("#load-more").addEventListener("click", () => {
 });
 $("#pokemon-list").addEventListener("click", (e) => {
   const b = e.target.closest("[data-species]");
-  if (b) loadProfile(b.dataset.species);
+  if (!b) return;
+  const species = b.dataset.species;
+  const request = loadProfile(species);
+  const ticket = state.load;
+  if (smallRoster.matches) {
+    setRoster(false);
+    $("#roster-toggle").focus({preventScroll:true});
+    request.then(() => {
+      if (ticket === state.load && state.profile && document.activeElement === $("#roster-toggle"))
+        jumpTo("#strategy-panel");
+    });
+  }
 });
 $("#generation").addEventListener("change", () => {
   state.gen = Number($("#generation").value);
@@ -676,6 +751,7 @@ $("#build-area").addEventListener("click", (e) => {
     $("#team-result").textContent =
       "Bench changed. Check the whole team for clauses.";
     toast(`${state.working.species} ${editing ? "updated" : "added to your team"}.`);
+    jumpTo("#team");
   }
   if (b.id === "load-acquisition") acquisition();
 });
@@ -720,8 +796,7 @@ $("#build-area").addEventListener("input", (e) => {
 });
 $("#team-slots").addEventListener("click", (e) => {
   if (e.target.closest("[data-find-member]")) {
-    $("#pokemon-search").scrollIntoView({block: "center"});
-    $("#pokemon-search").focus({preventScroll: true});
+    openRoster();
     return;
   }
   const edit = e.target.closest("[data-edit]");

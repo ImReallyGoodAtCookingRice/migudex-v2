@@ -1,50 +1,280 @@
-/* Prasant Baral | Local battle room */
-.battle-room{background:var(--fx-ground);min-height:100svh}
-.room{width:min(1100px,calc(100% - 36px));margin:30px auto 7rem}
-.room [hidden]{display:none!important}
-.room button,.room select,.room input,.room summary{min-height:44px}
-.room :is(h1,h2,h3){line-height:1.08;letter-spacing:-.045em;font-family:"Space Grotesk",system-ui,sans-serif}
-.room :is(h1,h2,p){margin:0}
-.room-intro,.room-config,.room-field,.room-console,.room-log{border:1px solid var(--fx-edge);border-radius:22px;background:var(--fx-panel)}
-.room-intro{display:grid;grid-template-columns:minmax(135px,31%) 1fr;align-items:center;gap:clamp(16px,4vw,60px);overflow:hidden;padding:clamp(16px,4vw,45px);background:radial-gradient(ellipse at 20% 78%,rgba(var(--fx-pink),.16),transparent 53%),var(--fx-panel)}
-.room h1{font-size:clamp(2.4rem,6.5vw,5rem);max-width:16ch}
-.room-intro p{margin-top:1rem;max-width:51ch;color:var(--fx-muted);font-size:1.06rem}
-.room-portrait{position:relative;isolation:isolate;text-align:center}
-.room-portrait:before{content:"";position:absolute;z-index:-1;inset:13% 7%;border:1px solid var(--fx-coral);transform:rotate(-14deg);border-radius:50%;box-shadow:0 0 0 12px rgb(var(--fx-pink)/.04)}
-.room-portrait img{width:100%;height:auto;max-width:245px;filter:drop-shadow(0 13px 17px #0007)}
-.room-config,.room-console,.room-log{padding:clamp(16px,3vw,30px);margin-top:14px}
-.room-grid,.room-field{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.room-grid+.room-grid{margin-top:18px}
-.room-grid label,.room-console label{display:grid;align-content:start;gap:7px;min-width:0;font-weight:700}
-.room select,.room input[type=file]{appearance:auto;width:100%;padding:9px;color:var(--fx-ink);border-radius:9px;border:1px solid var(--line);background:var(--fx-ground)}
-.room select:focus-visible,.room input:focus-visible,.room summary:focus-visible,.room button:focus-visible{outline:3px solid var(--fx-citron);outline-offset:3px}
-.room-team{min-width:0;padding:14px;border-radius:13px;background:var(--fx-ground)}
-.room-team p,.room-conditions,.room-format,.room small{color:var(--fx-muted)}
-.room-team p{margin-top:8px}
-.room-buttons,.room-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.room-buttons{justify-content:flex-start;margin-top:15px}
-#setup-status,#battle-status{margin-top:14px;white-space:pre-line}
-.room-head{margin:24px 0}
-.room-format{font-weight:700;font-variant-numeric:tabular-nums}
-.room-field{padding:clamp(12px,2vw,22px);position:relative;background:radial-gradient(ellipse at 15% 80%,rgb(var(--fx-glow)/.09),transparent 52%),radial-gradient(ellipse at 88% 20%,rgb(var(--fx-pink)/.09),transparent 54%),var(--fx-panel)}
-.room-side{min-width:0;padding:clamp(9px,2vw,20px);border-radius:16px;border:1px solid var(--fx-edge)}
-.room-side h2{color:var(--fx-citron);font-size:1.02rem}
-.room-side:last-child h2{color:var(--fx-coral)}
-.room-member{display:grid;grid-template-columns:clamp(42px,9vw,92px) minmax(0,1fr);align-items:center;margin-top:10px;gap:8px}
-.room-member img{width:100%;height:auto;aspect-ratio:1;object-fit:contain}
-.room-member strong{overflow-wrap:anywhere}
-.room-member small{display:block;font-variant-numeric:tabular-nums}
-.room-health{height:8px;border-radius:4px;overflow:hidden;background:#ffffff19;margin:4px 0}
-.room-health i{display:block;height:100%;background:var(--fx-citron);transform-origin:left}
-.room-side:last-child .room-health i{background:var(--fx-coral)}
-.room-conditions{padding:8px 3px}
-.room-console h2{font-size:clamp(1.3rem,3vw,2rem);margin-bottom:12px}
-.room-console label,.room-console #choices>p{margin-bottom:12px}
-.room-log{padding-block:12px}
-.room-log summary{display:flex;align-items:center;cursor:pointer;font-weight:700}
-.room-log summary:before{content:"▸";color:var(--fx-citron);margin-right:.6rem}
-.room-log[open] summary:before{content:"▾"}
-.room-log ol{max-height:22rem;overflow-y:auto;color:var(--fx-muted);padding-left:2rem}
-.room-log li{padding:3px 0}
-@media(max-width:600px){.room{width:calc(100% - 22px);margin-top:14px}.room-intro{grid-template-columns:80px 1fr;gap:12px}.room h1{font-size:2.4rem}.room-intro p{font-size:.94rem}.room-grid{grid-template-columns:1fr;gap:10px}.room-field{gap:6px;padding:6px}.room-side{padding:8px}.room-member{grid-template-columns:1fr;gap:0}.room-member img{max-width:62px}.room-head h1{font-size:2rem}.battle-room .hub-header{flex-wrap:wrap;height:auto;gap:6px}.battle-room .hub-header nav a,.battle-room .experience-motion,.battle-room .theme-button{min-height:44px;align-content:center}.room-buttons button{flex:1}}
-
+/* The two trainer colors carry from team selection to the public battlefield. */
+.battle-room {
+  --arena-home: #b9f576;
+  --arena-away: #ff997b;
+  --arena-amber: #ffe4a5;
+  background-color: var(--fx-ground);
+  min-height: 100svh;
+}
+.battle-room.miku-colors {
+  --arena-home: #70f2e4;
+  --arena-away: #f59ccb;
+  --arena-amber: #c2cdff;
+}
+.room {
+  width: min(70rem, calc(100% - clamp(32px, 7vw, 100px)));
+  margin: 0 auto;
+  padding: clamp(24px, 4vw, 64px) 0 6rem;
+}
+.room [hidden] { display: none !important; }
+.room :is(h1,h2,h3,p,ol) { margin: 0; }
+.room :is(h1,h2,h3,legend) {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  letter-spacing: -.044em;
+}
+.room h1 { font-size: clamp(2.75rem, 6vw, 5.1rem); line-height: .98; }
+.room button, .room select, .room summary, .room input[type="file"] { min-height: 44px; }
+.room :is(button, select, input, summary, a):focus-visible {
+  outline: 2px solid var(--fx-citron);
+  outline-offset: 3px;
+}
+.room select, .room input[type="file"] {
+  appearance: auto;
+  width: 100%;
+  min-width: 0;
+  padding: .55rem .7rem;
+  font: inherit;
+  color: var(--fx-ink);
+  background: var(--fx-ground);
+  border: 1px solid color-mix(in srgb, var(--trainer, var(--fx-muted)) 44%, transparent);
+  border-radius: .55rem;
+  color-scheme: dark;
+}
+.room :is(.match-settings, .room-team, .room-order, .lineup-orders) label {
+  display: grid;
+  gap: .4rem;
+  min-width: 0;
+  color: var(--fx-muted);
+  font-size: .84rem;
+  font-weight: 650;
+}
+.match-heading, .match-start, .room-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  flex-wrap: wrap;
+}
+.match-heading p { margin-top: .65rem; color: var(--fx-muted); line-height: 1.5; }
+.room-builder-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .7em;
+  min-height: 44px;
+  color: var(--arena-home);
+  font-weight: 700;
+}
+.room-builder-link span { font-size: 1.2em; }
+.match-settings {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: clamp(12px, 3.4vw, 50px);
+  padding: 1.2rem 0;
+  margin-top: 1rem;
+  border-block: 1px solid var(--fx-edge);
+}
+#team-sources, .room-field {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 3.4vw, 50px);
+}
+#team-sources { margin-block: 1.3rem; }
+.battle-room .room-team, .battle-room .room-side {
+  --trainer: var(--arena-home);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.battle-room .room-team:nth-child(2), .battle-room .room-side:nth-child(2) { --trainer: var(--arena-away); }
+.roster-heading, .room-side h2 {
+  display: flex;
+  align-items: baseline;
+  gap: .6rem;
+  padding: .4rem .1rem .6rem;
+}
+.roster-heading::before, .room-side h2::before {
+  content: "";
+  width: .55rem;
+  height: .55rem;
+  flex: none;
+  align-self: center;
+  border-radius: 50%;
+  background: var(--trainer);
+  box-shadow: 0 0 .8rem color-mix(in srgb, var(--trainer) 46%, transparent);
+}
+.room-side-title { font-size: clamp(1.08rem, 2.1vw, 1.8rem); line-height: 1.2; }
+.roster-size { margin-left: auto; color: var(--fx-muted); font-size: .78rem; font-variant-numeric: tabular-nums; }
+.roster-art, .room-member {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 53% 46% at 54% 66%, color-mix(in srgb, var(--trainer) 19%, transparent), transparent),
+    radial-gradient(ellipse 45% 49% at 40% 58%, color-mix(in srgb, var(--arena-amber) 12%, transparent), transparent);
+}
+.roster-art::before, .room-member::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(124deg, transparent 0 19px, color-mix(in srgb, var(--trainer) 24%, transparent) 20px, transparent 21px 38px),
+    radial-gradient(ellipse 46% 8% at 50% 83%, color-mix(in srgb, var(--trainer) 34%, transparent), transparent);
+  mask-image: radial-gradient(ellipse 53% 53% at 50% 57%, #000 25%, transparent);
+}
+.room-team:nth-child(2) .roster-art::before, .room-side:nth-child(2) .room-member::before { transform: scaleX(-1); }
+.roster-art {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  height: clamp(105px, 13vw, 172px);
+}
+.roster-art img {
+  object-fit: contain;
+  width: min(48%, 156px);
+  height: 100%;
+}
+.roster-art img + img {
+  width: min(39%, 120px);
+  height: 80%;
+  margin-left: -4%;
+}
+.room-lineup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .2rem .65rem;
+  padding: .4rem 0 .85rem;
+  list-style: none;
+}
+.room-lineup li { font-size: .95rem; line-height: 1.45; overflow-wrap: anywhere; }
+.room-lineup li + li::before { content: "·"; margin-right: .65rem; color: var(--trainer); }
+.room-lineup:empty, .room-import-status:empty, #battle-status:empty, #conditions:empty { display: none; }
+.room-team label + label { margin-top: .7rem; }
+.room .room-import-status { margin-top: .6rem; color: var(--fx-muted); font-size: .88rem; }
+.match-start {
+  border-top: 1px solid var(--fx-edge);
+  margin-top: 1.4rem;
+  padding-top: 1.15rem;
+}
+.match-start p, #battle-status { white-space: pre-line; line-height: 1.5; }
+.match-start p { flex: 1 1 16rem; color: var(--fx-muted); }
+.room :is(#start-battle, #choices > button) {
+  min-width: 9.5rem;
+  border-radius: 100px;
+  font-weight: 750;
+  padding: .8rem 1.45rem;
+}
+.room button.primary:not(:disabled):is(:hover, :focus-visible) {
+  box-shadow: 0 0 22px color-mix(in srgb, var(--fx-citron) 27%, transparent);
+}
+.room button:disabled { opacity: .54; }
+.room-format { color: var(--arena-home); font-size: .8rem; margin-bottom: .5rem !important; }
+.room-head { margin-bottom: 1.25rem; }
+.battle-room .room-field {
+  position: relative;
+  padding: 1rem 0 .8rem;
+  border-block: 1px solid var(--fx-edge);
+  background: transparent;
+}
+.room-field .room-side h2 { font-size: clamp(1rem, 2vw, 1.5rem); color: var(--trainer); }
+.room-side > small { color: var(--fx-muted); }
+.room-member {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: .6rem;
+  min-height: clamp(88px, 10vw, 140px);
+  margin-bottom: .4rem;
+}
+.room-member img { width: 100%; height: clamp(88px, 10vw, 140px); object-fit: contain; }
+.room-member strong { font-size: clamp(1rem, 1.7vw, 1.45rem); overflow-wrap: anywhere; }
+.room-member small { display: block; color: var(--fx-muted); font-size: .82rem; font-variant-numeric: tabular-nums; }
+.battle-room .room-health {
+  position: relative;
+  height: 7px;
+  margin: .45rem 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #ffffff20;
+}
+.room-health i {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--trainer) 55%, #526b81), var(--trainer));
+}
+.room .room-conditions { margin-block: .55rem; color: var(--fx-muted); }
+.battle-room .room-console {
+  margin-top: 1.4rem;
+  padding: 0;
+  background: transparent;
+}
+.room-console h2 { margin-bottom: .9rem; font-size: clamp(1.35rem, 3vw, 2rem); }
+.room-orders { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px),1fr)); gap: .9rem; }
+.room-order {
+  min-width: 0;
+  margin: 0;
+  padding: .85rem 1rem 1rem;
+  border: 1px solid var(--fx-edge);
+  border-radius: .8rem;
+  background: color-mix(in srgb, var(--fx-panel) 65%, transparent);
+}
+.room-order legend { padding-inline: .3rem; font-size: 1.08rem; font-weight: 700; }
+.room-action-list, .lineup-orders { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr)); gap: .6rem; }
+.room-action-list { margin-block: .7rem; }
+.room .room-order label.room-action-option {
+  display: grid;
+  grid-template-columns: 1rem minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  min-height: 48px;
+  gap: .15rem .5rem;
+  padding: .45rem .65rem;
+  color: var(--fx-ink);
+  border: 1px solid var(--fx-edge);
+  border-radius: .5rem;
+  cursor: pointer;
+}
+.room-action-option input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--arena-home); }
+.room-action-option strong { overflow-wrap: anywhere; font-weight: 650; }
+.room-action-option small { grid-column: 2; font-weight: 450; color: var(--fx-muted); }
+.room-action-option:has(:checked) { background: color-mix(in srgb, var(--arena-home) 9%, transparent); border-color: var(--arena-home); }
+.room-action-option:has(:focus-visible) { outline: 2px solid var(--arena-home); outline-offset: 2px; }
+#choices > button:not(:first-child) { margin-top: 1rem; }
+.opposing-lineup { margin-bottom: .9rem !important; color: var(--fx-muted); }
+#battle-status:not(:empty) { margin-top: .65rem; }
+.battle-room .room-log { border-top: 1px solid var(--fx-edge); background: transparent; margin-top: 1.4rem; }
+.room-log summary { padding-block: .8rem; cursor: pointer; font-weight: 650; }
+.room-log ol { max-height: 22rem; overflow-y: auto; color: var(--fx-muted); padding-inline-start: 2rem; }
+.room-log li { padding: .25rem 0; }
+@media (max-width: 650px) {
+  .room { width: calc(100% - 28px); }
+  .match-heading { gap: .5rem; }
+  .match-settings { margin-top: .6rem; padding-block: .85rem; }
+  .room-member { grid-template-columns: 1fr; gap: 0; }
+  .room-member img { height: 90px; }
+  .room-member > div { align-self: start; }
+  .match-start { gap: .6rem; }
+  .roster-heading { flex-wrap: wrap; gap: .25rem .4rem; }
+  .roster-size { flex-basis: 100%; }
+  .room-lineup li { font-size: .85rem; }
+  .room-lineup li + li::before { content: none; }
+  .room-action-list { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (max-width: 440px) {
+  .room h1 { font-size: 2.65rem; }
+  .room .room-head h1 { font-size: 2.2rem; }
+  .match-heading { display: block; }
+  .match-heading p { margin-top: .4rem; }
+  .room-builder-link { margin-top: .15rem; }
+  #team-sources { margin-block: .8rem; }
+  .match-start { margin-top: .8rem; }
+  #start-battle { width: 100%; }
+  .room-lineup { min-height: 2.9rem; align-content: start; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .battle-room:not(.motion-off) .room-action-option { transition: border-color 130ms, background-color 130ms; }
+  .battle-room:not(.motion-off) #choices button:active { transform: scale(.98); }
+}

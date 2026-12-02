@@ -18,9 +18,17 @@ Scroll down to **Trainer tools** or **Play by generation** for direct links. A c
 
 See the [workspace README](../README.md) for development, browser tests and generation and format registries, and the [design guide](../designs.md) for the page layouts.
 
+## Navigate the player tools
+
+**Home**, **Pokédex**, **Team builder** and **Battle room** appear in the same order on every page. In the Pokédex collection, use **Favorites** and **Dex team** for your saved species. Open a species to find its competitive or playthrough builds. A Dex team stores species, while a builder team stores movesets for a particular battle format.
+
+In **Team builder**, use **Rules**, **Pokémon**, **Builds**, **Editor** and **Team** to move between tasks. On a phone, **Pokémon** opens the compact species picker. Choose a strategy, apply it to your draft, then use **Add to team** after it passes the format check. The Team link shows how many of the six slots are filled.
+
+From your team, **Open battle room** carries the battle format and selects your saved roster. Set the opponent, review both lineups and press **Start battle**. During a turn, select a move or switch, choose a target when offered and commit your choice. **Edit my team** returns to the matching format’s bench.
+
 ## Build and refine a team
 
-1. Open **Competitive** and choose a generation and battle format. **Playthrough** lets you choose a game and enter the resources available in your save. Switching from OU to Doubles OU opens a separate six-slot bench.
+1. Open **Team builder** and choose a generation and battle format. **Playthrough** lets you choose a game and enter the resources available in your save. Switching from OU to Doubles OU opens a separate six-slot bench.
 2. Select an empty slot to browse the roster. Open a sourced set or use the custom workshop. Change its moves, item and training as needed. **Check legality** tests the concrete set for this format. Add the checked build to your team.
 3. Open **Type coverage**. For example, a Ground/Flying teammate supplies an Electric immunity by typing. A single teammate with two super-effective attacks counts once in the Attackers column. The offensive column models single-type targets. Dual defensive typing, historical chart changes and immunities apply to your team’s defensive columns.
 4. Open **Team roles** to see the stats and moves behind the labels. Read the suggestion above the table as you edit. In singles it can identify an uncovered switch-in or a hazard problem. In doubles it considers partner turn order. In game mode it can identify a useful attacking type and point you to the chosen game’s learn methods.
@@ -47,7 +55,7 @@ Coverage describes base typing and selected moves. Abilities, items, transformat
 
 ## Data and storage
 
-The local snapshot contains 1,025 species across nine generations. Artwork, types, stats and evolution families work offline. PokéAPI supplies extra descriptions, moves, evolution conditions and cries while connected. API responses are cached for seven days. Fonts fall back to system fonts offline.
+The local snapshot contains 1,025 species across nine generations. Artwork, types, stats and evolution families work offline. PokéAPI supplies extra descriptions, moves, evolution conditions and cries while connected. API responses are cached for seven days. The interface fonts also load from the local server.
 
 Favorites and teams stay in this browser on this exact site address. They are not automatically uploaded to GitHub. Use Export collection before clearing browser data or changing computers.
 

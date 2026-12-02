@@ -44,7 +44,7 @@ npm run backup -- "refreshed competitive data"
 
 The refresh downloads all source generations from one upstream revision before replacing local source files. Keep a pre-refresh backup in case a disk write or process interruption prevents completion.
 
-The downloaded sets, engine and selected artwork work locally without an internet connection once setup is complete. Optional web fonts fall back to system fonts. External source pages and the online Showdown service require internet. The local battle room runs offline after setup. Move acquisition uses bundled PokéAPI records with a pinned revision and per-file checksums.
+The downloaded sets, engine and selected artwork work locally without an internet connection once setup is complete. The interface fonts also load from the local server. External source pages and the online Showdown service require internet. The local battle room runs offline after setup. Move acquisition uses bundled PokéAPI records with a pinned revision and per-file checksums.
 
 Team benches and Pokédex collections are stored in the browser, tied to the site address. **Filesystem snapshots and Git commits do not capture browser storage.** Export teams and Pokédex collections before clearing browser data, switching browser profiles or moving computers. The copied app's localhost address can have separate saved data from the old study site. No account or cloud team synchronization is implemented.
 

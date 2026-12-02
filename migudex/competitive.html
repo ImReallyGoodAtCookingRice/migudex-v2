@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#091718" />
-    <title>Competitive Hub · MIGUDEX</title>
+    <title>Team builder · MIGUDEX</title>
     <link rel="icon" href="favicon.svg" />
     <link rel="stylesheet" href="hub.css" />
     <link rel="stylesheet" href="battle-cinematic.css" />
@@ -29,40 +29,43 @@
     <script defer src="strategy-workbench.js"></script>
     <script defer src="competitive.js"></script>
     <link rel="stylesheet" href="page-identities.css">
+    <link rel="stylesheet" href="builder-workspace.css">
 
+    <link rel="stylesheet" href="site-navigation.css">
   </head>
   <body class="battle-page">
     <a class="skip" href="#workbench">Skip to builds</a>
-    <header class="hub-header">
+    <header class="hub-header site-header">
       <a class="hub-brand" href="index.html"
         ><img src="assets/miku/miku-logo.svg" alt="" />MIGUDEX<span>✦</span></a
       >
       <nav aria-label="Main navigation">
-        <a href="index.html">Home</a><a href="pokedex.html">Pokédex</a
-        ><a class="active" href="competitive.html">Competitive</a><a href="battle.html">Battle room</a>
+        <a href="index.html">Home</a>
+        <a href="pokedex.html">Pokédex</a>
+        <a href="competitive.html" class="active" aria-current="page">Team builder</a>
+        <a href="battle.html" data-battle-link>Battle room</a>
       </nav>
-      <button class="theme-button" aria-label="Toggle Miku colors">
+      <div class="home-tools"><button class="theme-button" aria-label="Toggle Miku colors">
         ✦ Miku colors
-      </button>
+      </button></div>
     </header>
     <main class="competitive-main">
-      <section class="competitive-heading">
-        <div>
-          <h1>Battle <em>workbench.</em></h1>
-          <p>Find the right set for your next opponent. Compare battle plans, tune your six and take them into a local battle.</p>
-          <nav class="bench-links" aria-label="Workbench shortcuts"><a href="#workbench">Find builds ↓</a><a href="#team">Your team</a><a href="battle.html" data-battle-link>Battle room ↗</a></nav>
+      <section class="builder-intro" aria-labelledby="builder-title">
+        <div class="builder-intro-copy"><h1 id="builder-title">Team builder</h1>
+          <p>Choose a Pokémon, tune its moveset and take your team into battle.</p>
+          <a href="#guide">Guide to builds <span aria-hidden="true">↘</span></a>
         </div>
-        <div class="battle-heading-side">
-          <div class="battle-heading-art" aria-hidden="true">
-            <i></i><i></i><i></i>
-            <img src="assets/art/149.webp" alt="" />
-          </div>
-          <a class="text-link" href="#guide"
-            >New to competitive? Start here ↘</a
-          >
+        <div class="builder-duo" aria-hidden="true">
+          <img class="builder-scout" src="assets/art/479.webp" alt="" width="180" height="180">
+          <img class="builder-lead" src="assets/art/212.webp" alt="" width="260" height="260">
         </div>
       </section>
-      <div class="context-panel">
+      <nav class="builder-nav" aria-label="Team builder sections">
+        <a href="#builder-rules" aria-current="location">Rules</a><a href="#workbench" data-open-roster>Pokémon</a>
+        <a href="#strategy-panel">Builds</a><a href="#build-area">Editor</a>
+        <a href="#team">Team <span id="nav-team-count">0/6</span></a>
+      </nav>
+      <div class="context-panel" id="builder-rules" tabindex="-1">
         <div class="mode-tabs" role="group" aria-label="Recommendation mode">
           <button id="showdown-mode" aria-pressed="true">
             ◈ Competitive</button
@@ -95,7 +98,9 @@
       </div>
       <button id="retry" class="secondary" hidden>Retry loading</button>
       <div class="workbench" id="workbench">
-        <aside class="roster">
+        <aside class="roster" aria-label="Pokémon chooser">
+          <button id="roster-toggle" type="button" aria-controls="roster-tools" aria-expanded="false" hidden>Choose a Pokémon <span aria-hidden="true">⌄</span></button>
+          <div id="roster-tools">
           <div class="roster-top">
             <h2>Find a Pokémon <span id="roster-count"></span></h2>
             <label class="search-wrap"
@@ -118,13 +123,14 @@
           <button id="load-more" class="load-more" hidden>
             Show more Pokémon
           </button>
+          </div>
         </aside>
         <section class="build-workspace" aria-label="Build details">
           <div id="pokemon-profile" class="profile-loading">
             Choose a Pokémon to see its builds.
           </div>
-          <div id="strategy-mobile-context" hidden></div>
-          <section id="strategy-panel" aria-labelledby="strategy-heading" hidden>
+
+          <section id="strategy-panel" tabindex="-1" aria-labelledby="strategy-heading" hidden>
             <header class="strategy-header"><h2 id="strategy-heading">Recommended builds</h2>
               <label>Battle goal<select id="strategy-goal"><option value="balanced">Balanced</option><option value="offense">Offense</option><option value="defense">Defense</option><option value="support">Support</option><option value="speed">Speed control</option></select></label>
             </header>
@@ -145,21 +151,26 @@
               <fieldset id="strategy-locks"><legend>Keep fields from your draft</legend></fieldset>
             </details>
             <p id="strategy-status" role="status"></p>
+            <label class="plan-picker" hidden>Choose a strategy<select id="plan-select"></select></label>
             <div class="strategy-grid">
               <div id="strategy-cards"></div>
               <div id="comparison-anchor"><aside id="strategy-compare" aria-label="Compare builds" tabindex="-1"></aside></div>
             </div>
           </section>
+          <div id="build-area" tabindex="-1" aria-label="Moveset editor"></div>
           <div id="field-preview"></div>
-          <div id="build-area"></div>
         </section>
       </div>
-      <section class="team-panel" id="team" aria-labelledby="team-heading">
+      <section class="team-panel" id="team" tabindex="-1" aria-labelledby="team-heading">
         <div class="section-head">
           <div>
             <span id="team-context" class="eyebrow">BATTLE FORMAT</span>
             <h2 id="team-heading">Your team <span id="bench-count">0 / 6</span></h2>
           </div>
+          <a class="bench-battle-link" data-battle-link href="battle.html">Open battle room <span aria-hidden="true">↗</span></a>
+        </div>
+        <div id="team-slots" class="team-slots" aria-label="Team slots"></div>
+        <div class="bench-actions">
           <div class="button-row">
             <button id="import-team" class="secondary" disabled>Import</button>
             <button id="backup-team" class="secondary" disabled>Save JSON</button>
@@ -167,7 +178,6 @@
             <button id="validate-team" class="primary" disabled>Check team</button>
           </div>
         </div>
-        <div id="team-slots" class="team-slots" aria-label="Team slots"></div>
         <p id="storage-status" role="status" hidden></p>
         <div id="team-result" role="status"></div>
         <section id="team-analysis" aria-label="Team analysis"></section>

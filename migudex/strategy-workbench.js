@@ -17,7 +17,7 @@
     const link = /^https?:\/\//i.test(source.url || "") ? `<a href="${escape(source.url)}" target="_blank" rel="noopener">${label} ↗</a>` : label;
     return `${link}${source.revision ? ` <span class="source-rev" title="${escape(source.revision)}">${escape(/^[0-9a-f]{40}$/i.test(source.revision) ? source.revision.slice(0,12) : source.revision)}</span>` : ""}`;
   }
-  function create({ getContext, apply, notify }) {
+  function create({ getContext, apply, notify, openEditor }) {
     const cards = $("strategy-cards"), panel = $("strategy-panel"), compare = $("strategy-compare"), sheet = $("compare-sheet");
     const compact = matchMedia("(max-width: 1100px)");
     const cache = new Map();
@@ -90,7 +90,10 @@
       }
       return body;
     }
+    const picker = $("plan-select");
     function clearResults(message) {
+      picker.parentElement.hidden = true;
+      picker.replaceChildren();
       candidates = [];
       $("strategy-status").textContent = message;
       cards.replaceChildren();
@@ -130,32 +133,44 @@
         compare.replaceChildren();
         return;
       }
-      const renderCard = (candidate) => {
+      const option = candidate => labelOption(candidate.id,
+        `${candidates.indexOf(candidate) + 1}. ${candidate.title}`);
+      picker.innerHTML = c.mode === "games"
+        ? ["build-now","upgrade-later","unverified"].map(status => {
+            const group = candidates.filter(x => x.acquisition?.status === status);
+            return group.length ? `<optgroup label="${escape(availability[status])}">${group.map(option).join("")}</optgroup>` : "";
+          }).join("")
+        : candidates.map(option).join("");
+      picker.parentElement.hidden = candidates.length < 2;
+      picker.value = selected;
+      showCandidate();
+      if (linked) {
+        requestedBuild = null;
+        panel.scrollIntoView({block:"start",behavior:"instant"});
+      }
+    }
+    function showCandidate() {
+      const candidate = candidates.find(x => x.id === selected), c = getContext();
+      if (!candidate || !c) return;
+
         const index = candidates.indexOf(candidate);
         const {set,rationale,caveats,acquisition} = candidate;
-        return `<article class="strategy-card" data-candidate="${escape(candidate.id)}">
+        cards.innerHTML = `<article class="strategy-card" data-candidate="${escape(candidate.id)}">
           <p class="strategy-premise">${escape(rationale[0])}</p>
           ${caveats?.[0] ? `<p class="strategy-tradeoff">${escape(caveats[0])}</p>` : ""}
           ${rationale.length > 1 ? `<details class="strategy-fit"><summary>Why this fits</summary>${rationale.slice(1).map(text=>`<p>${escape(text)}</p>`).join("")}</details>` : ""}
           <div class="strategy-title"><span class="rank" aria-label="Rank ${index+1}">${String(index+1).padStart(2,"0")}</span><div><h3>${escape(candidate.title)}</h3>${candidate.role !== candidate.title ? `<span>${escape(candidate.role)}</span>` : ""}</div></div>
           <ul class="strategy-moves" aria-label="Moves">${set.moves.map(move=>`<li>${escape(move)}</li>`).join("")}</ul>
           ${buildFacts(candidate,c.gen)}
-          <div class="card-actions"><button type="button" class="secondary" data-compare="${escape(candidate.id)}">Compare build ↗</button><span class="access-tag">${escape(availability[acquisition?.status] || "✓ Format checked")}</span></div>
+          <div class="card-actions"><button type="button" class="primary" data-use-plan>Use in editor</button><button type="button" class="secondary" data-compare="${escape(candidate.id)}">Compare build ↗</button><span class="access-tag">${escape(availability[acquisition?.status] || "✓ Format checked")}</span></div>
           ${details(candidate)}</article>`;
-      };
-      if (c.mode === "games") {
-        cards.innerHTML = ["build-now","upgrade-later","unverified"].map(status => {
-          const group = candidates.filter(option=>option.acquisition?.status===status);
-          return group.length ? `<section class="strategy-group"><h3>${escape(availability[status])}</h3>${group.map(renderCard).join("")}</section>` : "";
-        }).join("");
-      } else cards.innerHTML = candidates.map(renderCard).join("");
       renderComparison();
-      if (linked) {
-        requestedBuild = null;
-        const card = [...cards.querySelectorAll("[data-candidate]")].find(el=>el.dataset.candidate===linked.id);
-        card?.scrollIntoView({block:"start",behavior:"instant"});
-      }
     }
+    picker.addEventListener("change", () => {
+      selected = picker.value;
+      if (baseline === selected) baseline = "";
+      showCandidate();
+    });
     function renderComparison() {
       const c = getContext(), next = candidates.find(x=>x.id===selected);
       if (!next || !c) {compare.replaceChildren();return;}
@@ -187,19 +202,12 @@
     function refresh(force = false) {
       const c=getContext();
       panel.hidden=!c;
-      $("strategy-mobile-context").hidden=!c;
       if (!c) {
         invalidate();key="";clearResults("");
         return;
       }
       const identity = [c.species.id,c.format,c.mode,c.version].join("|");
       updateControls(c,identity);
-      // Keep this strip and the open sheet stable while the draft changes.
-      const strip=$("strategy-mobile-context");
-      if (strip.dataset.context !== identity) {
-        strip.dataset.context=identity;
-        strip.innerHTML=`<img src="assets/art/${Number(c.species.num)}.webp" width="38" height="38" alt=""><div><strong>${escape(c.species.name)}</strong><small>${escape(c.gameName || c.formatName)}${c.gameName ? ` · ${escape(c.formatName)}` : ""}</small></div><a href="#build-area">Editor ↓</a>`;
-      }
       let body;
       try { body=payload(c); } catch(error) { invalidate();key="";clearResults(error.message);return; }
       const nextKey=JSON.stringify(body);
@@ -231,6 +239,7 @@
       const button=event.target.closest("button");
       if(!button)return;
       if(button.hasAttribute("data-strategy-retry")){refresh(true);return;}
+      if(button.hasAttribute("data-use-plan")) { applySelected(); return; }
       if(!button.dataset.compare)return;
       selected=button.dataset.compare;
       if(selected===baseline)baseline="";
@@ -242,20 +251,28 @@
     compare.addEventListener("change",event=>{
       if(event.target.id==="compare-baseline"){baseline=event.target.value;renderComparison();}
     });
-    compare.addEventListener("click",async event=>{
-      if(event.target.id!=="strategy-apply" || committing)return;
+    compare.addEventListener("click",event=>{
+      if (event.target.id === "strategy-apply") applySelected();
+    });
+    async function applySelected() {
+      if(committing)return;
       const candidate=candidates.find(x=>x.id===selected);
       if(!candidate)return;
       const ticket=serial, draft=getContext()?.draft;
       const stillCurrent=()=>ticket===serial && selected===candidate.id && getContext()?.draft===draft;
-      committing=true;renderComparison();
+      committing=true;
+      const useButton = cards.querySelector("[data-use-plan]");
+      if (useButton) useButton.disabled = true;
+      renderComparison();
       try {
         const ok=await apply(candidate,stillCurrent);
         if (!ok) {
           notify("The draft changed during the check. Compare the current version and apply again.");
           return;
         }
+        opener = null;
         if(sheet.open)sheet.close();
+        openEditor();
         notify(`${candidate.title} applied to the draft. Save it to a team slot in the editor.`);
       } catch(error) {
         if(stillCurrent()){
@@ -265,12 +282,16 @@
         }
       } finally {
         committing=false;
+        if (useButton) useButton.disabled = false;
         const button=$("strategy-apply");
         if(button){button.disabled=false;button.textContent="Apply to draft";}
       }
-    });
+    }
     sheet.addEventListener("click",event=>{
-      if(event.target.closest(".editor-jump") && sheet.open)sheet.close();
+      if(event.target.closest(".editor-jump") && sheet.open) {
+        opener = null;
+        sheet.close();
+      }
     });
     return { refresh };
   }

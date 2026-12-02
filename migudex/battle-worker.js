@@ -64,6 +64,11 @@ function slotMenu(side, index, forCpu) {
         const move = battle.dex.moves.get(variant.move.move);
         const targetType = variant.move.target || move.target;
         const available = targets(pokemon, targetType);
+        // On the human move picker, aimed attacks open on an opponent.
+        // Ally options remain available, including Pollen Puff's healing use.
+        if (!forCpu && available.length > 1 && move.category !== "Status" && move.id !== "pollenpuff") {
+          available.sort((a, b) => Number(a.side === side) - Number(b.side === side));
+        }
         for (const target of available) {
           const loc = target ? pokemon.getLocOf(target) : 0;
           const targetName = target ? ` → ${target.side === side ? "ally " : ""}${visible(target).name}` : "";

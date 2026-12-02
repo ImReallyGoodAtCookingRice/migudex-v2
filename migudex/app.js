@@ -120,7 +120,7 @@ function card(p) {
   const favorite = saved.favorites.includes(p.id),
     team = saved.team.includes(p.id),
     compare = state.compare.includes(p.id);
-  return `<article class="pokemon-card" style="--wash:${colors[p.types[0]]}"><div class="card-stage"><span class="number">${number(p.id)}</span><button class="favorite ${favorite ? "saved" : ""}" data-favorite="${p.id}" aria-label="${favorite ? "Unfavorite" : "Favorite"} ${esc(p.name)}" aria-pressed="${favorite}">${favorite ? "♥" : "♡"}</button><button class="art-open" data-open="${p.id}" aria-label="View ${esc(p.name)}">${artwork(p)}</button></div><div class="card-body"><div class="card-title"><button data-open="${p.id}">${esc(p.name)}</button><span>GEN ${p.generation}</span></div><div class="tags">${tags(p)}</div><div class="card-bottom"><button data-team="${p.id}" class="${team ? "selected" : ""}" aria-label="${team ? "Remove" : "Add"} ${esc(p.name)} ${team ? "from" : "to"} team">${team ? "✓ On team" : "+ Add to team"}</button><button data-compare="${p.id}" class="${compare ? "selected" : ""}" aria-label="Compare ${esc(p.name)}" aria-pressed="${compare}">${compare ? "✓ Selected" : "⇄ Compare"}</button></div></div></article>`;
+  return `<article class="pokemon-card" style="--wash:${colors[p.types[0]]};--wash-alt:${colors[p.types.at(-1)]}"><div class="card-stage"><span class="number">${number(p.id)}</span><button class="favorite ${favorite ? "saved" : ""}" data-favorite="${p.id}" aria-label="${favorite ? "Unfavorite" : "Favorite"} ${esc(p.name)}" aria-pressed="${favorite}">${favorite ? "♥" : "♡"}</button><button class="art-open" data-open="${p.id}" aria-label="View ${esc(p.name)}">${artwork(p)}</button></div><div class="card-body"><div class="card-title"><button data-open="${p.id}">${esc(p.name)}</button><span>GEN ${p.generation}</span></div><div class="tags">${tags(p)}</div><div class="card-bottom"><button data-team="${p.id}" class="${team ? "selected" : ""}" aria-label="${team ? "Remove" : "Add"} ${esc(p.name)} ${team ? "from" : "to"} Dex team">${team ? "✓ Dex team" : "+ Dex team"}</button><button data-compare="${p.id}" class="${compare ? "selected" : ""}" aria-label="Compare ${esc(p.name)}" aria-pressed="${compare}">${compare ? "✓ Selected" : "⇄ Compare"}</button></div></div></article>`;
 }
 function matches() {
   const query = normalized(state.query.replace(/^#/, ""));
@@ -170,14 +170,24 @@ function render() {
     : "";
   $("#load-more").hidden = state.limit >= list.length;
   $("#empty").hidden = list.length > 0;
+  if (!list.length) {
+    const emptyShelf = state.view !== "all" && !saved[state.view].length;
+    $("#empty-title").textContent = emptyShelf
+      ? (state.view === "team" ? "Your Dex team is empty" : "No favorites yet")
+      : "No matching Pokémon";
+    $("#empty-message").textContent = emptyShelf
+      ? (state.view === "team" ? "Choose up to six species with the + Dex team button." : "Save a Pokémon with the heart on its entry.")
+      : "Try another name, number or combination of filters.";
+    $("#empty-reset").textContent = emptyShelf ? "Browse all Pokémon" : "Clear filters";
+  }
   $("#favorite-count").textContent = saved.favorites.length;
   $("#team-count").textContent = `${saved.team.length}/6`;
   $("#collection-title").textContent =
     state.view === "team"
-      ? "Your team"
+      ? "Your Dex team"
       : state.view === "favorites"
         ? "Your favorites"
-        : "Explore MIGUDEX!";
+        : "National Pokédex";
   document.querySelectorAll("[data-view]").forEach((button) => {
     button.classList.toggle("active", button.dataset.view === state.view);
     button.setAttribute("aria-pressed", button.dataset.view === state.view);
@@ -222,7 +232,7 @@ function toggleCollection(key, id) {
   if (index >= 0) list.splice(index, 1);
   else {
     if (key === "team" && list.length >= 6)
-      return toast("Your team is full. Remove a Pokémon to free a slot.");
+      return toast("Your Dex team is full. Remove a Pokémon to free a slot.");
     list.push(id);
   }
   const stored = persist();
@@ -232,7 +242,7 @@ function toggleCollection(key, id) {
     $("#detail").querySelector(key === "team" ? "[data-team]" : "[data-favorite]")?.focus({ preventScroll: true });
   }
   if (stored) toast(
-    `${byId.get(id).name} ${index >= 0 ? "removed from" : "added to"} your ${key}.`,
+    `${byId.get(id).name} ${index >= 0 ? "removed from" : "added to"} your ${key === "team" ? "Dex team" : "favorites"}.`,
   );
 }
 function reset() {
@@ -344,17 +354,71 @@ function openDetail(id) {
   $("#detail").scrollTop = 0;
   loadLive(byId.get(id));
 }
+const buildCatalogs = new Map();
+function buildCatalog(gen) {
+  // Keep the small routing fields across entries. A failed lookup can be retried.
+  if (!buildCatalogs.has(gen)) {
+    const catalog = window.MiguWorkbenchApi.request("/api/catalog?gen=" + gen)
+      .then(rows => new Map(rows.map(({ id, availability, tier, formats }) =>
+        [id, { availability, tier, formats }])))
+      .catch(error => { buildCatalogs.delete(gen); throw error; });
+    buildCatalogs.set(gen, catalog);
+  }
+  return buildCatalogs.get(gen);
+}
+async function resolveBuildLinks(p, id, nav) {
+  const status = nav.querySelector(".dex-build-era");
+  const eras = [...generations.keys()].filter(gen => gen >= p.generation);
+  async function firstPlayable(order) {
+    for (const gen of order) {
+      if (!nav.isConnected) return;
+      const row = (await buildCatalog(gen)).get(id);
+      if (row?.availability === "Standard") return {gen, row};
+    }
+  }
+  try {
+    // Prefer the latest standard competition era and the earliest playable
+    // cartridge era. Cache shared catalogue requests across both searches.
+    const [competitive, campaign] = await Promise.all([
+      firstPlayable([...eras].reverse()), firstPlayable(eras),
+    ]);
+    if (!nav.isConnected) return;
+    if (!campaign || !competitive) {
+      nav.querySelector('[data-build-mode="games"]').hidden = true;
+      status.textContent = "No supported cartridge era for this species.";
+      return;
+    }
+    for (const [mode, context] of [["competitive", competitive], ["games", campaign]]) {
+      const tier = context.row.tier.toLowerCase();
+      const prefix = "gen" + context.gen;
+      const tierId = prefix + (tier === "uber" ? "ubers" : tier);
+      const assumedTier = tier === "ag" ? "anythinggoes" : tier === "uber" ? "ubers" : "ou";
+      const format = context.row.formats.includes(tierId) ? tierId : prefix + assumedTier;
+      const params = new URLSearchParams({ species: id, gen: context.gen, format });
+      if (mode === "games") params.set("mode", mode);
+      nav.querySelector('[data-build-mode="' + mode + '"]').href = "competitive.html?" + params;
+    }
+    status.textContent = competitive.gen === campaign.gen
+      ? "Generation " + campaign.gen + " rules"
+      : "Competitive · Gen " + competitive.gen + "   /   Playthrough · Gen " + campaign.gen;
+  } catch {
+    if (nav.isConnected) status.textContent = "Rules lookup unavailable. Links open Gen " + p.generation + ".";
+  }
+}
+
 function renderDetail() {
   const p = byId.get(activeId),
     favorite = saved.favorites.includes(p.id),
     team = saved.team.includes(p.id);
   const speciesId = normalized(p.slug === "nidoran-f" || p.slug === "nidoran-m" ? p.slug : p.name);
-  const labLink = "competitive.html?species=" + encodeURIComponent(speciesId);
-  const campaignLink = labLink + "&amp;mode=games&amp;gen=" + p.generation;
+  const defaultBuild = "competitive.html?species=" + encodeURIComponent(speciesId) + "&amp;gen=" + p.generation;
+  $("#detail").style.setProperty("--wash", colors[p.types[0]]);
+  $("#detail").style.setProperty("--wash-alt", colors[p.types.at(-1)]);
   $("#detail-content").innerHTML =
-    `<div class="detail-hero" style="--wash:${colors[p.types[0]]}"><div class="detail-art">${artwork(p)}</div><div class="detail-heading"><p class="eyebrow">${number(p.id)} / ${(generations.get(p.generation)?.region || ("Generation " + p.generation)).toUpperCase()} ${p.legendary ? " / LEGENDARY" : p.mythical ? " / MYTHICAL" : ""}</p><h2>${esc(p.name)}</h2><p>${esc(p.genus)}</p><div class="tags">${tags(p)}</div><div class="detail-actions"><button data-favorite="${p.id}" class="${favorite ? "selected" : ""}">${favorite ? "♥ Favorited" : "♡ Favorite"}</button><button data-team="${p.id}" class="${team ? "selected" : ""}">${team ? "✓ On team" : "+ Add to team"}</button><button id="detail-shiny" class="${state.shiny ? "selected" : ""}">✦ ${state.shiny ? "Shiny" : "Normal"}</button><button id="cry" disabled>Loading cry…</button><a class="dex-lab-link" href="${labLink}">Competitive builds ↗</a><a class="dex-lab-link" href="${campaignLink}">Playthrough builds ↗</a></div></div></div><div class="detail-tabs" role="tablist" aria-label="Pokémon information">${["overview", "stats", "evolution", "moves"].map((tab) => `<button role="tab" id="tab-${tab}" aria-controls="detail-panel" data-tab="${tab}" aria-selected="${activeTab === tab}" tabindex="${activeTab === tab ? "0" : "-1"}" class="${activeTab === tab ? "active" : ""}">${title(tab)}</button>`).join("")}</div><div id="detail-panel" class="detail-panel" role="tabpanel" aria-labelledby="tab-${activeTab}"></div><div class="detail-nav"><button data-open="${p.id - 1}" ${byId.has(p.id - 1) ? "" : "disabled"}>← ${byId.get(p.id - 1)?.name || "First entry"}</button><button data-open="${p.id + 1}" ${byId.has(p.id + 1) ? "" : "disabled"}>${byId.get(p.id + 1)?.name || "Last entry"} →</button></div>`;
+    `<div class="detail-hero" style="--wash:${colors[p.types[0]]}"><div class="detail-art">${artwork(p)}</div><div class="detail-heading"><p class="eyebrow">${number(p.id)} / ${(generations.get(p.generation)?.region || ("Generation " + p.generation)).toUpperCase()} ${p.legendary ? " / LEGENDARY" : p.mythical ? " / MYTHICAL" : ""}</p><h2>${esc(p.name)}</h2><p>${esc(p.genus)}</p><div class="tags">${tags(p)}</div><div class="detail-actions"><button data-favorite="${p.id}" class="${favorite ? "selected" : ""}">${favorite ? "♥ Favorited" : "♡ Favorite"}</button><button data-team="${p.id}" class="${team ? "selected" : ""}">${team ? "✓ Dex team" : "+ Dex team"}</button><button id="detail-shiny" class="${state.shiny ? "selected" : ""}">✦ ${state.shiny ? "Shiny" : "Normal"}</button><button id="cry" disabled>Loading cry…</button></div></div></div><nav class="dex-build-routes" aria-label="Build this Pokémon"><div class="dex-build-links"><a class="dex-lab-link" data-build-mode="competitive" href="${defaultBuild}">Team builder <span aria-hidden="true">↗</span></a><a class="dex-lab-link" data-build-mode="games" href="${defaultBuild}&amp;mode=games">Playthrough builds <span aria-hidden="true">↗</span></a></div><small class="dex-build-era" role="status">Finding supported rules…</small></nav><div class="detail-tabs" role="tablist" aria-label="Pokémon information">${["overview", "stats", "evolution", "moves"].map((tab) => `<button role="tab" id="tab-${tab}" aria-controls="detail-panel" data-tab="${tab}" aria-selected="${activeTab === tab}" tabindex="${activeTab === tab ? "0" : "-1"}" class="${activeTab === tab ? "active" : ""}">${title(tab)}</button>`).join("")}</div><div id="detail-panel" class="detail-panel" role="tabpanel" aria-labelledby="tab-${activeTab}"></div><div class="detail-nav"><button data-open="${p.id - 1}" ${byId.has(p.id - 1) ? "" : "disabled"}>← ${byId.get(p.id - 1)?.name || "First entry"}</button><button data-open="${p.id + 1}" ${byId.has(p.id + 1) ? "" : "disabled"}>${byId.get(p.id + 1)?.name || "Last entry"} →</button></div>`;
   syncCry(activeLive);
   renderPanel();
+  resolveBuildLinks(p, speciesId, $(".dex-build-routes"));
 }
 function renderPanel() {
   const p = byId.get(activeId),
@@ -481,7 +545,7 @@ document.addEventListener("click", async (event) => {
     case "reset":
       return reset();
     case "empty-reset":
-      return showView("all");
+      return state.view !== "all" && !saved[state.view].length ? showView("all") : reset();
     case "load-more": {
       const addedAt = state.limit;
       state.limit += 24;
@@ -622,7 +686,7 @@ $("#types").innerHTML =
   Object.entries(colors)
     .map(
       ([type, color]) =>
-        `<button class="type-filter" data-type="${type}" aria-pressed="false"><span class="type-dot" style="--type:${color}"></span>${title(type)}</button>`,
+        `<button class="type-filter" style="--type:${color}" data-type="${type}" aria-pressed="false"><span class="type-dot" style="--type:${color}"></span>${title(type)}</button>`,
     )
     .join("");
 render();

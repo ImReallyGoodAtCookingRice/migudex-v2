@@ -1,5 +1,5 @@
 /* Prasant Baral | MIGUDEX brand and competitive workbench */
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap");
+@import url("./fonts.css");
 :root {
   color-scheme: dark;
   --bg: #0c1718;

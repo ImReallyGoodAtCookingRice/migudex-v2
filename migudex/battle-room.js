@@ -23,41 +23,95 @@
     select.append(opt);
     return opt;
   }
+  const spriteCatalogs = new Map();
+  function speciesIndex(gen) {
+    if (!spriteCatalogs.has(gen)) {
+      const request = api.request("/api/catalog?gen=" + gen).then(rows =>
+        new Map(rows.map(row => [row.id, row.num]))
+      ).catch(() => {
+        spriteCatalogs.delete(gen);
+        return new Map();
+      });
+      spriteCatalogs.set(gen, request);
+    }
+    return spriteCatalogs.get(gen);
+  }
   function readiness() {
     $("start-battle").disabled = !teams.every(team => team?.length);
   }
+  function updateSideNames() {
+    const local = $("battle-mode").value === "local";
+    document.querySelectorAll(".room-side-title").forEach((title, i) => {
+      title.textContent = i ? (local ? "Player 2" : "CPU trainer") : (local ? "Player 1" : "Your team");
+    });
+  }
   function configureTeams() {
-    ++setupId;
+    const current = ++setupId;
     const format = $("battle-format").value;
+    const definition = formats.find(row => row.id === format);
+    const portraits = speciesIndex(definition.gen);
     const sample = practice.formats.includes(format);
+    const builderURL = "competitive.html?gen=" + definition.gen + "&format=" + encodeURIComponent(format) + "#team";
+    document.querySelectorAll("[data-builder-link]").forEach(link => { link.href = builderURL; });
     let storageProblem = "";
     try { bench = backups.validateTeam(backups.readStore(localStorage)[format] || []); }
     catch (error) { bench = []; storageProblem = " " + error.message; }
-    $("setup-status").textContent = (sample ? "Practice rosters are ready. You can also load a saved team." :
-      "Choose a saved bench or a team backup for each side.") + storageProblem;
+    $("setup-status").textContent = (sample ? "Practice teams are available. Both teams will be checked before the battle." :
+      "Load a saved team or import a backup for each trainer.") + storageProblem;
     $("team-sources").replaceChildren();
     for (let i = 0; i < 2; i++) {
-      const panel = el("div", undefined, "room-team"), label = el("label", i ? "Opponent’s team" : "Player 1 team");
-      const select = el("select"), fileLabel = el("label", "Team backup (.json)"), file = el("input"), info = el("p");
+      const panel = el("section", undefined, "room-team");
+      const title = el("h2", undefined, "room-side-title");
+      const heading = el("div", undefined, "roster-heading"), size = el("span", undefined, "roster-size");
+      heading.append(title, size);
+      const stage = el("div", undefined, "roster-art");
+      const lineup = el("ol", undefined, "room-lineup");
+      const label = el("label", "Team source"), select = el("select");
+      const fileLabel = el("label", "Team backup (.json)"), file = el("input"), info = el("p", "", "room-import-status");
       select.id = "source-" + i;
-      file.type = "file"; file.accept = ".json,application/json"; fileLabel.append(file); info.setAttribute("role", "status");
+      file.type = "file"; file.accept = ".json,application/json";
+      fileLabel.append(file); info.setAttribute("role", "status");
       option(select, "practice", "Practice roster", !sample);
-      option(select, "bench", "Saved format bench", !bench.length);
-      option(select, "file", "Import team backup");
+      option(select, "bench", bench.length ? "Saved team" : "Saved team (empty)", !bench.length);
+      option(select, "file", "Import backup");
       select.value = sample ? "practice" : bench.length ? "bench" : "file";
       if (i === 0 && bench.length) select.value = "bench";
+
+      function renderTeam() {
+        const team = teams[i] || [];
+        size.textContent = team.length ? team.length + (team.length === 1 ? " member" : " members") : "";
+        lineup.replaceChildren(...team.map(row => el("li", row.species)));
+        stage.replaceChildren();
+        stage.hidden = !team.length;
+        // Species names remain usable when optional artwork is unavailable.
+        portraits.then(index => {
+          if (setupId !== current || teams[i] !== team || !panel.isConnected) return;
+          const images = [];
+          for (const row of team.slice(0, 2)) {
+            const num = index.get(row.species.toLowerCase().replace(/[^a-z0-9]/g, ""));
+            if (!num) continue;
+            const image = el("img");
+            image.width = 180; image.height = 180; image.alt = "";
+            image.src = "assets/" + (row.shiny ? "shiny/" : "art/") + num + ".webp";
+            image.onerror = () => { image.hidden = true; };
+            images.push(image);
+          }
+          stage.replaceChildren(...images);
+        });
+        readiness();
+      }
       function sync() {
         teams[i] = select.value === "bench" ? bench : select.value === "practice" ? practice.teams[i] : null;
         fileLabel.hidden = select.value !== "file";
         file.value = "";
-        info.textContent = teams[i] ? teams[i].map(row => row.species).join(" · ") : "Choose a MIGUDEX team file for this format.";
-        readiness();
+        info.textContent = teams[i] ? "" : "Choose a MIGUDEX team file for this format.";
+        renderTeam();
       }
       select.onchange = sync;
       let fileRead = 0;
       file.onchange = async () => {
-        const ticket = ++fileRead, current = setupId, selected = file.files[0];
-        teams[i] = null; readiness();
+        const ticket = ++fileRead, selected = file.files[0];
+        teams[i] = null; renderTeam();
         if (!selected) { sync(); return; }
         info.textContent = "Reading team backup…";
         try {
@@ -65,15 +119,18 @@
           const parsed = backups.parse(await selected.text(), format);
           if (ticket !== fileRead || current !== setupId || select.value !== "file" || file.files[0] !== selected) return;
           if (!parsed.length) throw Error("This backup has no Pokémon.");
-          teams[i] = parsed; info.textContent = parsed.map(row => row.species).join(" · ");
+          teams[i] = parsed; info.textContent = "";
         } catch (error) {
-          if (ticket === fileRead && current === setupId && select.value === "file") info.textContent = error.message;
+          if (ticket === fileRead && current === setupId && select.value === "file" && file.files[0] === selected) info.textContent = error.message;
         }
-        readiness();
+        if (current === setupId) renderTeam();
       };
-      label.append(select); panel.append(label, fileLabel, info); $("team-sources").append(panel);
+      label.append(select);
+      panel.append(heading, stage, lineup, label, fileLabel, info);
+      $("team-sources").append(panel);
       sync();
     }
+    updateSideNames();
   }
   async function loadFormats() {
     $("retry-setup").hidden = true;
@@ -194,34 +251,99 @@
     $("conditions").textContent = [state.weather && "Weather · " + state.weather, state.terrain && "Terrain · " + state.terrain,
       ...state.sides.filter(s => s.tailwind).map(s => s.name + " · Tailwind")].filter(Boolean).join("   ");
   }
+  function actionPicker(slot, index) {
+    const box = el("fieldset", undefined, "room-order");
+    box.append(el("legend", slot.name));
+    const categories = new Map();
+    for (const action of slot.options) {
+      if (!categories.has(action.group)) categories.set(action.group, new Map());
+      const moves = categories.get(action.group);
+      // The Worker identifies the move, target and mechanic in a Showdown
+      // command. Keep its original value for submission after picking a target.
+      const move = /^move [0-9]+/.exec(action.value)?.[0] || action.value;
+      if (!moves.has(move)) moves.set(move, []);
+      moves.get(move).push(action);
+    }
+    const groupLabel = el("label", "Action type"), group = el("select");
+    for (const key of categories.keys()) option(group, key, key);
+    groupLabel.append(group);
+    groupLabel.hidden = categories.size < 2;
+    const list = el("div", undefined, "room-action-list");
+    const targetLabel = el("label", "Target"), target = el("select");
+    targetLabel.append(target);
+    let value;
+    function pick(actions) {
+      const action = actions[0];
+      value = action.value;
+      target.replaceChildren();
+      targetLabel.hidden = !action.label.includes(" → ") || !action.value.startsWith("move ");
+      if (!targetLabel.hidden) {
+        for (const candidate of actions) {
+          const name = candidate.label.slice(candidate.label.indexOf(" → ") + 3).replace(/ · \d+ PP$/, "");
+          option(target, candidate.value, name);
+        }
+      }
+    }
+    function showGroup() {
+      list.replaceChildren();
+      let first = true;
+      for (const [key, actions] of categories.get(group.value)) {
+        const label = el("label", undefined, "room-action-option"), radio = el("input");
+        radio.type = "radio"; radio.name = "battle-choice-" + index; radio.value = key;
+        const action = actions[0];
+        const text = action.value.startsWith("move ") ? action.label.split(" → ")[0].replace(/ · \d+ PP$/, "") : action.label;
+        label.append(radio, el("strong", text));
+        const pp = action.value.startsWith("move ") && / · (\d+ PP)$/.exec(action.label);
+        if (pp) label.append(el("small", pp[1]));
+        if (first) { radio.checked = true; pick(actions); first = false; }
+        radio.onchange = () => pick(actions);
+        list.append(label);
+      }
+    }
+    group.onchange = showGroup;
+    target.onchange = () => { value = target.value; };
+    box.append(groupLabel, list, targetLabel);
+    showGroup();
+    return {box, read: () => value};
+  }
   function showChoices() {
     const host = $("choices"); host.replaceChildren();
     const prompt = state.prompt, player = state.player === "p1" ? "Player 1" : "Player 2";
     $("battle-status").textContent = "";
     const verbs = {preview:"choose your lineup", switch:"choose a replacement", move:"choose your turn"};
     $("decision-title").textContent = player + " · " + verbs[prompt.kind];
-    const inputs = [];
+    const read = [];
     if (prompt.kind === "preview") {
-      host.append(el("p", "Across the field: " + prompt.opponent.join(" · ")));
+      host.append(el("p", "Across the field: " + prompt.opponent.join(" · "), "opposing-lineup"));
+      const lineup = el("div", undefined, "lineup-orders");
+      const selects = [];
+      const order = [];
       for (let i = 0; i < prompt.count; i++) {
-        const label = el("label", (i === 0 ? "Lead" : "Position " + (i + 1))), select = el("select");
+        const label = el("label", i === 0 ? "Lead" : "Position " + (i + 1)), select = el("select");
         prompt.roster.forEach((member, j) => option(select, j + 1, member));
-        select.selectedIndex = i; inputs.push(select); label.append(select); host.append(label);
-      }
-    } else {
-      for (const slot of prompt.slots) {
-        const label = el("label", slot.name), select = el("select"), groups = new Map();
-        for (const action of slot.options) {
-          if (!groups.has(action.group)) {
-            const group = el("optgroup"); group.label = action.group; select.append(group); groups.set(action.group, group);
+        select.selectedIndex = i;
+        order.push(select.value); selects.push(select);
+        select.onchange = () => {
+          const other = order.indexOf(select.value);
+          if (other >= 0 && other !== i) {
+            selects[other].value = order[i];
+            order[other] = order[i];
           }
-          option(groups.get(action.group), action.value, action.label);
-        }
-        inputs.push(select); label.append(select); host.append(label);
+          order[i] = select.value;
+        };
+        label.append(select); lineup.append(label); read.push(() => select.value);
       }
+      host.append(lineup);
+    } else {
+      const orders = el("div", undefined, "room-orders");
+      prompt.slots.forEach((slot, index) => {
+        const picker = actionPicker(slot, index);
+        orders.append(picker.box); read.push(picker.read);
+      });
+      host.append(orders);
     }
     host.append(button("Commit choice", () => {
-      const selections = inputs.map(input => input.value);
+      const selections = read.map(value => value());
       if (prompt.kind === "preview" && new Set(selections).size !== selections.length) {
         $("battle-status").textContent = "Choose each team member once."; return;
       }
@@ -254,6 +376,7 @@
     stop(); state = null; $("arena").hidden = true; $("setup").hidden = false; enableSetup();
     $("setup-status").textContent = "Choose your teams for another battle."; $("start-battle").focus();
   };
+  $("battle-mode").onchange = updateSideNames;
   $("battle-format").onchange = configureTeams;
   $("start-battle").onclick = start;
   $("retry-setup").onclick = loadFormats;

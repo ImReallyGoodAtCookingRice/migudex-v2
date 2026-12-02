@@ -19,8 +19,8 @@ Use `npm.cmd` in Windows PowerShell if its execution policy blocks `npm.ps1`. St
 ## Play
 
 - **Pokédex** groups 1,025 Pokémon by generation, type and favorites. Compare two, read their live move details, change studio scenes or import a collection backup.
-- **Competitive** keeps a six-slot team per format. Open a Pokémon, read a strategy, compare candidate builds, then take a concrete set through Showdown legality and save it to the bench. Switch to **Playthrough** to filter against game, level, available moves and items.
-- **Battle room** runs two teams locally against a CPU opponent or another player on the same device. The simulator consumes the same versioned rules modules as the server.
+- **Team builder** keeps a six-slot team per format. Open a Pokémon, read a strategy, compare candidate builds, then take a concrete set through Showdown legality and save it to the bench. Switch to **Playthrough** to filter against game, level, available moves and items.
+- **Battle room** previews both lineups and runs two teams locally against a CPU opponent or another player on the same device. The simulator consumes the same versioned rules modules as the server.
 
 The [player guide](./migudex/GUIDE.md) covers controls, backups and battle flow. The [design guide](./designs.md) describes page composition, both palettes, responsive layouts and motion.
 
@@ -72,5 +72,7 @@ The [application reference](./migudex/README.md) lists all HTTP contracts, exten
 Run `npm --prefix migudex run backup -- "before changing team editor"` before changes. After checks, run it again with a descriptive release label. Use `node migudex/scripts/verify-backup.cjs "back ups/<actual folder name>"` to verify the printed folder. The Node watcher also checks the application for changes after ten quiet seconds.
 
 Numbered snapshots contain the playable application and its compiled stage. Local Git checkpoints at the workspace root also preserve TypeScript, Vite configuration, launcher and documentation. The earlier Project work edition remains available for recovery. Browser saves travel independently via the workbench’s **Save JSON** and the Pokédex’s **Export collection**. The browser storage contract is documented in the [player guide](./migudex/GUIDE.md).
+
+The app serves DM Sans and Space Grotesk locally so navigation works offline with the same typography. Their [font licenses](./migudex/assets/fonts/) ship with the files.
 
 Pokémon and character imagery retain their original credits. See [sprite rights](./migudex/assets/SPRITE-LICENSE.txt), [Miku credits](./migudex/assets/miku/CREDITS.md) and the [Mona Sans license](./migudex/assets/creative/Mona-Sans-OFL.txt).

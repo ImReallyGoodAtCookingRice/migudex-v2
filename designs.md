@@ -8,8 +8,8 @@ MIGUDEX serves four different moments in a player's session. Home invites a choi
 | --- | --- | --- |
 | Home | Choose a playthrough, competitive build or species | The masthead and feature share a centreline. The featured character stands in colored light with its name and controls below. The two trainer tools and the generation links share the page ground. Corner lights identify the active link. |
 | Pokédex | Recognize a species and find another | A field guide pairs one featured portrait with a caption on the page. Each studio scene frames Miku independently. The collection keeps tabular numbers for easy comparison, with search, favorites and shiny forms beside the grid. |
-| Workbench | Understand why a build fits, then compare it | A drafting grid frames the selected species. A strong edge identifies the format controls. Compact, squared comparison panels keep role, premise, moves and training aligned. The existing mobile comparison sheet leaves space for one recommendation at a time. |
-| Battle room | Identify the sides, HP and available actions | Dragonite opens the room with amber and jade lighting. The setup controls sit below the artwork. Within a battle, each side has its own labeled score panel and edge color. Quarter marks on HP bars supplement exact text. |
+| Team builder | Find a species, choose a strategy and fill a team slot | Rotom and Scizor introduce the workspace. A pinned section bar connects rules, the species picker, recommended builds, the editor and the six slots. The roster collapses on phones. The selected species gives the profile its type color. |
+| Battle room | Review both lineups and choose the next action | Two illustrated lineups share the page with format and opponent controls. Lime and coral distinguish the trainers, switching to cyan and pink in Miku mode. In battle the active side, HP readings, action choices and legal targets stay together. |
 
 Keep every piece of display copy tied to an action or a game fact. A catalogue number identifies the featured species. A block of display typography inside a moveset form would get in the way of comparing four moves.
 

@@ -163,18 +163,30 @@ async function handleRequest(req, res) {
   }
 }
 function watchChanges(server) {
-  const { checkpoint, differsFromLatest } = require("./scripts/backup.cjs");
-  let timer;
+  const { execFile } = require("node:child_process");
+  const script = path.join(root, "scripts", "backup.cjs");
+  let timer, dirty = false, closing = false;
+  let writes = Promise.resolve();
   function save() {
     clearTimeout(timer);
-    timer = null;
-    try {
-      if (differsFromLatest()) checkpoint("automatic saved changes");
-    } catch (e) {
-      console.error("Backup failed:", e.message);
-    }
+    // Snapshot hashing and copying may take seconds on disk. Serialize the
+    // child jobs and combine edits while the previous check is running.
+    writes = writes.then(() => {
+      if (!dirty) return;
+      dirty = false;
+      return new Promise(resolve => {
+        execFile(process.execPath, [script, "--if-changed"], { windowsHide: true },
+          (error, stdout) => {
+            if (error) console.error("Backup failed:", error.message);
+            else if (stdout.trim()) console.log(stdout.trim());
+            resolve();
+          });
+      });
+    });
+    return writes;
   }
   function schedule() {
+    dirty = true;
     clearTimeout(timer);
     timer = setTimeout(save, 10000);
   }
@@ -189,9 +201,11 @@ function watchChanges(server) {
   });
   schedule();
   for (const signal of ["SIGINT", "SIGTERM"])
-    process.once(signal, () => {
+    process.once(signal, async () => {
+      if (closing) return;
+      closing = true;
       watcher.close();
-      if (timer) save();
+      await save();
       server.close(() => process.exit(0));
     });
   console.log(

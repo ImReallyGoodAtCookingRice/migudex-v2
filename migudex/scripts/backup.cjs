@@ -54,8 +54,11 @@ function checkpoint(label = "saved changes") {
     throw e;
   }
 }
-if (require.main === module)
-  checkpoint(process.argv.slice(2).join(" ") || "saved changes");
+if (require.main === module) {
+  if (process.argv[2] === "--if-changed") {
+    if (differsFromLatest()) checkpoint("automatic saved changes");
+  } else checkpoint(process.argv.slice(2).join(" ") || "saved changes");
+}
 function differsFromLatest() {
   if (!fs.existsSync(root)) return true;
   const snapshots = fs

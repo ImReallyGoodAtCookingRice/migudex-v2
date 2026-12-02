@@ -114,7 +114,6 @@
   #compare-sheet .sheet-close { display: block; margin-left: auto; }
 }
 @media (max-width: 760px) {
-  .battle-page .hub-header { position: relative; }
   .battle-page .competitive-main { padding-inline: max(12px,3vw); }
   .battle-page .workbench { grid-template-columns: minmax(0,1fr); gap: 14px; }
   .battle-page .competitive-heading { padding: 18px; margin: 14px 0; min-height: 185px; grid-template-columns: minmax(0,1fr) minmax(75px,28%); }

@@ -21,32 +21,33 @@
     <script src="domain/generations.js" defer></script>
     <script src="domain/dex-collection.js" defer></script>
     <script src="data/pokeapi.js" defer></script>
+    <script src="data/workbench-api.js" defer></script>
     <script src="data.js" defer></script>
     <script src="facts.js" defer></script>
     <script src="app.js" defer></script>
     <script src="migu.js" defer></script><script src="studio.js" defer></script>
     <link rel="stylesheet" href="page-identities.css">
+    <link rel="stylesheet" href="dex-collection.css">
 
+    <link rel="stylesheet" href="site-navigation.css">
   </head>
   <body class="dex-page">
     <a class="skip" href="#collection">Skip to Pokémon</a>
-    <header class="topbar">
+    <header class="topbar site-header">
       <a class="brand" href="./" aria-label="MIGUDEX home"
         ><span class="brand-ball"></span><img class="brand-miku-logo" src="assets/miku/miku-logo.svg" alt="Hatsune Miku">MIGUDEX<sup>✦</sup></a
       >
-      <nav aria-label="Main navigation"><a class="nav-button" href="index.html">Home</a><a class="nav-button" href="competitive.html">Competitive ↗</a>
-        <button class="nav-button active" data-view="all">Explore</button
-        ><button class="nav-button" data-view="favorites">
-          Favorites <span id="favorite-count">0</span></button
-        ><button class="nav-button" data-view="team">
-          My team <span id="team-count">0/6</span>
-        </button>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="pokedex.html" class="active" aria-current="page">Pokédex</a>
+        <a href="competitive.html">Team builder</a>
+        <a href="battle.html">Battle room</a>
       </nav>
-      <a class="trainer" href="https://github.com/ImReallyGoodAtCookingRice"
+      <div class="home-tools"><a class="trainer" aria-label="Creator profile on GitHub" href="https://github.com/ImReallyGoodAtCookingRice"
         ><img src="assets/miku/profile.webp" alt="Miku profile picture" /><span
           >imreallygoodatcookingrice</span
         ></a
-      >
+      ></div>
     </header>
     <main>
       <section class="hero">
@@ -126,10 +127,14 @@
         <div class="divider-line"></div>
       </div>
       <section id="collection" class="collection">
+        <div class="dex-shelves" role="group" aria-label="Pokédex collection">
+          <button type="button" class="active" data-view="all" aria-pressed="true">All Pokémon</button>
+          <button type="button" data-view="favorites" aria-pressed="false">Favorites <span id="favorite-count">0</span></button>
+          <button type="button" data-view="team" aria-pressed="false">Dex team <span id="team-count">0/6</span></button>
+        </div>
         <div class="section-heading">
           <div>
-            <p class="eyebrow">MIGU GUIDE</p>
-            <h2 id="collection-title">Explore MIGUDEX!</h2>
+            <h2 id="collection-title">National Pokédex</h2>
           </div>
           <div>
             <button id="export" class="text-button">↓ Export collection</button
@@ -154,7 +159,7 @@
               autocomplete="off"
             /><kbd>/</kbd></label
           ><label class="select-label"
-            ><span>REGION</span
+            ><span>GENERATION</span
             ><select id="generation" aria-label="Filter generation">
               <option value="">All generations</option>
             </select></label
@@ -193,11 +198,8 @@
         <div id="grid" class="pokemon-grid"></div>
         <div id="empty" class="empty" hidden>
           <span>⌕</span>
-          <h3>No Pokémon here. Yet.</h3>
-          <p>
-            Try another search, reset the filters, or add a Pokémon to this
-            collection.
-          </p>
+          <h3 id="empty-title">No matching Pokémon</h3>
+          <p id="empty-message">Try another name, number or combination of filters.</p>
           <button id="empty-reset" class="button primary">
             Explore all Pokémon
           </button>
