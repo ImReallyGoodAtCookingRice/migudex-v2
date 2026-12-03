@@ -5,8 +5,17 @@
     <style>@view-transition { navigation: auto }</style>
     <script src="navigation.js"></script>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#0d1113"><meta name="description" content="MIGUDEX — explore every Pokémon, find competitive builds and create your team.">
-  <title>MIGUDEX — Pokémon & competitive hub</title>
+  <meta name="theme-color" content="#090f20">
+  <meta name="description" content="Find your Pokémon, compare sourced movesets and build a team for your next gym or competitive match.">
+    <link rel="canonical" href="http://127.0.0.1:5502/index.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="MIGUDEX">
+    <meta property="og:title" content="MIGUDEX · Pokédex &amp; Team Builder">
+    <meta property="og:description" content="Find your Pokémon, compare sourced movesets and build a team for your next gym or competitive match.">
+    <meta property="og:url" content="http://127.0.0.1:5502/index.html">
+    <meta property="og:image" content="http://127.0.0.1:5502/assets/miku/stage-classic.webp">
+    <meta property="og:image:alt" content="Classic Hatsune Miku studio artwork">
+    <title>MIGUDEX · Pokédex &amp; Team Builder</title>
   <link rel="icon" href="favicon.svg"><link rel="stylesheet" href="hub.css"><link rel="stylesheet" href="home-cinematic.css">
   <link rel="stylesheet" href="experience.css">
   <script defer src="experience.js"></script>
@@ -15,10 +24,12 @@
   <script defer src="home.js"></script>
   <link rel="stylesheet" href="assets/creative/stage.css">
   <script type="module" src="assets/creative/stage.js"></script>
+  <link rel="stylesheet" href="site-navigation.css">
 </head>
 <body class="home-cinematic">
+    <script src="theme.js"></script>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="hub-header">
+  <header class="hub-header site-header">
     <a class="hub-brand" href="index.html"><img src="assets/miku/miku-logo.svg" alt="">MIGUDEX<span>✦</span></a>
     <nav aria-label="Main navigation">
         <a href="index.html" class="active" aria-current="page">Home</a>
@@ -26,7 +37,7 @@
         <a href="competitive.html">Team builder</a>
         <a href="battle.html">Battle room</a>
       </nav>
-    <div class="home-tools"><button class="theme-button" aria-label="Toggle Miku colors">✦ Miku colors</button></div>
+    <div class="home-tools"><button class="theme-button site-theme" type="button" role="switch" aria-checked="true" aria-label="Miku mode" data-theme-switch><svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#sound"></use></svg><span>Miku mode</span><i aria-hidden="true"></i></button></div>
   </header>
   <main id="main" class="home">
     <section class="home-hero" aria-labelledby="home-title">
@@ -34,15 +45,19 @@
         <h1 id="home-title">Pokédex <span class="home-join">&amp;</span> Team Builder</h1>
         <p class="intro">Find a Pokémon, compare movesets, or plan your next gym battle.</p>
         <div class="hero-links">
-          <a class="primary" href="competitive.html?gen=9&amp;game=sv&amp;species=dragonite&amp;mode=games">Plan a playthrough <span aria-hidden="true">↗</span></a>
-          <a class="secondary" href="competitive.html?gen=9&amp;species=dragonite">Build for competition <span aria-hidden="true">↗</span></a>
+          <a class="primary" href="competitive.html?gen=9&amp;game=sv&amp;species=dragonite&amp;mode=games">Plan a playthrough <span aria-hidden="true"><svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg></span></a>
+          <a class="secondary" href="competitive.html?gen=9&amp;species=dragonite">Build for competition <span aria-hidden="true"><svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg></span></a>
         </div>
       </div>
       <figure class="feature-plate" id="feature-plate" data-subject="victini" data-tone="victini" aria-label="Featured Pokémon">
         <div class="plate-surface" data-scroll-scene>
           <div class="plate-field" data-scroll-layer aria-hidden="true"><div class="plate-light" data-tone="victini"></div></div>
           <div class="plate-portrait">
-            <img class="plate-image" src="assets/art/494.webp" width="360" height="360" alt="Victini" fetchpriority="high">
+            <picture>
+              <source media="(scripting: enabled) and (max-width: 600px)" srcset="assets/miku/preview/stage-classic.webp">
+              <source media="(scripting: enabled)" srcset="assets/miku/stage-classic.webp">
+              <img class="plate-image" src="assets/art/494.webp" width="360" height="360" alt="Victini" fetchpriority="high">
+            </picture>
           </div>
           <span class="plate-catalog"><span class="catalog-source">National Pokédex </span><b>№ 0494</b></span>
         </div>
@@ -50,11 +65,11 @@
           <div class="plate-info" aria-live="polite" aria-atomic="true">
             <strong class="plate-name">Victini</strong><span class="plate-types">Psychic / Fire</span><span class="plate-position"></span>
           </div>
-          <a class="plate-open" href="competitive.html?gen=8&amp;species=victini">View builds ↗</a>
+          <a class="plate-open" href="competitive.html?gen=8&amp;species=victini">View builds <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg></a>
           <div class="plate-steps" hidden>
-            <button type="button" data-plate-step="-1" aria-label="Previous feature">←</button>
+            <button type="button" data-plate-step="-1" aria-label="Previous feature"><svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#left"></use></svg></button>
             <span class="plate-count" aria-hidden="true">01 / 03</span>
-            <button type="button" data-plate-step="1" aria-label="Next feature">→</button>
+            <button type="button" data-plate-step="1" aria-label="Next feature"><svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#right"></use></svg></button>
           </div>
         </figcaption>
         <p class="plate-status" role="status"></p>
@@ -64,63 +79,77 @@
       <div><strong>1,025</strong><span>Pokémon species</span></div><i aria-hidden="true">✦</i>
       <div><strong id="home-generations">09</strong><span>Generations to explore</span></div><i aria-hidden="true">✦</i>
       <div><strong id="set-count" role="status" data-state="loading">Loading…</strong><span>Available source builds</span><button id="retry-build-count" class="count-retry" type="button" hidden>Retry count</button></div>
-      <a href="competitive.html#guide">Data &amp; rules<span aria-hidden="true">↗</span></a>
+      <a href="competitive.html#guide">Data &amp; rules<span aria-hidden="true"><svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg></span></a>
     </section>
     <section class="home-explore" id="explore" aria-labelledby="explore-title">
       <h2 class="manual-title" id="explore-title" data-scroll-reveal>Trainer tools</h2>
       <div class="manual-spread">
-        <a class="manual-route manual-dex field-link" href="pokedex.html" aria-labelledby="dex-route-title" aria-describedby="dex-route-description">
+        <a class="manual-route manual-dex field-link" href="pokedex.html">
           <div class="manual-scene" data-scroll-scene>
             <div class="manual-field" aria-hidden="true" data-scroll-layer></div>
-            <img class="manual-pokemon" src="assets/art/151.webp" width="256" height="256" alt="Mew" loading="lazy" decoding="async">
+            <img class="manual-pokemon" src="assets/art/151.webp" width="256" height="256" alt="" loading="lazy" decoding="async">
             <span class="manual-species">#0151 · Mew</span>
           </div>
           <div class="manual-copy">
             <h3 id="dex-route-title">Explore the Pokédex</h3>
             <p id="dex-route-description">Find a species, follow its evolutions, and save your favorite forms.</p>
-            <span class="manual-arrow" aria-hidden="true">↗</span>
+            <span class="manual-arrow" aria-hidden="true"><svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg></span>
           </div>
         </a>
-        <a class="manual-route manual-lab field-link" href="competitive.html" aria-labelledby="lab-route-title" aria-describedby="lab-route-description">
+        <a class="manual-route manual-lab field-link" href="competitive.html">
           <div class="manual-scene" data-scroll-scene>
             <div class="manual-field" aria-hidden="true" data-scroll-layer></div>
-            <img class="manual-pokemon" src="assets/art/984.webp" width="256" height="256" alt="Great Tusk" loading="lazy" decoding="async">
+            <img class="manual-pokemon" src="assets/art/984.webp" width="256" height="256" alt="" loading="lazy" decoding="async">
             <span class="manual-species">#0984 · Great Tusk</span>
           </div>
           <div class="manual-copy">
             <h3 id="lab-route-title">Build a team</h3>
             <p id="lab-route-description">Plan your six, compare matchups, and check each set against its format.</p>
-            <span class="manual-arrow" aria-hidden="true">↗</span>
+            <span class="manual-arrow" aria-hidden="true"><svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg></span>
           </div>
         </a>
       </div>
     </section>
     <section class="quick-section" aria-labelledby="era-title">
-      <div class="section-head"><h2 id="era-title" data-scroll-reveal>Play by generation</h2><a href="competitive.html">All generations <span aria-hidden="true">↗</span></a></div>
+      <div class="section-head"><h2 id="era-title" data-scroll-reveal>Play by generation</h2><a href="competitive.html">All generations <span aria-hidden="true"><svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg></span></a></div>
       <div class="era-cards">
         <a class="home-era-kanto field-link" href="competitive.html?gen=1&species=tauros&mode=games">
-          <div class="home-era-top"><span>Generation I</span><b aria-hidden="true">↗</b></div>
+          <div class="home-era-top"><span>Generation I</span><b aria-hidden="true"><svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg></b></div>
           <div class="home-era-art" data-scroll-scene><span aria-hidden="true" data-scroll-layer>Kanto</span><img src="assets/art/128.webp" alt="" loading="lazy"></div>
           <div class="home-era-copy"><h3>Tauros</h3><p>Red, Blue &amp; Yellow</p><span class="home-era-types">Normal</span></div>
         </a>
-        <a class="home-era-galar field-link" href="competitive.html?gen=8&species=victini">
-          <div class="home-era-top"><span>Generation VIII</span><b aria-hidden="true">↗</b></div>
-          <div class="home-era-art" data-scroll-scene><span aria-hidden="true" data-scroll-layer>Galar</span><img src="assets/art/494.webp" alt="" loading="lazy"></div>
-          <div class="home-era-copy"><h3>Victini</h3><p>Sword &amp; Shield</p><span class="home-era-types">Psychic · Fire</span></div>
+        <a class="home-era-unova field-link" href="competitive.html?gen=5&amp;game=bw&amp;species=victini&amp;mode=games">
+          <div class="home-era-top"><span>Generation V</span><b aria-hidden="true"><svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg></b></div>
+          <div class="home-era-art" data-scroll-scene><span aria-hidden="true" data-scroll-layer>Unova</span><img src="assets/art/494.webp" alt="" loading="lazy"></div>
+          <div class="home-era-copy"><h3>Victini</h3><p>Black &amp; White</p><span class="home-era-types">Psychic · Fire</span></div>
         </a>
         <a class="home-era-paldea field-link" href="competitive.html?gen=9&species=greattusk">
-          <div class="home-era-top"><span>Generation IX</span><b aria-hidden="true">↗</b></div>
+          <div class="home-era-top"><span>Generation IX</span><b aria-hidden="true"><svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg></b></div>
           <div class="home-era-art" data-scroll-scene><span aria-hidden="true" data-scroll-layer>Paldea</span><img src="assets/art/984.webp" alt="" loading="lazy"></div>
           <div class="home-era-copy"><h3>Great Tusk</h3><p>Scarlet &amp; Violet</p><span class="home-era-types">Ground · Fighting</span></div>
         </a>
       </div>
     </section>
-    <section class="source-strip" aria-labelledby="rules-title">
-      <span class="source-mark" aria-hidden="true">✳</span>
-      <div><h2 id="rules-title">Build sources &amp; legality</h2><p>See where the movesets come from and how your chosen format checks a team.</p></div>
-      <a href="competitive.html#guide">Read the format guide <span aria-hidden="true">↗</span></a>
+    <section class="source-guide" aria-labelledby="rules-title">
+      <div class="source-art" aria-hidden="true">
+        <img src="assets/art/137.webp" alt="" width="240" height="240" loading="lazy" decoding="async">
+      </div>
+      <div class="source-intro">
+        <h2 id="rules-title">Build sources<br>&amp; legality</h2>
+        <p>Trace a moveset to its source, then check your team against the rules you play.</p>
+      </div>
+      <div class="source-paths">
+        <a href="competitive.html?gen=9&amp;species=dragonite&amp;format=gen9ou#build-area">
+          <span><strong>Explore a sourced set</strong><small>Dragonite’s Smogon movesets for Gen 9 OU</small></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg>
+        </a>
+        <a href="competitive.html#guide">
+          <span><strong>Read the format guide</strong><small>How Showdown checks moves, items and team clauses</small></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg>
+        </a>
+      </div>
     </section>
   </main>
-  <footer class="hub-footer"><div><img src="assets/miku/profile.webp" alt="Miku profile">Built by <b>imreallygoodatcookingrice</b></div><nav><a href="https://github.com/ImReallyGoodAtCookingRice">GitHub ↗</a><a href="https://www.twitch.tv/imreallygoodatcookingrice">Twitch ↗</a><a href="https://x.com/RPokemaste">X ↗</a></nav><small>Unofficial Pokémon / Miku fan project · Prasant Baral</small></footer>
+  <footer class="hub-footer"><div><img src="assets/miku/profile.webp" alt="Miku profile">Built by <b>imreallygoodatcookingrice</b></div><nav><a href="https://github.com/ImReallyGoodAtCookingRice">GitHub <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg></a><a href="https://www.twitch.tv/imreallygoodatcookingrice">Twitch <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg></a><a href="https://x.com/RPokemaste">X <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg></a></nav><small>Unofficial Pokémon / Miku fan project · Prasant Baral</small></footer>
 </body>
 </html>

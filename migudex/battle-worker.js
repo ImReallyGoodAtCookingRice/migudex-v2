@@ -74,7 +74,7 @@ function slotMenu(side, index, forCpu) {
           const targetName = target ? ` → ${target.side === side ? "ally " : ""}${visible(target).name}` : "";
           const pp = Number.isInteger(base.pp) ? ` · ${base.pp} PP` : "";
           options.push({value: ["move", i + 1, loc || "", variant.flag].filter(Boolean).join(" "),
-            group: variant.title, label: (move.name || base.move) + targetName + pp,
+            group: variant.title, moveType: move.type, label: (move.name || base.move) + targetName + pp,
             ...(forCpu ? {score: attackScore(pokemon, move, target || foe) - (variant.flag ? 0.25 : 0)} : {})});
         }
       }
@@ -107,6 +107,20 @@ function cpu() {
   const choices = menu(side, true).slots.map(slot => [...slot.options].sort((a, b) => b.score - a.score)[0].value);
   return battle.choose(side.id, choices.join(", ")) || battle.choose(side.id, "default");
 }
+// Use only the spectator channel. Damage from weather, hazards and recoil carries
+// its own source tag and must not draw a trail from the last attacker.
+function lastDirectHit(lines) {
+  let move = null, hit = null;
+  for (const line of lines) {
+    const [, event, actor, detail, ...flags] = line.split("|");
+    if (event === "move") move = {source: actor, name: detail};
+    else if (event === "upkeep" || event === "turn") move = null;
+    else if (event === "-damage" && move && actor !== move.source && !flags.some(flag => flag.startsWith("[from]"))) {
+      hit = {source: move.source, target: actor, moveType: battle.dex.moves.get(move.name).type};
+    }
+  }
+  return hit;
+}
 function update() {
   // A pivot or faint can give the CPU several consecutive switches before the player acts.
   let turns = 0;
@@ -120,7 +134,9 @@ function update() {
   return {type: "state", revision: ++revision, turn: battle.turn, gameType: battle.gameType, ended: battle.ended,
     winner: battle.winner || "", player: battle.ended ? null : side.id, prompt: battle.ended ? null : menu(side),
     sides: battle.sides.map(s => ({name: s.name, active: s.active.map(fieldCard), tailwind: Boolean(s.sideConditions.tailwind)})),
-    weather: battle.field.weather, terrain: battle.field.terrain, newLog};
+    weather: battle.field.weather, terrain: battle.field.terrain,
+    weatherLabel: battle.field.weather && battle.dex.conditions.get(battle.field.weather).name,
+    terrainLabel: battle.field.terrain && battle.dex.conditions.get(battle.field.terrain).name, newLog, lastHit: lastDirectHit(newLog)};
 }
 self.onmessage = ({data}) => {
   try {

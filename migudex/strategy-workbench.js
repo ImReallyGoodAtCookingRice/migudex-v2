@@ -14,7 +14,7 @@
   function sourceLink(source) {
     if (!source) return "";
     const label = escape(source.label || "Source");
-    const link = /^https?:\/\//i.test(source.url || "") ? `<a href="${escape(source.url)}" target="_blank" rel="noopener">${label} ↗</a>` : label;
+    const link = /^https?:\/\//i.test(source.url || "") ? `<a href="${escape(source.url)}" target="_blank" rel="noopener">${label} <svg class="ui-icon" width="16" height="16" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg></a>` : label;
     return `${link}${source.revision ? ` <span class="source-rev" title="${escape(source.revision)}">${escape(/^[0-9a-f]{40}$/i.test(source.revision) ? source.revision.slice(0,12) : source.revision)}</span>` : ""}`;
   }
   function create({ getContext, apply, notify, openEditor }) {
@@ -129,7 +129,7 @@
       if (!candidates.some(x=>x.id===baseline) || baseline === selected) baseline = "";
       $("strategy-status").textContent = `${candidates.length} ${candidates.length === 1 ? "strategy" : "strategies"} for ${c.species.name} · ${c.formatName}${data.shortfall ? ". "+data.shortfall : ""}`;
       if (!candidates.length) {
-        cards.innerHTML = `<p class="strategy-empty">Try another goal, adjust your preferences or use the <a href="#build-area">custom workshop ↓</a>.</p>`;
+        cards.innerHTML = `<p class="strategy-empty">Try another goal, adjust your preferences or use the <a href="#build-area">custom workshop <svg class="ui-icon" width="16" height="16" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#down"></use></svg></a>.</p>`;
         compare.replaceChildren();
         return;
       }
@@ -162,7 +162,7 @@
           <div class="strategy-title"><span class="rank" aria-label="Rank ${index+1}">${String(index+1).padStart(2,"0")}</span><div><h3>${escape(candidate.title)}</h3>${candidate.role !== candidate.title ? `<span>${escape(candidate.role)}</span>` : ""}</div></div>
           <ul class="strategy-moves" aria-label="Moves">${set.moves.map(move=>`<li>${escape(move)}</li>`).join("")}</ul>
           ${buildFacts(candidate,c.gen)}
-          <div class="card-actions"><button type="button" class="primary" data-use-plan>Use in editor</button><button type="button" class="secondary" data-compare="${escape(candidate.id)}">Compare build ↗</button><span class="access-tag">${escape(availability[acquisition?.status] || "✓ Format checked")}</span></div>
+          <div class="card-actions"><button type="button" class="primary" data-use-plan>Use in editor</button><button type="button" class="secondary" data-compare="${escape(candidate.id)}">Compare build <svg class="ui-icon" width="16" height="16" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#compare"></use></svg></button><span class="access-tag">${escape(availability[acquisition?.status] || "✓ Format checked")}</span></div>
           ${details(candidate)}</article>`;
       renderComparison();
     }
@@ -190,9 +190,9 @@
         <tbody>${fields.map(([label,k])=>{
           const before=display(old,k), after=display(next.set,k);
           const same=k === "moves" ? [...(old.moves || [])].filter(Boolean).sort().join("|") === [...next.set.moves].sort().join("|") : before===after;
-          return `<tr${same?"":' class="changed-field"'}><th scope="row">${label}</th><td>${escape(before)}</td><td>${same?"":'<span aria-label="Changed">↗ </span>'}${escape(after)}</td></tr>`;
+          return `<tr${same?"":' class="changed-field"'}><th scope="row">${label}</th><td>${escape(before)}</td><td>${same?"":'<span><span class="field-sr">Changed. </span><svg class="ui-icon" width="16" height="16" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg></span>'}${escape(after)}</td></tr>`;
         }).join("")}</tbody></table><button type="button" class="primary" id="strategy-apply"${committing?" disabled":""}>${committing?"Checking build…":"Apply to draft"}</button>
-        <p class="compare-feedback" role="status"></p><a class="editor-jump" href="#build-area">Open build editor ↓</a>`;
+        <p class="compare-feedback" role="status"></p><a class="editor-jump" href="#build-area">Open build editor <svg class="ui-icon" width="16" height="16" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#down"></use></svg></a>`;
       $("compare-baseline").value = baseline;
       if (wasFocus) $(wasFocus)?.focus({preventScroll:true});
       cards.querySelectorAll("[data-compare]").forEach(button => {

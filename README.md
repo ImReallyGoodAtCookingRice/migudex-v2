@@ -1,6 +1,6 @@
 # MIGUDEX · Creative Web
 
-MIGUDEX is Prasant Baral’s local Pokémon field guide, team builder and battle simulator. The Pokédex, all six team slots, the Miku studio and Showdown legality checks share a single local Node server. Vite compiles the TypeScript and CSS for the interactive cover artwork. The small React field preview keeps its pinned React 18 runtime alongside the original application.
+MIGUDEX is Prasant Baral’s local Pokémon field guide, team builder and battle simulator. The Pokédex, all six team slots, the Miku studio and Showdown legality checks share a single local Node server. Vite compiles the interactive cover and the team builder’s TypeScript motion layer. The existing Node and browser architecture keeps team saves, format validation and the four playable routes compatible. The small React field preview keeps its pinned React 18 runtime alongside the original application.
 
 ## Start on Windows
 
@@ -18,6 +18,8 @@ Use `npm.cmd` in Windows PowerShell if its execution policy blocks `npm.ps1`. St
 
 ## Play
 
+New profiles open in Miku’s cyan and pink palette. The **Miku mode** switch in each header also selects Victini’s lime and coral palette. Your saved choice applies across pages and open tabs on the same origin.
+
 - **Pokédex** groups 1,025 Pokémon by generation, type and favorites. Compare two, read their live move details, change studio scenes or import a collection backup.
 - **Team builder** keeps a six-slot team per format. Open a Pokémon, read a strategy, compare candidate builds, then take a concrete set through Showdown legality and save it to the bench. Switch to **Playthrough** to filter against game, level, available moves and items.
 - **Battle room** previews both lineups and runs two teams locally against a CPU opponent or another player on the same device. The simulator consumes the same versioned rules modules as the server.
@@ -28,17 +30,20 @@ The [player guide](./migudex/GUIDE.md) covers controls, backups and battle flow.
 
 | Location | Owns |
 | --- | --- |
-| `src/`, `vite.config.ts`, `scripts/develop.mjs` | Typed cover interactions, the stage stylesheet, the production asset build and development watcher. |
+| `src/`, `vite.config.ts`, `scripts/develop.mjs` | Typed cover interactions, the builder’s GSAP entrance, stage styles and the production asset build and development watcher. |
 | `migudex/` | Application root and CommonJS package. The real Home, Pokédex, Competitive and Battle HTML entry points live here. |
 | `migudex/data.js`, `facts.js`, `data/` | Local species and facts, browser API clients and the PokéAPI policy of a 12-second timeout and seven-day cache. |
 | `migudex/domain/` | Generation registry, type analysis, role heuristics and versioned JSON validation. |
 | `migudex/scripts/`, `competitive-data/` | Rules, format/game registries, source revisions, recommendation evidence, legality and battle-worker assets. |
+| `migudex/theme.js`, `experience.js`, `theme-ribbon-worker.js` | Early theme selection, shared motion preferences and an optional worker-rendered palette transition. |
 | `migudex/server.cjs` | Local HTML/assets, versioned React and battle-worker resources, and the existing HTTP API. |
 | `migudex/assets/creative/` | Compiled Home CSS and JavaScript, local Mona Sans font and its SIL Open Font License. |
 | `migudex/tests/` | Node unit and contract tests, import/export round trips and Playwright browser tests. |
 | `migudex/skills/` | Reference material for developers. Skills are excluded from public HTTP routes. |
 
-The root and application have independent lockfiles. The outer workspace owns Vite, TypeScript and its installed creative tooling. The application pins Pokémon Showdown 0.11.11 and React/React DOM 18.3.1. Only modules used by the stage enter its browser bundle. Keep browser clients same-origin with the Node server.
+The root and application have independent lockfiles. The outer workspace owns Vite, TypeScript and its installed creative tooling. The application pins Pokémon Showdown 0.11.11 and React/React DOM 18.3.1. The stage and builder have separate entries. GSAP is loaded for the builder’s animated artwork. A still composition is available with reduced motion. Keep browser clients same-origin with the Node server.
+
+HTML includes per-page canonical and Open Graph metadata. The Node server uses its bound loopback port in these links. If you serve the app through a public origin, set `MIGUDEX_PUBLIC_ORIGIN` to its absolute HTTP(S) origin before starting the server. Large text assets and API responses use negotiated gzip.
 
 ## Tests
 

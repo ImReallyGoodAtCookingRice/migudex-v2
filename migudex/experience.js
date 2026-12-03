@@ -6,7 +6,6 @@
   const body = document.body;
   const root = document.documentElement;
   const effects = new Set();
-  let transition;
   let lastEnabled;
 
   function settings(key) {
@@ -85,7 +84,6 @@
     if (lastEnabled !== on) {
       lastEnabled = on;
       if (!on) {
-        transition?.skipTransition();
         effects.forEach(animation => animation.cancel());
       }
       document.dispatchEvent(new CustomEvent("migu:motion", { detail: { enabled: on, disabled } }));
@@ -106,17 +104,54 @@
   reduced.addEventListener("change", sync);
   new MutationObserver(sync).observe(body, { attributes: true, attributeFilter: ["class"] });
 
-  async function theme(change) {
-    if (!enabled() || !document.startViewTransition) { change(); return; }
-    let current;
-    try { current = document.startViewTransition(change); }
-    catch { change(); return; }
-    current.ready.catch(() => {});
-    transition = current;
-    try { await current.finished; }
-    finally { if (transition === current) transition = null; }
+  // A theme change is immediately usable. A short, optional light sweep ties
+  // the two palettes together. The Worker rasterizes each colorway only once.
+  const fields = new Map();
+  let sweep;
+  function lightField(miku) {
+    if (!window.Worker || !window.OffscreenCanvas) return Promise.resolve(null);
+    if (!fields.has(miku)) fields.set(miku, new Promise(resolve => {
+      let worker;
+      try { worker = new Worker("theme-ribbon-worker.js"); }
+      catch { resolve(null); return; }
+      const finish = image => {
+        clearTimeout(deadline);
+        worker.terminate();
+        resolve(image);
+      };
+      const deadline = setTimeout(() => finish(null), 1800);
+      worker.onmessage = event => finish(event.data);
+      worker.onerror = () => finish(null);
+      worker.postMessage(miku);
+    }));
+    return fields.get(miku);
   }
-
+  function theme(change) {
+    change();
+    sweep?.cancel();
+    if (!enabled() || document.hidden) return;
+    const band = document.createElement("div");
+    band.className = "theme-ribbon";
+    band.setAttribute("aria-hidden", "true");
+    body.append(band);
+    const motion = animate(band, [
+      {opacity: 0, transform: "translate3d(-34%,11%,0) rotate(-10deg)"},
+      {opacity: .86, offset: .35},
+      {opacity: 0, transform: "translate3d(32%,-12%,0) rotate(-5deg)"}
+    ], {duration: 470, easing: "cubic-bezier(.18,.56,.33,1)"});
+    if (!motion) { band.remove(); return; }
+    sweep = motion;
+    motion.finished.catch(() => {}).finally(() => { band.remove(); if (sweep === motion) sweep = null; });
+    lightField(window.MiguTheme.miku).then(image => {
+      if (!image || !band.isConnected || sweep !== motion) return;
+      const canvas = document.createElement("canvas");
+      canvas.width = image.width; canvas.height = image.height;
+      const context = canvas.getContext("2d");
+      if (!context) return;
+      context.drawImage(image, 0, 0);
+      band.append(canvas);
+    });
+  }
   const progress = document.createElement("div");
   progress.className = "experience-progress";
   progress.setAttribute("aria-hidden", "true");
@@ -134,7 +169,7 @@
   // Reveal once on entry. Until then content is already legible and focusable.
   if (window.IntersectionObserver && document.querySelector("[data-scroll-reveal]")) {
     const arrivals = new WeakMap();
-    const easing = getComputedStyle(root).getPropertyValue("--fx-ease").trim() || "ease-out";
+    const easing = "cubic-bezier(.2,.8,.2,1)";
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
@@ -240,7 +275,8 @@
   }, true);
 
   window.MiguExperience = { enabled, animate, preview, theme, burst, get disabled() { return disabled; } };
-  measure();
+  // ResizeObserver delivers the first measurement after layout.
+  if (!window.ResizeObserver) measure();
   sync();
 })();
 /* github: ImReallyGoodAtCookingRice | discord: imreallygoodatcookingrice */

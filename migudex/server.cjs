@@ -2,16 +2,45 @@
 const http = require("node:http"),
   fs = require("node:fs"),
   path = require("node:path");
+const { createGzip } = require("node:zlib");
+const { pipeline, Readable } = require("node:stream");
 const hub = require("./scripts/competitive.cjs");
 const game = require("./scripts/game-profile.cjs");
 const root = __dirname,
   port = Number(process.env.PORT || 5502);
-function json(res, status, data) {
+function acceptsGzip(req) {
+  const encodings = (req.headers["accept-encoding"] || "").toLowerCase().split(",").map(part => part.trim());
+  const entry = encodings.find(part => /^gzip(?:\s*;|$)/.test(part)) ??
+    encodings.find(part => /^\*(?:\s*;|$)/.test(part));
+  if (!entry) return false;
+  const quality = /;\s*q\s*=\s*([\d.]+)/.exec(entry);
+  return !quality || Number(quality[1]) > 0;
+}
+
+// Strings and readable streams share the same on-the-wire representation.
+// Precompressed art and fonts go directly to the socket.
+function send(res, status, type, content, size, cache) {
+  const text = /^(text\/|application\/json|image\/svg\+xml)/.test(type);
+  const compressed = text && size >= 1024 && acceptsGzip(res.req);
   res.writeHead(status, {
-    "Content-Type": "application/json; charset=utf-8",
-    "Cache-Control": "no-store",
+    "Content-Type": type + (text ? "; charset=utf-8" : ""),
+    "Cache-Control": cache,
+    "X-Content-Type-Options": "nosniff",
+    ...(text ? {Vary: "Accept-Encoding"} : {}),
+    ...(compressed ? {"Content-Encoding": "gzip"} : {"Content-Length": size}),
   });
-  res.end(JSON.stringify(data));
+  if (res.req.method === "HEAD") {
+    if (typeof content !== "string") content.destroy();
+    return res.end();
+  }
+  if (!compressed && typeof content === "string") return res.end(content);
+  const source = typeof content === "string" ? Readable.from([content]) : content;
+  const streams = compressed ? [source, createGzip({level: 4}), res] : [source, res];
+  pipeline(streams, error => { if (error && !res.destroyed) res.destroy(error); });
+}
+function json(res, status, data) {
+  const value = JSON.stringify(data);
+  return send(res, status, "application/json", value, Buffer.byteLength(value), "no-store");
 }
 async function body(req) {
   let text = "";
@@ -54,8 +83,7 @@ function serveReact(req, res, pathname) {
   const local = path.join(root, "node_modules", entry[0], "package.json");
   const manifest = fs.existsSync(local) ? local : require.resolve(path.resolve(runtime, "node_modules", entry[0], "package.json"));
   const file = path.join(path.dirname(manifest), "umd", entry[1]);
-  res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "X-Content-Type-Options": "nosniff" });
-  fs.createReadStream(file).on("error", () => res.destroy()).pipe(res);
+  send(res, 200, "text/javascript", fs.createReadStream(file), fs.statSync(file).size, "no-cache");
   return true;
 }
 function createServer() {
@@ -150,14 +178,20 @@ async function handleRequest(req, res) {
       !mime[path.extname(file)]
     )
       return json(res, 404, { error: "Not found" });
-    if (!fs.existsSync(file) || !fs.statSync(file).isFile())
+    const stat = fs.statSync(file, {throwIfNoEntry: false});
+    if (!stat?.isFile())
       return json(res, 404, { error: "Not found" });
-    res.writeHead(200, {
-      "Content-Type": mime[path.extname(file)] + "; charset=utf-8",
-      "X-Content-Type-Options": "nosniff",
-      "Cache-Control": "no-cache",
-    });
-    fs.createReadStream(file).pipe(res);
+    // Social previews use the published origin when configured. On a local
+    // server use its actual bound port, independently of incoming Host headers.
+    if (path.extname(file) === ".html") {
+      const published = process.env.MIGUDEX_PUBLIC_ORIGIN;
+      const origin = published ? new URL(published) : new URL("http://127.0.0.1:" + req.socket.localPort);
+      if (!["http:", "https:"].includes(origin.protocol)) throw Error("Use an HTTP(S) MIGUDEX_PUBLIC_ORIGIN.");
+      const page = await fs.promises.readFile(file, "utf8");
+      const html = page.replaceAll("http://127.0.0.1:5502/", origin.origin + "/");
+      return send(res, 200, "text/html", html, Buffer.byteLength(html), "no-cache");
+    }
+    send(res, 200, mime[path.extname(file)], fs.createReadStream(file), stat.size, "no-cache");
   } catch (e) {
     json(res, 400, { error: e.message });
   }

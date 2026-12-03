@@ -30,6 +30,8 @@ function savedScene() {
 
 function mount(plate: HTMLElement) {
   const picture = plate.querySelector<HTMLImageElement>('.plate-image')!
+  const frame = plate.querySelector<HTMLPictureElement>('.plate-portrait picture')!
+  const [phoneSource, wideSource] = frame.querySelectorAll('source')
   const surface = plate.querySelector<HTMLElement>('.plate-surface')!
   const light = plate.querySelector<HTMLElement>('.plate-light')!
   const name = plate.querySelector<HTMLElement>('.plate-name')!
@@ -39,12 +41,13 @@ function mount(plate: HTMLElement) {
   const status = plate.querySelector<HTMLElement>('.plate-status')!
   const catalog = plate.querySelector<HTMLElement>('.plate-catalog')!
   const link = plate.querySelector<HTMLAnchorElement>('.plate-open')!
+  const arrow = link.querySelector('svg')!
   const steps = plate.querySelector<HTMLElement>('.plate-steps')!
   let miku = document.body.classList.contains('miku-colors')
   let position = miku ? savedScene() : 0
   let speciesPosition = 0
   let revision = 0
-  let displayed = species[0]
+  let displayed = miku ? scenes[0] : species[0]
   let prepared: { src: string; ready: Promise<HTMLImageElement> } | undefined
   let crossing: { effects: Animation[]; settled: Promise<void> } | undefined
 
@@ -81,7 +84,7 @@ function mount(plate: HTMLElement) {
     outgoing.className = 'plate-image-outgoing'
     outgoing.alt = ''
     outgoing.setAttribute('aria-hidden', 'true')
-    picture.before(outgoing)
+    frame.before(outgoing)
     const offset = direction * 14
     const timing = { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' }
     const motion = window.MiguExperience!
@@ -107,8 +110,11 @@ function mount(plate: HTMLElement) {
     const entries = miku ? scenes : species
     const entry = entries[position]
     status.textContent = ''
+    const phoneImage = miku ? entry.image.replace('miku/', 'miku/preview/') : entry.image
+    const wanted = matchMedia('(max-width: 600px)').matches ? phoneImage : entry.image
     try {
-      if (picture.getAttribute('src') !== entry.image) await prepare(entry.image)
+      if (picture.getAttribute('src') !== entry.image && wideSource.getAttribute('srcset') !== entry.image)
+        await prepare(wanted)
     } catch {
       if (request === revision) status.textContent = 'Couldn’t load ' + entry.name + '. Showing ' + displayed.name + '.'
       return
@@ -124,6 +130,7 @@ function mount(plate: HTMLElement) {
     }
     const outgoing = direction && displayed !== entry && picture.complete && picture.naturalWidth &&
       window.MiguExperience?.enabled() && !document.hidden ? picture.cloneNode(false) as HTMLImageElement : null
+    if (outgoing) outgoing.src = picture.currentSrc
     const oldTone = light.dataset.tone || 'victini'
     const tone = miku ? sceneNames[position].toLowerCase() : entry.name.toLowerCase()
     displayed = entry
@@ -138,6 +145,8 @@ function mount(plate: HTMLElement) {
     announcement.textContent = (position + 1) + ' of ' + entries.length
     count.textContent = String(position + 1).padStart(2, '0') + ' / ' + String(entries.length).padStart(2, '0')
     picture.alt = entry.name
+    phoneSource.srcset = phoneImage
+    wideSource.srcset = entry.image
     if (picture.getAttribute('src') !== entry.image) picture.src = entry.image
     if (miku) {
       catalog.textContent = 'Miku studio'
@@ -150,21 +159,27 @@ function mount(plate: HTMLElement) {
       catalog.replaceChildren(source, label)
     }
     link.href = entry.href
-    link.textContent = miku ? 'Open studio ↗' : 'View builds ↗'
-    link.setAttribute('aria-label', miku ? 'Open Miku studio' : 'View builds for ' + entry.name)
+    link.replaceChildren(document.createTextNode(miku ? 'Open studio ' : 'View builds '), arrow.cloneNode(true))
+    link.setAttribute('aria-label', miku ? 'Open studio for ' + entry.name : 'View builds for ' + entry.name)
     if (outgoing) crossfade(outgoing, oldTone, direction)
-    const neighbour = entries[(position + (direction || 1) + entries.length) % entries.length]
-    function warmNeighbour() {
-      if (request === revision) void prepare(neighbour.image).catch(() => {})
-    }
-    picture.decode().then(() => {
-      // A background image request made before load can hold up window.onload.
-      if (document.readyState === 'complete') warmNeighbour()
-      else window.addEventListener('load', warmNeighbour, { once: true })
-    }).catch(() => {
+    picture.decode().catch(() => {
       if (request === revision) status.textContent = entry.name + ' artwork is unavailable.'
     })
   }
+
+  // Only spend bandwidth on another illustration when the player approaches a
+  // carousel control. Loading every studio scene delayed the first portrait.
+  function prepareChoice(event: Event) {
+    const button = event.target instanceof Element && event.target.closest<HTMLButtonElement>('[data-plate-step]')
+    if (!button) return
+    const entries = miku ? scenes : species
+    const next = entries[(position + Number(button.dataset.plateStep) + entries.length) % entries.length]
+    const src = miku && matchMedia('(max-width: 600px)').matches
+      ? next.image.replace('miku/', 'miku/preview/') : next.image
+    void prepare(src).catch(() => {})
+  }
+  steps.addEventListener('pointerover', prepareChoice)
+  steps.addEventListener('focusin', prepareChoice)
 
   function move(direction: number) {
     const total = miku ? scenes.length : species.length

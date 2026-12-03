@@ -46,6 +46,7 @@ test("battle room validates practice rosters and local CPU resolves a seeded kno
     assert.equal(result.preview, "preview"); assert.equal(result.final.ended, true);
     assert.equal(result.final.winner, native.winner); assert.equal(result.final.turn, native.turn);
     assert.equal(result.final.sides[1].active[0].hp, 0);
+    assert.deepEqual(result.final.lastHit, {source:"p1a: Dragonite", target:"p2a: Magikarp", moveType:"Normal"});
     assert.ok(result.final.newLog.some(line => line === "|win|Player 1"));
     await page.close();
   } finally { await app.close(); }

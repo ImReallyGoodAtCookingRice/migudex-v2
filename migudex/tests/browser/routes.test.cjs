@@ -1,6 +1,7 @@
 const { before, after, test } = require("node:test");
 const assert = require("node:assert/strict");
 const { openBrowser } = require("./harness.cjs");
+const teamBackup = require("../../domain/team-backup.js");
 
 let app;
 before(async () => { app = await openBrowser(); });
@@ -92,17 +93,70 @@ test("doubles lineup, move, target and Tera choices resolve a turn from the batt
   assert.equal(await page.getByRole("combobox", {name: "Position 2", exact: true}).inputValue(), "1");
   await commit.click();
   const rotom = page.getByRole("group", {name: "Rotom", exact: true});
+  const rotomTab = page.getByRole("tab", {name: /^Rotom/});
+  const dragoniteTab = page.getByRole("tab", {name: /^Dragonite/});
+  const tera = group => group.getByRole("checkbox", {name: /^Terastallize/});
+  assert.equal(await tera(rotom).isChecked(), false);
   await rotom.getByRole("radio", {name: /Hydro Pump/}).check();
   assert.equal(await rotom.getByLabel("Target").locator("option:checked").innerText(), "Garchomp");
   await rotom.getByLabel("Target").selectOption({label: "Corviknight"});
+  await tera(rotom).check();
+  assert.equal(await rotom.getByRole("radio", {name: /Hydro Pump/}).isChecked(), true);
+  assert.equal(await rotom.getByLabel("Target").locator("option:checked").innerText(), "Corviknight");
+  await rotomTab.focus();
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await dragoniteTab.getAttribute("aria-selected"), "true");
   const dragonite = page.getByRole("group", {name: "Dragonite", exact: true});
-  await dragonite.getByLabel("Action type").selectOption({label: "Tera Normal"});
+  assert.equal(await tera(dragonite).isChecked(), false);
   await dragonite.getByRole("radio", {name: /Ice Spinner/}).check();
   await dragonite.getByLabel("Target").selectOption({label: "Corviknight"});
+  await tera(dragonite).check();
+  assert.match(await dragoniteTab.innerText(), /Tera · Ice Spinner/);
+  await rotomTab.click();
+  assert.equal(await tera(rotom).isChecked(), false);
+  assert.equal(await rotom.getByLabel("Target").locator("option:checked").innerText(), "Corviknight");
   await commit.click();
   await page.waitForFunction(() => document.querySelector("#battle-heading").textContent === "Turn 2" ||
     /wins|replacement/.test(document.querySelector("#decision-title").textContent));
   assert.match(await page.locator("#events").textContent(), /Dragonite Terastallized into Normal/);
+  assert.doesNotMatch(await page.locator("#events").textContent(), /Rotom Terastallized/);
+});
+
+test("forced doubles switches assign distinct reserves and allow a vacant position", async t => {
+  const set = (species, ability, move, level = 100) => ({species, ability, nature: "Hardy", moves: [move], level, evs: {atk: 4}});
+  const format = "gen9doublesou";
+  const team = [set("Magikarp", "Swift Swim", "Splash", 1), set("Feebas", "Swift Swim", "Splash", 1),
+    set("Dragonite", "Multiscale", "Extreme Speed"), set("Corviknight", "Pressure", "Brave Bird")];
+  const opponent = [set("Garchomp", "Rough Skin", "Earthquake"), set("Rotom-Wash", "Levitate", "Protect")];
+  for (const size of [3, 4]) {
+    const page = await app.browser.newPage({viewport: {width: 320, height: 700}, reducedMotion: "reduce"});
+    t.after(() => page.close());
+    await page.addInitScript(([format, roster]) => localStorage.setItem("migudex-benches-v2", JSON.stringify({[format]: roster})), [format, team.slice(0, size)]);
+    await page.goto(app.base + "/battle.html?format=" + format);
+    await page.locator("#source-1").selectOption("file");
+    await page.locator('input[type=file]').nth(1).setInputFiles({name: "opponent.json", mimeType: "application/json",
+      buffer: Buffer.from(teamBackup.serialize(format, opponent))});
+    await page.getByRole("button", {name: "Start battle"}).click();
+    const commit = page.getByRole("button", {name: "Commit choice"});
+    await commit.click();
+    await page.getByRole("radio", {name: /Splash/}).waitFor();
+    await commit.click();
+    await page.getByRole("heading", {name: /choose a replacement/}).waitFor();
+    const second = page.getByRole("tab", {name: /^Feebas/});
+    assert.match(await second.innerText(), size === 3 ? /Pass this position/ : /Corviknight/);
+    if (size === 4) {
+      await second.click();
+      await page.getByRole("radio", {name: "Dragonite"}).check();
+      await commit.click();
+      assert.match(await page.locator("#battle-status").textContent(), /reserve is already coming in/);
+      assert.equal(await second.evaluate(tab => document.activeElement === tab), true);
+      await page.getByRole("radio", {name: "Corviknight"}).check();
+    }
+    await commit.click();
+    await page.getByRole("heading", {name: "Turn 2"}).waitFor();
+    assert.match(await page.locator("#field").innerText(), /Dragonite/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  }
 });
 
 test("Victini opens in its latest standard competition era and its original playthrough era", async t => {

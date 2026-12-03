@@ -15,6 +15,8 @@ Keep every piece of display copy tied to an action or a game fact. A catalogue n
 
 ## Color and type
 
+Miku is the first-visit palette. An explicit saved theme wins on subsequent visits. The same labelled switch, focus treatment and track position identify the setting on every route.
+
 | Use | Victini | Miku |
 | --- | --- | --- |
 | Main ground | `#0D1113` | `#090F20` |
@@ -40,6 +42,12 @@ Previous and Next keep their position as the subject changes. The current image 
 For scroll depth, mark the stationary frame with `data-scroll-scene` and its decorative child with `data-scroll-layer`. The shared experience code selects a native view timeline where supported. Its fallback caches scene geometry. Mark a heading with `data-scroll-reveal` for a single entrance. Keep reading, navigation and touch scrolling native.
 
 The portfolio recording informed scale, pacing and the use of one interactive focal point. The user's screenshots of MIGUDEX set the final constraints on placement and balance. [Mona Sans](https://github.com/github/mona-sans) · [Overrrides](https://overrrides.com/) · [Apple](https://www.apple.com/apple-intelligence/) · [Lusion](https://lusion.co/)
+
+## Interaction details
+
+The builder’s six-light meter reflects the occupied slots for the selected format. Its main action moves from choosing a species to filling the next slot, then to reviewing a complete team. Keep the featured artwork links usable with a keyboard. The battle console gives each active Pokémon its own order, with a separate Tera checkbox and target control. Keep the field visible while switching between partners.
+
+The theme sweep starts after the new palette has been applied. A worker draws a small ribbon texture once per palette where WebGL is available. CSS supplies its fallback. The shared motion switch cancels the sweep immediately. Keyboard focus and the active theme stay visible throughout.
 
 ## Extending the design
 

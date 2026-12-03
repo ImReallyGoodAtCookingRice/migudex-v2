@@ -6,9 +6,20 @@
     <script src="navigation.js"></script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#091718" />
+    <meta name="theme-color" content="#090f20" />
+    <meta name="description" content="Choose a game or battle format, compare Pokémon strategies and validate your six-member team.">
+    <link rel="canonical" href="http://127.0.0.1:5502/competitive.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="MIGUDEX">
+    <meta property="og:title" content="Team builder · MIGUDEX">
+    <meta property="og:description" content="Choose a game or battle format, compare Pokémon strategies and validate your six-member team.">
+    <meta property="og:url" content="http://127.0.0.1:5502/competitive.html">
+    <meta property="og:image" content="http://127.0.0.1:5502/assets/miku/stage-classic.webp">
+    <meta property="og:image:alt" content="Classic Hatsune Miku studio artwork">
     <title>Team builder · MIGUDEX</title>
     <link rel="icon" href="favicon.svg" />
+    <link rel="preload" href="/api/meta" as="fetch" crossorigin>
+    <link rel="preload" href="assets/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="hub.css" />
     <link rel="stylesheet" href="battle-cinematic.css" />
     <link rel="stylesheet" href="experience.css" />
@@ -16,11 +27,7 @@
     <link rel="stylesheet" href="strategies.css" />
     <script defer src="experience.js"></script>
     <link rel="stylesheet" href="field-preview.css" />
-    <script defer src="vendor/react.js"></script>
-    <script defer src="vendor/react-dom.js"></script>
-    <script defer src="field-preview.js"></script>
     <script defer src="home.js"></script>
-    <script defer src="data.js"></script>
     <script defer src="data/workbench-api.js"></script>
     <script defer src="domain/team-backup.js"></script>
     <script defer src="domain/team-analysis.js"></script>
@@ -28,12 +35,17 @@
     <script defer src="domain/trained-stats.js"></script>
     <script defer src="strategy-workbench.js"></script>
     <script defer src="competitive.js"></script>
+    <script defer src="vendor/react.js" fetchpriority="low"></script>
+    <script defer src="vendor/react-dom.js" fetchpriority="low"></script>
+    <script defer src="field-preview.js"></script>
+    <script type="module" src="assets/creative/builder-motion.js"></script>
     <link rel="stylesheet" href="page-identities.css">
     <link rel="stylesheet" href="builder-workspace.css">
 
     <link rel="stylesheet" href="site-navigation.css">
   </head>
-  <body class="battle-page">
+  <body class="battle-page miku-colors">
+    <script src="theme.js"></script>
     <a class="skip" href="#workbench">Skip to builds</a>
     <header class="hub-header site-header">
       <a class="hub-brand" href="index.html"
@@ -45,19 +57,30 @@
         <a href="competitive.html" class="active" aria-current="page">Team builder</a>
         <a href="battle.html" data-battle-link>Battle room</a>
       </nav>
-      <div class="home-tools"><button class="theme-button" aria-label="Toggle Miku colors">
-        ✦ Miku colors
-      </button></div>
+      <div class="home-tools"><button class="theme-button site-theme" type="button" role="switch" aria-checked="true" aria-label="Miku mode" data-theme-switch><svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#sound"></use></svg><span>Miku mode</span><i aria-hidden="true"></i></button></div>
     </header>
     <main class="competitive-main">
       <section class="builder-intro" aria-labelledby="builder-title">
-        <div class="builder-intro-copy"><h1 id="builder-title">Team builder</h1>
-          <p>Choose a Pokémon, tune its moveset and take your team into battle.</p>
-          <a href="#guide">Guide to builds <span aria-hidden="true">↘</span></a>
+        <div class="builder-intro-copy">
+          <a class="builder-team-meter" href="#team">
+            <span aria-hidden="true" class="builder-team-lights"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <span id="builder-team-size">0 / 6</span><span>Your team</span>
+          </a>
+          <h1 id="builder-title">Team <em>builder</em></h1>
+          <p id="builder-direction">Pick your first Pokémon, compare its builds and save the moveset you want.</p>
+          <div class="builder-start-actions">
+            <a id="builder-start" href="#workbench"><span>Choose a Pokémon</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+            <a class="builder-guide" href="#guide">Build guide</a>
+          </div>
         </div>
-        <div class="builder-duo" aria-hidden="true">
-          <img class="builder-scout" src="assets/art/479.webp" alt="" width="180" height="180">
-          <img class="builder-lead" src="assets/art/212.webp" alt="" width="260" height="260">
+        <div class="builder-duo" aria-label="Featured builds" role="group" data-scroll-scene>
+          <div class="builder-lights" aria-hidden="true" data-scroll-layer><i class="builder-ribbon"></i><i class="builder-track"></i></div>
+          <a inert class="builder-subject builder-scout" href="competitive.html?gen=9&amp;format=gen9ou&amp;species=rotom#strategy-panel" aria-label="Explore Rotom builds">
+            <img src="assets/art/479.webp" alt="" width="180" height="180"><span>Rotom</span>
+          </a>
+          <a inert class="builder-subject builder-lead" href="competitive.html?gen=9&amp;format=gen9ou&amp;species=scizor#strategy-panel" aria-label="Explore Scizor builds">
+            <img src="assets/art/212.webp" alt="" width="260" height="260"><span>Scizor</span>
+          </a>
         </div>
       </section>
       <nav class="builder-nav" aria-label="Team builder sections">
@@ -68,9 +91,9 @@
       <div class="context-panel" id="builder-rules" tabindex="-1">
         <div class="mode-tabs" role="group" aria-label="Recommendation mode">
           <button id="showdown-mode" aria-pressed="true">
-            ◈ Competitive</button
+            Competitive</button
           ><button id="games-mode" aria-pressed="false">
-            ▣ Playthrough
+            Playthrough
           </button>
         </div>
         <div class="context-controls">
@@ -88,7 +111,7 @@
             ></select></label
           ><span class="rules-chip">Showdown rules</span>
         </div>
-        <p id="era-note" class="era-note"></p>
+        <p id="era-note" class="era-note">Loading generation rules…</p>
         <p id="game-note" class="game-note" hidden>
           Choose your game, then add your level and inventory under Strategy preferences. Move records describe the selected version group. The battle format controls the separate rules check.
         </p>
@@ -99,13 +122,12 @@
       <button id="retry" class="secondary" hidden>Retry loading</button>
       <div class="workbench" id="workbench">
         <aside class="roster" aria-label="Pokémon chooser">
-          <button id="roster-toggle" type="button" aria-controls="roster-tools" aria-expanded="false" hidden>Choose a Pokémon <span aria-hidden="true">⌄</span></button>
-          <div id="roster-tools">
+          <button id="roster-toggle" type="button" aria-controls="roster-tools" aria-expanded="false">Choose a Pokémon <svg class="ui-icon" width="16" height="16" aria-hidden="true"><use href="assets/ui-icons.svg#chevron"></use></svg></button>
+          <div id="roster-tools" hidden>
           <div class="roster-top">
             <h2>Find a Pokémon <span id="roster-count"></span></h2>
             <label class="search-wrap"
-              ><span>⌕</span
-              ><input
+              ><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input
                 id="pokemon-search"
                 type="search"
                 placeholder="Name or dex number"
@@ -127,7 +149,7 @@
         </aside>
         <section class="build-workspace" aria-label="Build details">
           <div id="pokemon-profile" class="profile-loading">
-            Choose a Pokémon to see its builds.
+            <div class="builder-loading"><span aria-hidden="true"><i></i><i></i><i></i></span><p>Loading the moveset library…</p></div>
           </div>
 
           <section id="strategy-panel" tabindex="-1" aria-labelledby="strategy-heading" hidden>
@@ -167,7 +189,7 @@
             <span id="team-context" class="eyebrow">BATTLE FORMAT</span>
             <h2 id="team-heading">Your team <span id="bench-count">0 / 6</span></h2>
           </div>
-          <a class="bench-battle-link" data-battle-link href="battle.html">Open battle room <span aria-hidden="true">↗</span></a>
+          <a class="bench-battle-link" data-battle-link href="battle.html">Open battle room <span aria-hidden="true"><svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg></span></a>
         </div>
         <div id="team-slots" class="team-slots" aria-label="Team slots"></div>
         <div class="bench-actions">
@@ -272,7 +294,7 @@
           href="https://play.pokemonshowdown.com/teambuilder"
           target="_blank"
           rel="noopener"
-          >Open Showdown ↗</a
+          >Open Showdown <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg></a
         >
       </div>
       <p class="muted">
@@ -308,7 +330,7 @@
       <small
         >Prasant Baral · Unofficial fan project ·
         <a href="https://github.com/ImReallyGoodAtCookingRice"
-          >GitHub ↗</a
+          >GitHub <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg></a
         ></small
       >
     </footer>

@@ -14,62 +14,133 @@ html:has(> body.battle-page) { scroll-padding-top: 0; }
   padding-inline: clamp(16px, 4.1vw, 62px);
 }
 .builder-intro {
+  --light-a: #50e7dc;
+  --light-b: #ff8058;
+  --light-rim: #ffdc9b;
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
   align-items: center;
-  min-height: clamp(165px, 15vw, 218px);
+  min-height: clamp(216px, 21vw, 294px);
   position: relative;
   isolation: isolate;
-  margin-block: 12px 15px;
+  margin-block: 10px 14px;
 }
-.builder-intro-copy { z-index: 1; }
+.miku-colors .builder-intro { --light-a: #48e9e1; --light-b: #fa73a9; --light-rim: #f7c4fa; }
+.builder-intro-copy { position: relative; z-index: 1; padding-block: 10px; }
+.builder-team-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: .6em;
+  color: var(--muted);
+  font: 600 .76rem/1.3 "DM Sans", sans-serif;
+  text-decoration: none;
+  min-height: 30px;
+}
+.builder-team-meter:hover { color: var(--ink); }
+#builder-team-size { color: var(--ink); font-variant-numeric: tabular-nums; }
+.builder-team-lights { display: flex; gap: 3px; padding-inline: 2px; }
+.builder-team-lights i {
+  width: 5px; height: 12px;
+  transform: skewX(-18deg);
+  background: color-mix(in srgb, var(--light-a) 14%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--light-a) 50%, transparent);
+}
+.builder-team-lights i.filled { background: var(--light-a); box-shadow: 0 0 6px color-mix(in srgb,var(--light-a) 50%,transparent); }
 .builder-intro h1 {
-  margin: 0;
-  font: 670 clamp(3.3rem, 6.2vw, 5.6rem)/.99 "Space Grotesk", system-ui, sans-serif;
-  letter-spacing: -.07em;
+  margin: 2px 0 0;
+  font: 680 clamp(3.05rem, 6.4vw, 5.9rem)/1 "Space Grotesk", system-ui, sans-serif;
+  letter-spacing: -.075em;
   color: var(--ink);
 }
+.builder-intro h1 em {
+  font: inherit;
+  color: var(--light-rim);
+  background: linear-gradient(105deg, var(--ink) 7%, var(--light-rim) 58%, var(--light-b));
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
 .builder-intro p {
-  max-width: 41ch;
-  margin: 12px 0 2px;
-  font-size: clamp(.94rem, 1.3vw, 1.1rem);
+  max-width: 42ch;
+  margin: .65rem 0 0;
+  font-size: clamp(.96rem, 1.25vw, 1.1rem);
   line-height: 1.45;
   color: var(--muted);
 }
-.builder-intro-copy a, .bench-battle-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  gap: .5em;
-  color: var(--accent);
-  font-weight: 650;
-  font-size: .89rem;
+.builder-start-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 20px; margin-top: 14px; }
+.builder-start-actions a, .bench-battle-link {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; gap: .6em;
+  font-weight: 650; font-size: .93rem; text-decoration: none;
 }
-.builder-intro-copy a:hover, .bench-battle-link:hover { text-decoration: underline; text-underline-offset: .28em; }
-.builder-duo {
-  position: relative;
-  align-self: stretch;
-  isolation: isolate;
-  background:
-    radial-gradient(ellipse 38% 57% at 64% 55%, #ff84623d, transparent 96%),
-    radial-gradient(ellipse 29% 45% at 25% 49%, #4fe0cc37, transparent);
+#builder-start {
+  padding: 0 18px;
+  border-radius: 100px;
+  color: #101821;
+  background: var(--accent);
 }
-.builder-duo::before, .builder-duo::after { content: ""; position: absolute; pointer-events: none; }
-.builder-duo::before {
-  inset: 2% 0;
-  background: repeating-linear-gradient(122deg, transparent 0 20px, #ffac692e 21px, transparent 22px 33px);
-  -webkit-mask-image: radial-gradient(ellipse 54% 54% at 54% 52%, #000 35%, transparent);
-  mask-image: radial-gradient(ellipse 54% 54% at 54% 52%, #000 35%, transparent);
+#builder-start:hover { background: color-mix(in srgb, var(--accent) 84%, white); }
+#builder-start svg {
+  width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round;
 }
-.builder-duo::after {
-  inset: 63% 1% 2% 10%;
-  background: radial-gradient(ellipse 39% 7% at 58% 75%, #ff9c6a76, transparent),
-    radial-gradient(ellipse 28% 6% at 20% 61%, #59decc60, transparent);
+.builder-guide { color: var(--muted); }
+.builder-guide:is(:focus-visible,:hover), .bench-battle-link:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .3em; }
+.builder-duo { position: relative; align-self: stretch; isolation: isolate; }
+.builder-lights {
+  position: absolute;
+  inset: -7% -2% -4% -9%;
   z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 35% 36% at 37% 54%, color-mix(in srgb,var(--light-a) 48%,transparent), transparent 98%),
+    radial-gradient(ellipse 31% 42% at 71% 50%, color-mix(in srgb,var(--light-b) 64%,transparent), transparent 96%);
+  -webkit-mask-image: radial-gradient(ellipse 57% 58% at 54% 52%,black 49%,transparent 99%);
+  mask-image: radial-gradient(ellipse 57% 58% at 54% 52%,black 49%,transparent 99%);
 }
-.builder-duo img { position: absolute; object-fit: contain; }
-.builder-lead { height: 98%; width: 52%; left: 36%; bottom: 0; }
-.builder-scout { width: 30%; height: 63%; left: 14%; top: 18%; transform: rotate(-8deg); }
+.builder-ribbon, .builder-track, .builder-track::after { position: absolute; inset: 0; }
+.builder-ribbon {
+  background:
+    radial-gradient(ellipse 86% 90% at 21% -35%, transparent 79%, color-mix(in srgb,var(--light-a) 39%,transparent) 88%, color-mix(in srgb,var(--light-rim) 72%,transparent) 90%, transparent 90.6%),
+    radial-gradient(ellipse 76% 138% at 98% 166%, transparent 84%, color-mix(in srgb,var(--light-b) 58%,transparent) 91%, color-mix(in srgb,var(--light-rim) 74%,transparent) 92%, transparent 92.5%);
+}
+.builder-track {
+  inset: 48% 8% 8% 13%;
+  border: 1px solid color-mix(in srgb, var(--light-rim) 56%, transparent);
+  border-radius: 50%;
+  transform: rotate(-8deg) scaleY(.61);
+  box-shadow: inset 0 -9px 19px -19px var(--light-rim);
+}
+.builder-track::after {
+  content: ""; border-radius: inherit; inset: 11% -3% -12% 2%;
+  border-bottom: 2px solid color-mix(in srgb, var(--light-a) 52%, transparent);
+}
+.builder-subject {
+  position: absolute;
+  display: grid;
+  grid-template-rows: minmax(0,1fr) auto;
+  justify-items: center;
+  text-decoration: none;
+  border-radius: 38% 38% 13% 13%;
+  color: var(--ink);
+}
+.builder-subject img { width: 100%; height: 100%; object-fit: contain; }
+.builder-subject span {
+  display: inline-flex; align-items: center; gap: 7px; margin-top: -2px;
+  font: 650 clamp(.77rem, 1vw, .9rem)/1.6 "DM Sans", sans-serif;
+  text-shadow: 0 1px 4px var(--bg);
+}
+.builder-subject span::after {
+  content: ""; width: 6px; height: 6px;
+  border-top: 1.5px solid currentColor; border-right: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+.builder-subject:is(:hover,:focus-visible) span { text-decoration: underline; text-underline-offset: .25em; }
+.builder-lead { width: 47%; height: 91%; left: 44%; bottom: 4%; }
+.builder-scout { width: 32%; height: 59%; left: 10%; bottom: 15%; }
+.builder-subject:focus-visible { outline-offset: 3px; }
+@media (forced-colors: active) {
+  .builder-intro h1 em { -webkit-text-fill-color: currentColor; }
+}
 .builder-nav {
   position: sticky;
   top: var(--dock-top);
@@ -135,6 +206,11 @@ html:has(> body.battle-page) { scroll-padding-top: 0; }
 .battle-page .game-note { background: transparent; color: var(--muted); }
 .battle-page .app-status { margin: 3px 0 18px; font-size: .76rem; padding: 1px 0 1px 10px; }
 .battle-page .workbench { align-items: start; }
+.battle-page #pokemon-profile.profile-loading {
+  display: grid;
+  align-items: center;
+  min-height: clamp(290px, 29vw, 375px);
+}
 .battle-page .roster {
   background: linear-gradient(150deg, color-mix(in srgb, var(--builder-teal) 6%, var(--bg)), var(--bg) 74%);
   border: 1px solid var(--builder-divider);
@@ -229,11 +305,12 @@ html:has(> body.battle-page) { scroll-padding-top: 0; }
 .source-choices summary { color: var(--muted); cursor: pointer; padding-block: 10px; }
 .source-choices summary strong { color: var(--ink); }
 #roster-toggle {
+  display: none;
   width: 100%; min-height: 48px; justify-content: space-between; align-items: center; padding: 8px 14px;
   border: 0; border-radius: 8px; color: var(--ink); font-weight: 650;
   background: color-mix(in srgb, var(--builder-teal) 9%, var(--bg));
 }
-#roster-toggle[aria-expanded=true] span { rotate: 180deg; }
+#roster-toggle[aria-expanded=true] svg { rotate: 180deg; }
 @media (min-width: 761px) {
   .battle-page .roster { position: sticky; top: calc(var(--dock-top) + var(--dock-height) + 8px); }
   .battle-page .pokemon-list { max-height: min(47dvh, 590px); }
@@ -243,12 +320,25 @@ html:has(> body.battle-page) { scroll-padding-top: 0; }
 }
 @media (max-width: 760px) {
   .battle-page { --dock-top: var(--site-header-height, 88px); --dock-height: 46px; }
-  .builder-intro { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); min-height: 147px; margin-block: 8px; }
-  .builder-intro h1 { font-size: clamp(2.5rem, 7.7vw, 3.6rem); }
-  .builder-intro p { font-size: .87rem; margin-top: 7px; }
-  .builder-intro-copy a { font-size: .8rem; }
-  .builder-lead { width: 72%; height: 77%; left: 24%; bottom: 8%; }
-  .builder-scout { width: 46%; height: 49%; left: -1%; top: 10%; }
+  .builder-intro {
+    grid-template-columns: minmax(0, 1.13fr) minmax(0, 1fr);
+    min-height: 174px;
+    margin-block: 7px 5px;
+  }
+  .builder-intro h1 { font-size: clamp(2.05rem, 7.1vw, 3.35rem); white-space: nowrap; }
+  .builder-intro p { font-size: .88rem; line-height: 1.4; }
+  .builder-start-actions { gap: 0 12px; margin-top: 6px; }
+  #builder-start { padding-inline: 13px; font-size: .81rem; }
+  .builder-start-actions .builder-guide { font-size: .8rem; }
+  .builder-team-meter { font-size: .7rem; gap: .4em; }
+  .builder-team-lights { gap: 2px; }
+  .builder-team-lights i { width: 4px; height: 9px; }
+  .builder-duo { align-self: center; height: clamp(140px, 27vw, 198px); }
+  .builder-lead { width: 68%; height: 82%; left: 32%; bottom: 2%; }
+  .builder-scout { width: 43%; height: 57%; left: -2%; bottom: 32%; }
+  .builder-subject span { font-size: .73rem; }
+  .builder-subject span::after { width: 4px; height: 4px; }
+  .builder-team-meter { min-height: 32px; }
   .builder-nav { gap: 0; justify-content: space-between; }
   .builder-nav a { min-height: var(--dock-height); padding-inline: 5px; font-size: .8rem; }
   .builder-nav a:last-child { margin: 0; }
@@ -257,6 +347,8 @@ html:has(> body.battle-page) { scroll-padding-top: 0; }
   .battle-page .context-controls label, .battle-page .context-controls select { min-width: 0; width: 100%; }
   .battle-page .context-controls .rules-chip { display: none; }
   .battle-page .era-note, .battle-page .game-note { font-size: .78rem; }
+  .battle-page .era-note { min-height: calc(3lh + 6px); }
+  .battle-page .app-status { min-height: calc(2lh + 2px); }
   .battle-page .workbench { grid-template-columns: minmax(0, 1fr); }
   .battle-page .roster { position: static; }
   #roster-toggle:not([hidden]) { display: flex; }
@@ -266,10 +358,20 @@ html:has(> body.battle-page) { scroll-padding-top: 0; }
   .builder-nav a::after { inset-inline: 4%; }
 }
 @media (max-width: 360px) {
-  .builder-intro { min-height: 148px; grid-template-columns: 1.2fr .8fr; }
-  .builder-intro h1 { font-size: 2.32rem; }
   .builder-nav a { padding-inline: 3px; font-size: .76rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .battle-page:not(.motion-off) .builder-nav a::after { transition: opacity .15s ease-out; }
+}
+.builder-loading {
+  display: flex; align-items: center; gap: 1rem; min-height: 106px; padding: 16px;
+  background: radial-gradient(ellipse at left, color-mix(in srgb, var(--builder-teal) 10%, transparent), transparent 65%);
+}
+.builder-loading > span { display: grid; gap: 5px; width: clamp(45px, 9vw, 96px); }
+.builder-loading i { height: 6px; width: 100%; background: color-mix(in srgb,var(--builder-teal) 35%,var(--bg)); border-radius: 2px; }
+.builder-loading i:nth-child(2) { width: 75%; }
+.builder-loading i:last-child { width: 53%; }
+.builder-loading p { margin: 0; color: var(--muted); font-size: .92rem; }
+@media(max-width: 460px) {
+  .builder-start-actions .builder-guide { min-height: 34px; }
 }

@@ -12,9 +12,12 @@ export default defineConfig({
     assetsDir: '',
     emptyOutDir: false,
     lib: {
-      entry: resolveHere('./src/creative-stage.ts'),
+      entry: {
+        stage: resolveHere('./src/creative-stage.ts'),
+        'builder-motion': resolveHere('./src/builder-motion.ts'),
+      },
       formats: ['es'],
-      fileName: () => 'stage.js',
+      fileName: (_format, name) => name + '.js',
       cssFileName: 'stage',
     },
   },

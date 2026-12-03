@@ -61,6 +61,10 @@ const esc = (value) =>
         c
       ],
   );
+// Names passed here are local symbol IDs. Each control supplies its own text label.
+function dexIcon(name) {
+  return `<svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#${name}"></use></svg>`;
+}
 const title = (name) =>
   name.replaceAll("-", " ").replace(/\b\w/g, (c) => c.toUpperCase());
 const number = (id) => "#" + String(id).padStart(4, "0");
@@ -109,7 +113,7 @@ function imageSource(p, animated = false) {
 }
 function artwork(p, animated = false) {
   const source = imageSource(p, animated);
-  return `<img data-pokemon="${p.id}" src="${source}" alt="${esc(p.name)}${state.shiny ? " shiny variant" : ""}" loading="lazy" class="${source.endsWith(".gif") ? "pixel" : ""}">`;
+  return `<img data-pokemon="${p.id}" src="${source}" alt="${esc(p.name)}${state.shiny ? " shiny variant" : ""}" loading="lazy" decoding="async" class="${source.endsWith(".gif") ? "pixel" : ""}">`;
 }
 function tags(p) {
   return p.types
@@ -120,7 +124,7 @@ function card(p) {
   const favorite = saved.favorites.includes(p.id),
     team = saved.team.includes(p.id),
     compare = state.compare.includes(p.id);
-  return `<article class="pokemon-card" style="--wash:${colors[p.types[0]]};--wash-alt:${colors[p.types.at(-1)]}"><div class="card-stage"><span class="number">${number(p.id)}</span><button class="favorite ${favorite ? "saved" : ""}" data-favorite="${p.id}" aria-label="${favorite ? "Unfavorite" : "Favorite"} ${esc(p.name)}" aria-pressed="${favorite}">${favorite ? "♥" : "♡"}</button><button class="art-open" data-open="${p.id}" aria-label="View ${esc(p.name)}">${artwork(p)}</button></div><div class="card-body"><div class="card-title"><button data-open="${p.id}">${esc(p.name)}</button><span>GEN ${p.generation}</span></div><div class="tags">${tags(p)}</div><div class="card-bottom"><button data-team="${p.id}" class="${team ? "selected" : ""}" aria-label="${team ? "Remove" : "Add"} ${esc(p.name)} ${team ? "from" : "to"} Dex team">${team ? "✓ Dex team" : "+ Dex team"}</button><button data-compare="${p.id}" class="${compare ? "selected" : ""}" aria-label="Compare ${esc(p.name)}" aria-pressed="${compare}">${compare ? "✓ Selected" : "⇄ Compare"}</button></div></div></article>`;
+  return `<article class="pokemon-card" style="--wash:${colors[p.types[0]]};--wash-alt:${colors[p.types.at(-1)]}"><div class="card-stage" data-depth data-type-pattern="${p.types[0]}"><span class="number">${number(p.id)}</span><button class="favorite ${favorite ? "saved" : ""}" data-favorite="${p.id}" aria-label="${favorite ? "Unfavorite" : "Favorite"} ${esc(p.name)}" aria-pressed="${favorite}">${favorite ? "♥" : "♡"}</button><button class="art-open" data-open="${p.id}" aria-label="View ${esc(p.name)}">${artwork(p)}</button></div><div class="card-body"><div class="card-title"><button data-open="${p.id}">${esc(p.name)}</button><span>GEN ${p.generation}</span></div><div class="tags">${tags(p)}</div><div class="card-bottom"><button data-team="${p.id}" class="${team ? "selected" : ""}" aria-label="${team ? "Remove" : "Add"} ${esc(p.name)} ${team ? "from" : "to"} Dex team">${dexIcon(team ? "check" : "plus")} Dex team</button><button data-compare="${p.id}" class="${compare ? "selected" : ""}" aria-label="Compare ${esc(p.name)}" aria-pressed="${compare}">${dexIcon(compare ? "check" : "compare")} ${compare ? "Selected" : "Compare"}</button></div></div></article>`;
 }
 function matches() {
   const query = normalized(state.query.replace(/^#/, ""));
@@ -155,6 +159,12 @@ function render() {
   const previous = document.activeElement;
   const grid = $("#grid");
   const action = grid.contains(previous) && Object.entries(previous.dataset)[0];
+  for (const stop of document.querySelectorAll("[data-region]")) {
+    stop.setAttribute("aria-pressed", String(Number(stop.dataset.region) === state.generation));
+  }
+  const end = generations.get(state.generation)?.lastSpecies ?? pokemon.length;
+  const start = (generations.get(state.generation - 1)?.lastSpecies ?? 0) + 1;
+  $("#region-range").textContent = "National № " + number(start).slice(1) + "–" + number(end).slice(1);
   const list = matches();
   $("#grid").innerHTML = list.slice(0, state.limit).map(card).join("");
   if (action) {
@@ -342,7 +352,7 @@ function syncCry(live) {
   if (!button) return;
   const waiting = !live || live.movesState === "loading";
   button.disabled = !live?.cry;
-  button.textContent = waiting ? "Loading cry…" : live.cry ? "♫ Hear cry" : "Cry unavailable";
+  button.innerHTML = waiting ? "Loading cry…" : live.cry ? dexIcon("sound") + " Hear cry" : "Cry unavailable";
 }
 function openDetail(id) {
   if (!byId.has(id)) return;
@@ -415,7 +425,7 @@ function renderDetail() {
   $("#detail").style.setProperty("--wash", colors[p.types[0]]);
   $("#detail").style.setProperty("--wash-alt", colors[p.types.at(-1)]);
   $("#detail-content").innerHTML =
-    `<div class="detail-hero" style="--wash:${colors[p.types[0]]}"><div class="detail-art">${artwork(p)}</div><div class="detail-heading"><p class="eyebrow">${number(p.id)} / ${(generations.get(p.generation)?.region || ("Generation " + p.generation)).toUpperCase()} ${p.legendary ? " / LEGENDARY" : p.mythical ? " / MYTHICAL" : ""}</p><h2>${esc(p.name)}</h2><p>${esc(p.genus)}</p><div class="tags">${tags(p)}</div><div class="detail-actions"><button data-favorite="${p.id}" class="${favorite ? "selected" : ""}">${favorite ? "♥ Favorited" : "♡ Favorite"}</button><button data-team="${p.id}" class="${team ? "selected" : ""}">${team ? "✓ Dex team" : "+ Dex team"}</button><button id="detail-shiny" class="${state.shiny ? "selected" : ""}">✦ ${state.shiny ? "Shiny" : "Normal"}</button><button id="cry" disabled>Loading cry…</button></div></div></div><nav class="dex-build-routes" aria-label="Build this Pokémon"><div class="dex-build-links"><a class="dex-lab-link" data-build-mode="competitive" href="${defaultBuild}">Team builder <span aria-hidden="true">↗</span></a><a class="dex-lab-link" data-build-mode="games" href="${defaultBuild}&amp;mode=games">Playthrough builds <span aria-hidden="true">↗</span></a></div><small class="dex-build-era" role="status">Finding supported rules…</small></nav><div class="detail-tabs" role="tablist" aria-label="Pokémon information">${["overview", "stats", "evolution", "moves"].map((tab) => `<button role="tab" id="tab-${tab}" aria-controls="detail-panel" data-tab="${tab}" aria-selected="${activeTab === tab}" tabindex="${activeTab === tab ? "0" : "-1"}" class="${activeTab === tab ? "active" : ""}">${title(tab)}</button>`).join("")}</div><div id="detail-panel" class="detail-panel" role="tabpanel" aria-labelledby="tab-${activeTab}"></div><div class="detail-nav"><button data-open="${p.id - 1}" ${byId.has(p.id - 1) ? "" : "disabled"}>← ${byId.get(p.id - 1)?.name || "First entry"}</button><button data-open="${p.id + 1}" ${byId.has(p.id + 1) ? "" : "disabled"}>${byId.get(p.id + 1)?.name || "Last entry"} →</button></div>`;
+    `<div class="detail-hero" style="--wash:${colors[p.types[0]]}"><div class="detail-art">${artwork(p)}</div><div class="detail-heading"><p class="eyebrow">${number(p.id)} / ${(generations.get(p.generation)?.region || ("Generation " + p.generation)).toUpperCase()} ${p.legendary ? " / LEGENDARY" : p.mythical ? " / MYTHICAL" : ""}</p><h2>${esc(p.name)}</h2><p>${esc(p.genus)}</p><div class="tags">${tags(p)}</div><div class="detail-actions"><button data-favorite="${p.id}" class="${favorite ? "selected" : ""}">${favorite ? "♥ Favorited" : "♡ Favorite"}</button><button data-team="${p.id}" class="${team ? "selected" : ""}">${dexIcon(team ? "check" : "plus")} Dex team</button><button id="detail-shiny" class="${state.shiny ? "selected" : ""}">${dexIcon("spark")} ${state.shiny ? "Shiny" : "Normal"}</button><button id="cry" disabled>Loading cry…</button></div></div></div><nav class="dex-build-routes" aria-label="Build this Pokémon"><div class="dex-build-links"><a class="dex-lab-link" data-build-mode="competitive" href="${defaultBuild}">Team builder ${dexIcon("arrow-up-right")}</a><a class="dex-lab-link" data-build-mode="games" href="${defaultBuild}&amp;mode=games">Playthrough builds ${dexIcon("arrow-up-right")}</a></div><small class="dex-build-era" role="status">Finding supported rules…</small></nav><div class="detail-tabs" role="tablist" aria-label="Pokémon information">${["overview", "stats", "evolution", "moves"].map((tab) => `<button role="tab" id="tab-${tab}" aria-controls="detail-panel" data-tab="${tab}" aria-selected="${activeTab === tab}" tabindex="${activeTab === tab ? "0" : "-1"}" class="${activeTab === tab ? "active" : ""}">${title(tab)}</button>`).join("")}</div><div id="detail-panel" class="detail-panel" role="tabpanel" aria-labelledby="tab-${activeTab}"></div><div class="detail-nav"><button data-open="${p.id - 1}" ${byId.has(p.id - 1) ? "" : "disabled"}>${dexIcon("left")} ${byId.get(p.id - 1)?.name || "First entry"}</button><button data-open="${p.id + 1}" ${byId.has(p.id + 1) ? "" : "disabled"}>${byId.get(p.id + 1)?.name || "Last entry"} ${dexIcon("right")}</button></div>`;
   syncCry(activeLive);
   renderPanel();
   resolveBuildLinks(p, speciesId, $(".dex-build-routes"));
@@ -428,8 +438,8 @@ function renderPanel() {
   const status = phase === "ready"
     ? '<p class="live-status">PokéAPI · seven-day browser cache</p>'
     : phase === "error"
-      ? '<div class="live-error" role="status">PokéAPI is unavailable. Showing the local field guide. <button id="retry-live" class="text-button">Retry ↻</button></div>'
-      : '<p class="live-status" role="status">Loading PokéAPI details…</p>';
+      ? `<div class="live-error" role="status">PokéAPI is unavailable. Showing the local field guide. <button id="retry-live" class="text-button">Retry ${dexIcon("refresh")}</button></div>`
+      : '<p class="live-status live-loading" role="status">Loading PokéAPI details…</p>';
   let content = "";
   if (activeTab === "overview") {
     content = `<p>${esc(live?.flavor || `${p.name} is a ${p.types.map(title).join(" / ")}-type ${p.genus.toLowerCase()}, introduced in Generation ${p.generation}.`)}</p><div class="measurements">${[
@@ -454,7 +464,7 @@ function renderPanel() {
         .join("") || "<span>No type weaknesses.</span>"
     }</div><p class="live-status">Based on types only; abilities and battle conditions are not included.</p>${live?.forms.length > 1 ? `<h3>Known varieties</h3><p>${live.forms.map((n) => esc(title(n))).join(" · ")}</p>` : ""}${status}`;
   } else if (activeTab === "stats") {
-    content = `<p>Base stats — the starting point before levels, training and nature.</p>${p.stats.map((value, i) => `<div class="stat-row"><span>${statNames[i]}</span><strong>${value}</strong><div class="stat-track" role="meter" aria-label="${statNames[i]}" aria-valuemin="0" aria-valuemax="255" aria-valuenow="${value}"><div class="stat-fill" style="width:${(value / 255) * 100}%"></div></div></div>`).join("")}<div class="total-stat"><span>Base stat total</span><strong>${total(p)}</strong></div><button data-compare="${p.id}" class="button outline">⇄ Add to comparison</button>`;
+    content = `<p>Base stats — the starting point before levels, training and nature.</p>${p.stats.map((value, i) => `<div class="stat-row"><span>${statNames[i]}</span><strong>${value}</strong><div class="stat-track" role="meter" aria-label="${statNames[i]}" aria-valuemin="0" aria-valuemax="255" aria-valuenow="${value}"><div class="stat-fill" style="width:${(value / 255) * 100}%"></div></div></div>`).join("")}<div class="total-stat"><span>Base stat total</span><strong>${total(p)}</strong></div><button data-compare="${p.id}" class="button outline">${dexIcon("compare")} Add to comparison</button>`;
   } else if (activeTab === "evolution") {
     const family = pokemon.filter((other) => other.chain === p.chain);
     content = `<p>${family.length === 1 ? "This Pokémon has no other species in its evolution family." : "Explore this evolution family. Branches share a family; they are not all sequential stages."}</p><div class="evolution-list">${family.map((other) => `<button data-open="${other.id}" class="evolution-item ${other.id === p.id ? "current" : ""}">${artwork(other, false)}<small>${number(other.id)}</small><strong>${esc(other.name)}</strong><small>${other.parent ? "From " + esc(byId.get(other.parent)?.name || "previous form") : "Base form"}</small><small>${esc(live?.evolution.find((e) => e.id === other.id)?.condition || "")}</small></button>`).join("")}</div><p class="live-status">Evolution requirements may vary by game and form.</p>${status}`;
@@ -501,6 +511,12 @@ function compare() {
 document.addEventListener("click", async (event) => {
   const button = event.target.closest("button");
   if (!button) return;
+  if (button.hasAttribute("data-region")) {
+    const select = $("#generation");
+    select.value = button.dataset.region;
+    select.dispatchEvent(new Event("change", {bubbles: true}));
+    return;
+  }
   if (button.dataset.open) return openDetail(Number(button.dataset.open));
   if (button.dataset.favorite)
     return toggleCollection("favorites", Number(button.dataset.favorite));
@@ -681,6 +697,9 @@ $("#generation").insertAdjacentHTML(
     '<option value="' + gen + '">' + esc(region) + ' · Gen ' + gen + '</option>')
     .join(""),
 );
+$("#region-stops").innerHTML = [{gen: 0, region: "All"}, ...generations.values()]
+  .map(({gen, region}) => `<button type="button" data-region="${gen || ""}" aria-label="${gen ? esc(region) + ", generation " + gen : "All regions"}" aria-pressed="false"><i aria-hidden="true"></i>${esc(region)}</button>`)
+  .join("");
 $("#types").innerHTML =
   `<button class="type-filter active" data-type="" aria-pressed="true">All types</button>` +
   Object.entries(colors)

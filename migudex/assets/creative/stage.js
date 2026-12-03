@@ -42,39 +42,39 @@ function r() {
 	}
 }
 function i(i) {
-	let a = i.querySelector(".plate-image"), o = i.querySelector(".plate-surface"), s = i.querySelector(".plate-light"), c = i.querySelector(".plate-name"), l = i.querySelector(".plate-types"), u = i.querySelector(".plate-count"), d = i.querySelector(".plate-position"), f = i.querySelector(".plate-status"), p = i.querySelector(".plate-catalog"), m = i.querySelector(".plate-open"), h = i.querySelector(".plate-steps"), g = document.body.classList.contains("miku-colors"), _ = g ? r() : 0, v = 0, y = 0, b = e[0], x, S;
-	function C(e) {
-		if (x?.src === e) return x.ready;
+	let a = i.querySelector(".plate-image"), o = i.querySelector(".plate-portrait picture"), [s, c] = o.querySelectorAll("source"), l = i.querySelector(".plate-surface"), u = i.querySelector(".plate-light"), d = i.querySelector(".plate-name"), f = i.querySelector(".plate-types"), p = i.querySelector(".plate-count"), m = i.querySelector(".plate-position"), h = i.querySelector(".plate-status"), g = i.querySelector(".plate-catalog"), _ = i.querySelector(".plate-open"), v = _.querySelector("svg"), y = i.querySelector(".plate-steps"), b = document.body.classList.contains("miku-colors"), x = b ? r() : 0, S = 0, C = 0, w = b ? n[0] : e[0], T, E;
+	function D(e) {
+		if (T?.src === e) return T.ready;
 		let t = new Image();
 		t.decoding = "async", t.src = e;
 		let n = t.decode().then(() => t).catch((e) => {
-			throw x?.ready === n && (x = void 0), e;
+			throw T?.ready === n && (T = void 0), e;
 		});
-		return x = {
+		return T = {
 			src: e,
 			ready: n
 		}, n;
 	}
-	function w() {
-		S?.effects.forEach((e) => e.cancel());
+	function O() {
+		E?.effects.forEach((e) => e.cancel());
 	}
 	document.addEventListener("migu:motion", () => {
-		window.MiguExperience?.enabled() || w();
+		window.MiguExperience?.enabled() || O();
 	}), document.addEventListener("visibilitychange", () => {
-		document.hidden && w();
-	}), window.addEventListener("pagehide", w);
-	function T(e, t, n) {
-		let r = s.cloneNode(!1);
-		r.dataset.tone = t, s.after(r), e.className = "plate-image-outgoing", e.alt = "", e.setAttribute("aria-hidden", "true"), a.before(e);
-		let i = n * 14, o = {
+		document.hidden && O();
+	}), window.addEventListener("pagehide", O);
+	function k(e, t, n) {
+		let r = u.cloneNode(!1);
+		r.dataset.tone = t, u.after(r), e.className = "plate-image-outgoing", e.alt = "", e.setAttribute("aria-hidden", "true"), o.before(e);
+		let i = n * 14, s = {
 			duration: 260,
 			easing: "cubic-bezier(.2,.8,.2,1)"
 		}, c = window.MiguExperience, l = [
 			c.animate(r, [{ opacity: 1 }, { opacity: 0 }], {
-				...o,
+				...s,
 				fill: "forwards"
 			}),
-			c.animate(s, [{ opacity: 0 }, { opacity: 1 }], o),
+			c.animate(u, [{ opacity: 0 }, { opacity: 1 }], s),
 			c.animate(e, [{
 				opacity: 1,
 				transform: "none"
@@ -82,7 +82,7 @@ function i(i) {
 				opacity: 0,
 				transform: "translateX(" + -i + "px)"
 			}], {
-				...o,
+				...s,
 				fill: "forwards"
 			}),
 			c.animate(a, [{
@@ -91,75 +91,78 @@ function i(i) {
 			}, {
 				opacity: 1,
 				transform: "none"
-			}], o)
+			}], s)
 		].filter((e) => !!e);
-		S = {
+		E = {
 			effects: l,
 			settled: Promise.allSettled(l.map((e) => e.finished)).then(() => {
-				e.remove(), r.remove(), l.forEach((e) => e.cancel()), S?.effects === l && (S = void 0);
+				e.remove(), r.remove(), l.forEach((e) => e.cancel()), E?.effects === l && (E = void 0);
 			})
 		};
 	}
-	async function E(r = 0) {
-		let o = ++y, h = g ? n : e, v = h[_];
-		f.textContent = "";
+	async function A(r = 0) {
+		let o = ++C, l = b ? n : e, y = l[x];
+		h.textContent = "";
+		let S = b ? y.image.replace("miku/", "miku/preview/") : y.image, T = matchMedia("(max-width: 600px)").matches ? S : y.image;
 		try {
-			a.getAttribute("src") !== v.image && await C(v.image);
+			a.getAttribute("src") !== y.image && c.getAttribute("srcset") !== y.image && await D(T);
 		} catch {
-			o === y && (f.textContent = "Couldn’t load " + v.name + ". Showing " + b.name + ".");
+			o === C && (h.textContent = "Couldn’t load " + y.name + ". Showing " + w.name + ".");
 			return;
 		}
-		if (o !== y) return;
-		if (S && b !== v) {
-			let e = S;
-			if (e.effects.forEach((e) => e.updatePlaybackRate(3)), await e.settled, o !== y) return;
+		if (o !== C) return;
+		if (E && w !== y) {
+			let e = E;
+			if (e.effects.forEach((e) => e.updatePlaybackRate(3)), await e.settled, o !== C) return;
 		}
-		let x = r && b !== v && a.complete && a.naturalWidth && window.MiguExperience?.enabled() && !document.hidden ? a.cloneNode(!1) : null, w = s.dataset.tone || "victini", E = g ? t[_].toLowerCase() : v.name.toLowerCase();
-		if (b = v, i.toggleAttribute("data-miku", g), g ? delete i.dataset.subject : i.dataset.subject = E, s.dataset.tone = E, i.dataset.tone = E, i.setAttribute("aria-label", g ? "Featured Miku studio scene" : "Featured Pokémon"), c.textContent = v.name, l.textContent = v.descriptor, d.textContent = _ + 1 + " of " + h.length, u.textContent = String(_ + 1).padStart(2, "0") + " / " + String(h.length).padStart(2, "0"), a.alt = v.name, a.getAttribute("src") !== v.image && (a.src = v.image), g) p.textContent = "Miku studio";
+		let O = r && w !== y && a.complete && a.naturalWidth && window.MiguExperience?.enabled() && !document.hidden ? a.cloneNode(!1) : null;
+		O && (O.src = a.currentSrc);
+		let A = u.dataset.tone || "victini", j = b ? t[x].toLowerCase() : y.name.toLowerCase();
+		if (w = y, i.toggleAttribute("data-miku", b), b ? delete i.dataset.subject : i.dataset.subject = j, u.dataset.tone = j, i.dataset.tone = j, i.setAttribute("aria-label", b ? "Featured Miku studio scene" : "Featured Pokémon"), d.textContent = y.name, f.textContent = y.descriptor, m.textContent = x + 1 + " of " + l.length, p.textContent = String(x + 1).padStart(2, "0") + " / " + String(l.length).padStart(2, "0"), a.alt = y.name, s.srcset = S, c.srcset = y.image, a.getAttribute("src") !== y.image && (a.src = y.image), b) g.textContent = "Miku studio";
 		else {
 			let e = document.createElement("b");
-			e.textContent = "№ " + v.index.padStart(4, "0");
+			e.textContent = "№ " + y.index.padStart(4, "0");
 			let t = document.createElement("span");
-			t.className = "catalog-source", t.textContent = "National Pokédex ", p.replaceChildren(t, e);
+			t.className = "catalog-source", t.textContent = "National Pokédex ", g.replaceChildren(t, e);
 		}
-		m.href = v.href, m.textContent = g ? "Open studio ↗" : "View builds ↗", m.setAttribute("aria-label", g ? "Open Miku studio" : "View builds for " + v.name), x && T(x, w, r);
-		let D = h[(_ + (r || 1) + h.length) % h.length];
-		function O() {
-			o === y && C(D.image).catch(() => {});
-		}
-		a.decode().then(() => {
-			document.readyState === "complete" ? O() : window.addEventListener("load", O, { once: !0 });
-		}).catch(() => {
-			o === y && (f.textContent = v.name + " artwork is unavailable.");
+		_.href = y.href, _.replaceChildren(document.createTextNode(b ? "Open studio " : "View builds "), v.cloneNode(!0)), _.setAttribute("aria-label", b ? "Open studio for " + y.name : "View builds for " + y.name), O && k(O, A, r), a.decode().catch(() => {
+			o === C && (h.textContent = y.name + " artwork is unavailable.");
 		});
 	}
-	function D(t) {
-		let r = g ? n.length : e.length;
-		_ = (_ + t + r) % r, g || (v = _), E(t);
+	function j(t) {
+		let r = t.target instanceof Element && t.target.closest("[data-plate-step]");
+		if (!r) return;
+		let i = b ? n : e, a = i[(x + Number(r.dataset.plateStep) + i.length) % i.length];
+		D(b && matchMedia("(max-width: 600px)").matches ? a.image.replace("miku/", "miku/preview/") : a.image).catch(() => {});
 	}
-	h.addEventListener("click", (e) => {
+	y.addEventListener("pointerover", j), y.addEventListener("focusin", j);
+	function M(t) {
+		let r = b ? n.length : e.length;
+		x = (x + t + r) % r, b || (S = x), A(t);
+	}
+	y.addEventListener("click", (e) => {
 		let t = e.target instanceof Element && e.target.closest("button[data-plate-step]");
-		t && D(Number(t.dataset.plateStep));
-	}), h.addEventListener("keydown", (e) => {
-		(e.key === "ArrowRight" || e.key === "ArrowLeft") && (e.preventDefault(), D(e.key === "ArrowRight" ? 1 : -1));
+		t && M(Number(t.dataset.plateStep));
+	}), y.addEventListener("keydown", (e) => {
+		(e.key === "ArrowRight" || e.key === "ArrowLeft") && (e.preventDefault(), M(e.key === "ArrowRight" ? 1 : -1));
 	});
-	let O = null;
-	o.addEventListener("pointerdown", (e) => {
-		e.pointerType === "touch" && (O = !e.isPrimary || e.target instanceof Element && e.target.closest("a, button") ? null : {
+	let N = null;
+	l.addEventListener("pointerdown", (e) => {
+		e.pointerType === "touch" && (N = !e.isPrimary || e.target instanceof Element && e.target.closest("a, button") ? null : {
 			id: e.pointerId,
 			x: e.clientX,
 			y: e.clientY
 		});
-	}), o.addEventListener("pointercancel", () => {
-		O = null;
-	}), o.addEventListener("pointerup", (e) => {
-		if (!O || e.pointerId !== O.id) return;
-		let t = e.clientX - O.x, n = e.clientY - O.y;
-		O = null, Math.abs(t) >= 48 && Math.abs(t) > Math.abs(n) * 1.6 && D(t < 0 ? 1 : -1);
+	}), l.addEventListener("pointercancel", () => {
+		N = null;
+	}), l.addEventListener("pointerup", (e) => {
+		if (!N || e.pointerId !== N.id) return;
+		let t = e.clientX - N.x, n = e.clientY - N.y;
+		N = null, Math.abs(t) >= 48 && Math.abs(t) > Math.abs(n) * 1.6 && M(t < 0 ? 1 : -1);
 	}), document.addEventListener("migu:theme", () => {
 		let e = document.body.classList.contains("miku-colors");
-		e !== g && (w(), g = e, _ = g ? r() : v, E());
-	}), E(), h.hidden = !1;
+		e !== b && (O(), b = e, x = b ? r() : S, A());
+	}), A(), y.hidden = !1;
 }
 var a = document.getElementById("feature-plate");
 a && i(a);

@@ -56,8 +56,9 @@
     let storageProblem = "";
     try { bench = backups.validateTeam(backups.readStore(localStorage)[format] || []); }
     catch (error) { bench = []; storageProblem = " " + error.message; }
-    $("setup-status").textContent = (sample ? "Practice teams are available. Both teams will be checked before the battle." :
+    $("setup-status").textContent = (sample ? "Both lineups will be checked before play." :
       "Load a saved team or import a backup for each trainer.") + storageProblem;
+    $("team-sources").setAttribute("aria-busy", "false");
     $("team-sources").replaceChildren();
     for (let i = 0; i < 2; i++) {
       const panel = el("section", undefined, "room-team");
@@ -134,6 +135,7 @@
   }
   async function loadFormats() {
     $("retry-setup").hidden = true;
+    $("team-sources").setAttribute("aria-busy", "true");
     $("setup-status").textContent = "Loading battle formats…";
     try {
       const metadata = await api.request("/api/meta");
@@ -151,7 +153,10 @@
       const selected = new URLSearchParams(location.search).get("format");
       select.value = [selected, "gen9ou", formats[0].id].find(id => formats.some(f => f.id === id));
       select.disabled = false; configureTeams();
-    } catch (error) { $("setup-status").textContent = error.message; $("retry-setup").hidden = false; }
+    } catch (error) {
+      $("team-sources").setAttribute("aria-busy", "false");
+      $("setup-status").textContent = error.message; $("retry-setup").hidden = false;
+    }
   }
   function stop() {
     clearTimeout(timer);
@@ -173,7 +178,7 @@
     worker.postMessage(data);
   }
   async function start() {
-    stop(); state = null; health.clear(); $("events").replaceChildren();
+    stop(); state = null; health.clear(); $("events").replaceChildren(); $("last-move").textContent = "";
     const selected = $("battle-format").value;
     mode = $("battle-mode").value;
     $("start-battle").disabled = true; $("battle-format").disabled = true; $("battle-mode").disabled = true;
@@ -194,7 +199,9 @@
         if (data.type === "rejected") {
           state.prompt = data.prompt; showChoices(); $("battle-status").textContent = data.error; return;
         }
+        const entering = $("arena").hidden;
         $("setup").hidden = true; $("arena").hidden = false;
+        if (entering) window.scrollTo({top: 0, behavior: "instant"});
         const differentPlayer = state?.player !== data.player;
         state = data; renderBattle(mode === "local" && differentPlayer);
       };
@@ -202,6 +209,7 @@
     } catch (error) { failure(error.message); }
   }
   const plain = text => (text || "").replace(/^p[1-4][a-f]?: /, "").replace(/^(move|ability|item): /, "");
+  const statusNames = {brn: "Burned", frz: "Frozen", par: "Paralyzed", psn: "Poisoned", tox: "Badly poisoned", slp: "Asleep", fnt: "Fainted"};
   function describe(line) {
     const [, event, actor, detail, extra] = line.split("|");
     const name = plain(actor), value = plain(detail);
@@ -223,88 +231,230 @@
       default: return "";
     }
   }
+  function traceHit(field, portraits, hit) {
+    if (!hit || !window.MiguExperience.enabled() || document.hidden) return;
+    const source = portraits.get(hit.source), target = portraits.get(hit.target);
+    if (!source || !target) return;
+    // Sample committed positions once. Translation and fade run on the compositor.
+    const origin = field.getBoundingClientRect(), from = source.getBoundingClientRect(), to = target.getBoundingClientRect();
+    const x = from.left + from.width / 2, y = from.top + from.height / 2;
+    const dx = to.left + to.width / 2 - x, dy = to.top + to.height / 2 - y;
+    const streak = el("i", undefined, "battle-streak");
+    streak.setAttribute("aria-hidden", "true");
+    streak.dataset.moveType = (hit.moveType || "").toLowerCase();
+    streak.style.left = (x - origin.left) + "px"; streak.style.top = (y - origin.top) + "px";
+    const angle = Math.atan2(dy, dx) + "rad";
+    field.append(streak);
+    const animation = window.MiguExperience.animate(streak, [
+      {transform: "rotate(" + angle + ") scaleX(.3)", opacity: 0},
+      {opacity: .95, offset: .23},
+      {transform: "translate(" + dx + "px," + dy + "px) rotate(" + angle + ") scaleX(.65)", opacity: 0},
+    ], {duration: 270, easing: "cubic-bezier(.2,.58,.49,1)"});
+    if (animation) animation.finished.then(() => streak.remove(), () => streak.remove());
+    else streak.remove();
+  }
   function drawField() {
-    const field = $("field"); field.replaceChildren();
-    const transitions = [];
+    const field = $("field");
+    field.replaceChildren();
+    field.dataset.formation = state.gameType;
+    const activity = new Map();
+    for (const line of state.newLog) {
+      const [, event, actor] = line.split("|");
+      if (!["move", "-damage", "-heal", "-status", "-terastallize"].includes(event)) continue;
+      if (!activity.has(actor)) activity.set(actor, new Set());
+      activity.get(actor).add(event);
+    }
+    field.dataset.weather = state.weather || "";
+    field.dataset.terrain = state.terrain || "";
+    const lastMove = state.newLog.filter(line => line.startsWith("|move|")).at(-1);
+    if (lastMove) $("last-move").textContent = describe(lastMove);
+    const transitions = [], portraits = new Map();
     state.sides.forEach((side, s) => {
-      const team = el("article", undefined, "room-side"); team.append(el("h2", side.name));
-      if (!side.active.some(Boolean)) team.append(el("small", "Choosing a lead"));
+      const team = el("article", undefined, "room-side"), line = el("div", undefined, "active-line");
+      team.append(el("h2", side.name), line);
+      if (!side.active.some(Boolean)) line.append(el("small", "Choosing a lead"));
       side.active.forEach((mon, index) => {
         if (!mon) return;
-        const row = el("div", undefined, "room-member"), img = el("img");
-        img.width = 88; img.height = 88; img.alt = ""; img.src = "assets/" + (mon.shiny ? "shiny/" : "art/") + mon.num + ".webp";
+        const row = el("div", undefined, "room-member"), portrait = el("div", undefined, "fighter-art"), img = el("img");
+        portrait.append(img);
+        img.width = 140; img.height = 140; img.alt = ""; img.src = "assets/" + (mon.shiny ? "shiny/" : "art/") + mon.num + ".webp";
         img.onerror = () => { img.hidden = true; };
-        const values = el("div"), track = el("div", undefined, "room-health"), fill = el("i");
+        const values = el("div", undefined, "fighter-hud"), track = el("div", undefined, "room-health"), fill = el("i");
         track.setAttribute("aria-hidden","true");
         const key = s + ":" + index, old = health.get(key);
         const end = `scaleX(${mon.hp / 100})`; fill.style.transform = end; track.append(fill);
-        values.append(el("strong", mon.name), track, el("small", [`Lv. ${mon.level}`, mon.hp + "% HP", mon.status.toUpperCase(), mon.tera && "Tera " + mon.tera].filter(Boolean).join(" · ")));
-        row.append(img, values); team.append(row);
-        if (old?.name === mon.name && old.hp !== mon.hp) transitions.push({fill, end, old});
+        values.append(el("strong", mon.name), track, el("small", [mon.hp + "% HP", "Lv. " + mon.level, statusNames[mon.status] || mon.status, mon.tera && "Tera " + mon.tera].filter(Boolean).join(" · ")));
+        row.append(portrait, values); line.append(row);
+        if (old?.name === mon.name && old.hp !== mon.hp) transitions.push([fill,
+          [{transform:`scaleX(${old.hp / 100})`}, {transform:end}], 230]);
+        // Public log identifiers combine battlefield position and displayed name.
+        // A replacement in the same position should never inherit its predecessor's effect.
+        const actor = "p" + (s + 1) + String.fromCharCode(97 + index) + ": " + mon.name;
+        portraits.set(actor, portrait);
+        const events = activity.get(actor);
+        if (events?.has("move")) {
+          transitions.push([img, [{transform:"none"}, {transform:`translate(${s ? "-" : ""}9px,-3px)`, offset:.4}, {transform:"none"}], 230]);
+        }
+        if (events) {
+          const change = ["-terastallize", "-heal", "-damage", "-status"].find(event => events.has(event));
+          if (change) {
+            const ring = el("i", undefined, "battle-impact");
+            ring.dataset.effect = change.slice(1); ring.setAttribute("aria-hidden", "true"); portrait.append(ring);
+            transitions.push([ring, [
+              {transform:"scale(.4)", opacity:0}, {opacity:.85, offset:.2}, {transform:"scale(1.15)", opacity:0},
+            ], 380]);
+          }
+        }
         health.set(key, mon);
       });
       field.append(team);
     });
-    for (const {fill, end, old} of transitions) {
-      window.MiguExperience.preview(fill, [{transform:`scaleX(${old.hp / 100})`}, {transform:end}], {duration:180,easing:"ease-out"});
+    traceHit(field, portraits, state.lastHit);
+    for (const [element, frames, duration] of transitions) {
+      window.MiguExperience.preview(element, frames, {duration, easing:"cubic-bezier(.22,.61,.36,1)"});
     }
-    $("conditions").textContent = [state.weather && "Weather · " + state.weather, state.terrain && "Terrain · " + state.terrain,
+    $("conditions").textContent = [state.weather && "Weather · " + (state.weatherLabel || state.weather), state.terrain && (state.terrainLabel || state.terrain),
       ...state.sides.filter(s => s.tailwind).map(s => s.name + " · Tailwind")].filter(Boolean).join("   ");
   }
-  function actionPicker(slot, index) {
+  function actionPicker(slot, index, chooseTera, updateSummary, initial) {
     const box = el("fieldset", undefined, "room-order");
     box.append(el("legend", slot.name));
     const categories = new Map();
     for (const action of slot.options) {
       if (!categories.has(action.group)) categories.set(action.group, new Map());
       const moves = categories.get(action.group);
-      // The Worker identifies the move, target and mechanic in a Showdown
-      // command. Keep its original value for submission after picking a target.
-      const move = /^move [0-9]+/.exec(action.value)?.[0] || action.value;
-      if (!moves.has(move)) moves.set(move, []);
-      moves.get(move).push(action);
+      const key = /^move [0-9]+/.exec(action.value)?.[0] || action.value;
+      if (!moves.has(key)) moves.set(key, []);
+      moves.get(key).push(action);
     }
+    const teraName = [...categories.keys()].find(name => name.startsWith("Tera "));
+    const controls = el("div", undefined, "order-tools");
     const groupLabel = el("label", "Action type"), group = el("select");
-    for (const key of categories.keys()) option(group, key, key);
+    for (const key of categories.keys()) if (key !== teraName) option(group, key, key);
+    if (initial) group.value = initial.group;
     groupLabel.append(group);
-    groupLabel.hidden = categories.size < 2;
+    groupLabel.hidden = group.options.length < 2;
+
+    const teraLabel = el("label", undefined, "tera-choice"), tera = el("input");
+    tera.type = "checkbox";
+    teraLabel.append(tera, el("span", teraName ? "Terastallize · " + teraName.slice(5) : "Terastallize"));
+    controls.append(groupLabel, teraLabel);
     const list = el("div", undefined, "room-action-list");
     const targetLabel = el("label", "Target"), target = el("select");
     targetLabel.append(target);
-    let value;
-    function pick(actions) {
-      const action = actions[0];
-      value = action.value;
+    let value, selectedMove = initial?.value;
+    const read = () => value;
+
+    function selectAction(actions, retainTarget) {
+      const first = actions[0];
+      // Aim at the same target when Tera changes, using the exact command the
+      // current Worker prompt exposes. All legal ally targets remain selectable.
+      const oldAim = retainTarget && value && /^move \d+ (-?\d+)/.exec(value)?.[1];
+      const chosen = actions.find(a => oldAim && /^move \d+ (-?\d+)/.exec(a.value)?.[1] === oldAim) || first;
+      value = chosen.value;
       target.replaceChildren();
-      targetLabel.hidden = !action.label.includes(" → ") || !action.value.startsWith("move ");
+      targetLabel.hidden = !first.label.includes(" → ") || !first.value.startsWith("move ");
       if (!targetLabel.hidden) {
-        for (const candidate of actions) {
-          const name = candidate.label.slice(candidate.label.indexOf(" → ") + 3).replace(/ · \d+ PP$/, "");
-          option(target, candidate.value, name);
+        for (const action of actions) {
+          const name = action.label.slice(action.label.indexOf(" → ") + 3).replace(/ · \d+ PP$/, "");
+          option(target, action.value, name);
         }
+        target.value = value;
       }
+      updateSummary();
     }
-    function showGroup() {
+
+    function showGroup(retain = false) {
+      teraLabel.hidden = !teraName || group.value !== "Moves";
+      if (teraLabel.hidden) tera.checked = false;
+      const choices = categories.get(tera.checked ? teraName : group.value);
+      const preferred = retain && choices.has(selectedMove) ? selectedMove : choices.keys().next().value;
       list.replaceChildren();
-      let first = true;
-      for (const [key, actions] of categories.get(group.value)) {
+      for (const [key, actions] of choices) {
         const label = el("label", undefined, "room-action-option"), radio = el("input");
         radio.type = "radio"; radio.name = "battle-choice-" + index; radio.value = key;
-        const action = actions[0];
-        const text = action.value.startsWith("move ") ? action.label.split(" → ")[0].replace(/ · \d+ PP$/, "") : action.label;
+        const action = actions[0], move = action.value.startsWith("move ");
+        const text = move ? action.label.split(" → ")[0].replace(/ · \d+ PP$/, "") : action.label;
         label.append(radio, el("strong", text));
-        const pp = action.value.startsWith("move ") && / · (\d+ PP)$/.exec(action.label);
+        const pp = move && / · (\d+ PP)$/.exec(action.label);
         if (pp) label.append(el("small", pp[1]));
-        if (first) { radio.checked = true; pick(actions); first = false; }
-        radio.onchange = () => pick(actions);
+        if (action.moveType) label.dataset.moveType = action.moveType.toLowerCase();
+        if (key === preferred) {
+          radio.checked = true; selectedMove = key; selectAction(actions, retain);
+        }
+        radio.onchange = () => { selectedMove = key; selectAction(actions, false); };
         list.append(label);
       }
+      updateSummary();
     }
-    group.onchange = showGroup;
+    group.onchange = () => showGroup();
     target.onchange = () => { value = target.value; };
-    box.append(groupLabel, list, targetLabel);
-    showGroup();
-    return {box, read: () => value};
+    tera.onchange = () => {
+      if (tera.checked) chooseTera(index);
+      showGroup(true);
+    };
+    box.append(controls, list, targetLabel);
+    showGroup(true);
+    return {
+      box, read,
+      summary: () => (tera.checked ? "Tera · " : "") + (list.querySelector("input:checked")?.nextElementSibling?.textContent || ""),
+      releaseTera() {
+        if (tera.checked) { tera.checked = false; showGroup(true); }
+      },
+    };
+  }
+
+  function turnOrders(host, prompt, read) {
+    const {slots} = prompt;
+    const orders = el("div", undefined, "room-orders");
+    const tablist = el("div", undefined, "order-tabs");
+    tablist.setAttribute("role", "tablist");
+    tablist.setAttribute("aria-label", "Choose an active Pokémon");
+    const pickers = [], tabs = [];
+    function activate(index, focus = false) {
+      pickers.forEach(({box}, i) => { box.hidden = i !== index; });
+      tabs.forEach((tab, i) => {
+        tab.setAttribute("aria-selected", String(i === index));
+        tab.tabIndex = i === index ? 0 : -1;
+      });
+      if (focus) tabs[index].focus();
+    }
+    slots.forEach((slot, index) => {
+      const tab = el("button"), summary = el("small");
+      tab.type = "button"; tab.id = "order-tab-" + index;
+      tab.setAttribute("role", "tab"); tab.setAttribute("aria-controls", "order-panel-" + index);
+      tab.append(el("strong", slot.name), summary);
+      const update = () => { if (pickers[index]) summary.textContent = pickers[index].summary(); };
+      const onlyTera = chosen => pickers.forEach((other, i) => { if (i !== chosen) other.releaseTera(); });
+      // Assign different available reserves when two or more positions need a
+      // replacement. Showdown offers Pass when there are fewer reserves than vacancies.
+      const initial = prompt.kind === "switch" && slot.options.find(option =>
+        option.value === "pass" || !read.some(getChoice => getChoice() === option.value));
+      const picker = actionPicker(slot, index, onlyTera, update, initial);
+      picker.box.id = "order-panel-" + index;
+      pickers.push(picker); read.push(picker.read); update();
+      if (slots.length > 1) {
+        // Keep the fieldset's native group and legend for assistive technology.
+        const panel = el("div");
+        panel.id = picker.box.id; picker.box.removeAttribute("id");
+        panel.setAttribute("role", "tabpanel"); panel.setAttribute("aria-labelledby", tab.id);
+        panel.append(picker.box); picker.box = panel;
+        tab.onclick = () => activate(index);
+        tab.onkeydown = event => {
+          const keys = {ArrowRight: (index + 1) % slots.length, ArrowLeft: (index + slots.length - 1) % slots.length, Home: 0, End: slots.length - 1};
+          if (Object.hasOwn(keys, event.key)) { event.preventDefault(); activate(keys[event.key], true); }
+        };
+        tabs.push(tab); tablist.append(tab);
+      }
+      orders.append(picker.box);
+    });
+    if (slots.length > 1) {
+      host.append(tablist);
+      const firstActive = slots.findIndex(slot => slot.options.some(option => option.value !== "pass"));
+      activate(Math.max(0, firstActive));
+    }
+    host.append(orders);
+    return activate;
   }
   function showChoices() {
     const host = $("choices"); host.replaceChildren();
@@ -313,6 +463,7 @@
     const verbs = {preview:"choose your lineup", switch:"choose a replacement", move:"choose your turn"};
     $("decision-title").textContent = player + " · " + verbs[prompt.kind];
     const read = [];
+    let showOrder;
     if (prompt.kind === "preview") {
       host.append(el("p", "Across the field: " + prompt.opponent.join(" · "), "opposing-lineup"));
       const lineup = el("div", undefined, "lineup-orders");
@@ -335,17 +486,18 @@
       }
       host.append(lineup);
     } else {
-      const orders = el("div", undefined, "room-orders");
-      prompt.slots.forEach((slot, index) => {
-        const picker = actionPicker(slot, index);
-        orders.append(picker.box); read.push(picker.read);
-      });
-      host.append(orders);
+      showOrder = turnOrders(host, prompt, read);
     }
     host.append(button("Commit choice", () => {
       const selections = read.map(value => value());
       if (prompt.kind === "preview" && new Set(selections).size !== selections.length) {
         $("battle-status").textContent = "Choose each team member once."; return;
+      }
+      const conflict = selections.findIndex((value, index) => value.startsWith("switch ") && selections.indexOf(value) < index);
+      if (conflict >= 0) {
+        showOrder(conflict, true);
+        $("battle-status").textContent = "This reserve is already coming in. Choose a different order for " + prompt.slots[conflict].name + ".";
+        return;
       }
       const choice = prompt.kind === "preview" ? "team " + selections.join("") : selections.join(", ");
       host.replaceChildren(); $("battle-status").textContent = "Resolving choice…";

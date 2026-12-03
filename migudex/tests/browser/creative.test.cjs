@@ -17,6 +17,7 @@ async function expectPlate(page, name) {
 test("home art selector follows keyboard choices in each theme", async t => {
   const page = await app.browser.newPage({ viewport: { width: 1440, height: 900 } });
   t.after(() => page.close());
+  await page.addInitScript(() => localStorage.setItem("migudex-hub-theme", "victini"));
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(app.base);
@@ -25,7 +26,8 @@ test("home art selector follows keyboard choices in each theme", async t => {
   await expectPlate(page, "Victini");
   assert.equal(await page.locator("#feature-plate").getAttribute("aria-label"), "Featured Pok\u00e9mon");
   assert.match(await page.locator(".plate-catalog").textContent(), /National Pok\u00e9dex\s+\u2116\s*0494/);
-  assert.match(await page.locator(".plate-open").textContent(), /View builds \u2197/);
+  assert.equal((await page.locator(".plate-open").textContent()).trim(), "View builds");
+  assert.match(await page.locator(".plate-open use").getAttribute("href"), /#arrow-up-right$/);
   await page.evaluate(() => document.fonts.ready);
   assert.ok(await page.evaluate(() => Array.from(document.fonts).some(face =>
     face.family.includes("Mona MIGUDEX") && face.status === "loaded")),
@@ -64,6 +66,7 @@ test("home art selector follows keyboard choices in each theme", async t => {
 test("turning motion off during a gallery change settles both the portrait and its light", async t => {
   const page = await app.browser.newPage({ reducedMotion: "no-preference" });
   t.after(() => page.close());
+  await page.addInitScript(() => localStorage.setItem("migudex-hub-theme", "victini"));
   await page.goto(app.base);
   await expectPlate(page, "Victini");
   // Stop the browser timelines halfway through so the preference change is
@@ -96,6 +99,7 @@ test("the plate remains usable on a narrow reduced-motion phone", async t => {
     reducedMotion: "reduce",
   });
   t.after(() => page.close());
+  await page.addInitScript(() => localStorage.setItem("migudex-hub-theme", "victini"));
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(app.base);
@@ -181,6 +185,7 @@ test("the Pokédex, workbench and battle room load their route styling", async t
 test("a delayed portrait cannot replace the latest selection or its build link", async t => {
   const page = await app.browser.newPage();
   t.after(() => page.close());
+  await page.addInitScript(() => localStorage.setItem("migudex-hub-theme", "victini"));
   let release;
   const gate = new Promise(resolve => { release = resolve; });
   // Delay Dragonite even when its request came from the gallery's preload.
@@ -189,8 +194,9 @@ test("a delayed portrait cannot replace the latest selection or its build link",
   try {
     await page.goto(app.base, { waitUntil: "domcontentloaded" });
     await expectPlate(page, "Victini");
-    await started;
     const next = page.locator('[data-plate-step="1"]');
+    await next.focus();
+    await started;
     await next.press("Enter");
     assert.equal(await page.locator(".plate-image").getAttribute("alt"), "Victini");
     const response = page.waitForResponse("**/assets/art/149.webp");
@@ -230,6 +236,7 @@ test("touching a destination lights its corners and cancelling the gesture relea
 test("featured portrait and Explore illustrations stay centered inside the available space", async t => {
   const page = await app.browser.newPage({ reducedMotion: "reduce" });
   t.after(() => page.close());
+  await page.addInitScript(() => localStorage.setItem("migudex-hub-theme", "victini"));
   await page.goto(app.base);
   for (const width of [320, 390, 768, 1440, 2440]) {
     await page.setViewportSize({ width, height: 860 });
@@ -278,4 +285,31 @@ test("featured portrait and Explore illustrations stay centered inside the avail
     assert.ok(Math.abs(bounds.x - (width - bounds.x - bounds.width)) <= 2, "feature center " + width);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   }
+});
+
+test("a phone loads one studio preview and filters the field guide by region", async t => {
+  const page = await app.browser.newPage({viewport: {width: 390, height: 844}, reducedMotion: "reduce"});
+  t.after(() => page.close());
+  for (const [route, selector] of [["/", ".plate-image"], ["/pokedex.html", "#hero-image"]]) {
+    await page.goto(app.base + route);
+    const sources = await page.locator(selector).evaluate(async image => {
+      await image.decode();
+      return performance.getEntriesByType("resource").map(r => new URL(r.name).pathname)
+        .filter(p => /\/assets\/miku\/.*stage-.*\.webp$/.test(p));
+    });
+    assert.deepEqual([...new Set(sources)], ["/assets/miku/preview/stage-classic.webp"]);
+  }
+  const picker = page.locator("#generation-trigger");
+  assert.equal(await page.locator("#region-stops").isVisible(), false);
+  assert.ok((await picker.boundingBox()).height >= 44);
+  await picker.click();
+  await page.getByRole("option", {name: /Unova/}).click();
+  assert.equal(await page.locator("#generation").inputValue(), "5");
+  assert.match(await page.locator("#region-range").textContent(), /0494.*0649/);
+  assert.equal(await page.locator(".art-open").first().getAttribute("data-open"), "494");
+  await page.setViewportSize({width: 1280, height: 850});
+  const unova = page.getByRole("button", {name: "Unova, generation 5"});
+  assert.equal(await unova.getAttribute("aria-pressed"), "true");
+  await page.getByRole("button", {name: "All regions"}).click();
+  assert.equal(await page.locator("#generation").inputValue(), "");
 });

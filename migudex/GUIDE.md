@@ -14,7 +14,7 @@ npm start
 
 Use the Home artwork’s arrows to browse featured Pokémon. You can also swipe across the portrait or focus an arrow and use the left and right keys. The colors follow your selection. **View builds** opens the corresponding species and generation. In Miku colors, browse Classic, Sakura, Snow and Night, then use **Open studio** to save a preferred scene.
 
-Scroll down to **Trainer tools** or **Play by generation** for direct links. A corner glow marks the hovered or focused link. **Motion** in the header and your system’s reduced-motion setting both turn off the scroll movement and gallery fades.
+Scroll down to **Trainer tools** or **Play by generation** for direct links. Victini opens Black & White in Unova. **Build sources & legality** links to source and format guidance. A corner glow marks the hovered or focused link. **Motion** in the header and your system’s reduced-motion setting both turn off the scroll movement and gallery fades.
 
 See the [workspace README](../README.md) for development, browser tests and generation and format registries, and the [design guide](../designs.md) for the page layouts.
 
@@ -22,7 +22,7 @@ See the [workspace README](../README.md) for development, browser tests and gene
 
 **Home**, **Pokédex**, **Team builder** and **Battle room** appear in the same order on every page. In the Pokédex collection, use **Favorites** and **Dex team** for your saved species. Open a species to find its competitive or playthrough builds. A Dex team stores species, while a builder team stores movesets for a particular battle format.
 
-In **Team builder**, use **Rules**, **Pokémon**, **Builds**, **Editor** and **Team** to move between tasks. On a phone, **Pokémon** opens the compact species picker. Choose a strategy, apply it to your draft, then use **Add to team** after it passes the format check. The Team link shows how many of the six slots are filled.
+In **Team builder**, use **Rules**, **Pokémon**, **Builds**, **Editor** and **Team** to move between tasks. The hero’s **Choose a Pokémon** opens the picker. After a slot is filled, it points to the next slot. A full team changes the action to **Review your team**. On a phone, the **Pokémon** section link opens the compact species picker. Choose a strategy, apply it to your draft, then use **Add to team** after it passes the format check. The Team link shows how many of the six slots are filled.
 
 From your team, **Open battle room** carries the battle format and selects your saved roster. Set the opponent, review both lineups and press **Start battle**. During a turn, select a move or switch, choose a target when offered and commit your choice. **Edit my team** returns to the matching format’s bench.
 
@@ -42,7 +42,7 @@ Coverage describes base typing and selected moves. Abilities, items, transformat
 - Search by name or number. Press `/` to focus the search box.
 - Select multiple types to match all of them (Fire + Psychic includes Victini). Combine these with generation and legendary filters.
 - Cards start with static artwork and animate on hover or keyboard focus. Toggle shiny artwork or disable animations. Missing animations fall back to artwork.
-- Switch between Victini and Miku themes using the hero button. The transition respects reduced-motion preferences and the Disable animations setting.
+- Use **Miku mode** in any page header. New profiles start in Miku colors. Switch it off for Victini colors. Both previous theme keys are read, and switching keeps your studio scene and motion preference.
 - The featured hero has its own animation switch. Theme and animation choices persist on this browser.
 - Click the center emblem in the decorative footer to open Miku studio. Classic, Sakura, Snow and Night change the backdrop and featured artwork. Encore plays a small animated celebration.
 - The featured character uses a fixed hover area. GIFs are loaded before display; a failed animation keeps its static portrait.
@@ -76,7 +76,8 @@ This guide lists species in their default forms. Alternate varieties are named i
 - `index.html` and `pokedex.html`: home and Pokédex page structure
 - `styles.css`: responsive theme and animations
 - `app.js`: search, collections, details and live requests
-- `migu.js` / `migu.css`: theme transition, custom selects, hover sprites and decoration
+- `theme.js` and `experience.js` apply the saved theme and motion settings across all four routes.
+- `migu.js` / `migu.css` control Pokédex artwork, custom selects and hover sprites.
 - `facts.js`: cached Pokédex entries from PokéAPI
 - `data.js`: local Pokémon data snapshot
 - `assets/`: normal/shiny artwork and animated sprites
@@ -105,4 +106,4 @@ In competitive play, choose the format first, set a battle goal, and lock any dr
 
 Open **Battle room**, choose a singles, doubles or supported historical triples format and select **CPU trainer** or **Two players · one device**. Pick a roster for each side. Generation 9 OU and Doubles OU include practice rosters. In other formats, use your saved bench or import a compatible team. The room checks both rosters and reports which side needs attention before play begins.
 
-Choose your opening order if the format offers Team Preview. Select a move, target or switch for each active position and commit the choice. In two-player mode, use the handoff before showing the next player's choices. Read the Battle record to review turns, weather, status and the outcome. Matches are temporary. Returning to setup or refreshing ends the session. Your saved teams remain available in the workbench.
+Choose your opening order if the format offers Team Preview. Select a move or switch for each active Pokémon. In doubles, use each partner’s name to see its order and pick a target when the move requires one. **Terastallize** is a separate checkbox beside the eligible Pokémon. It starts off. Review the partner orders, then press **Commit choice**. In two-player mode, use the handoff before showing the next player's choices. Read the Battle record to review turns, weather, status and the outcome. Matches are temporary. Returning to setup or refreshing ends the session. Your saved teams remain available in the workbench.

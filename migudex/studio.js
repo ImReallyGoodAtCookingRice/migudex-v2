@@ -7,9 +7,10 @@ function syncStudio() {
   const scene = miguSettings.scene || "classic";
   document.body.dataset.scene = scene;
   document.body.style.setProperty(
-    "--miku-scene",
+    "--miku-scene-full",
     `url("assets/miku/stage-${scene}.webp")`,
   );
+  document.body.style.setProperty("--miku-scene-preview", `url("assets/miku/preview/stage-${scene}.webp")`);
   document.querySelectorAll(".studio-scenes [data-scene]").forEach((button) => {
     button.setAttribute("aria-pressed", button.dataset.scene === scene);
   });
@@ -75,10 +76,10 @@ $("#miku-studio").addEventListener("close", () => {
 document.querySelectorAll(".studio-scenes [data-scene]").forEach((button) => {
   button.addEventListener("click", () => {
     miguSettings.scene = button.dataset.scene;
-    miguSettings.miku = true;
+    window.MiguTheme.set(true, true);
     applyTheme();
     syncStudio();
-    saveMiguSettings();
+    saveMiguSettings({scene: miguSettings.scene});
     sparkBurst(button, 12);
     toast(`${title(miguSettings.scene)} Miku look applied.`);
   });

@@ -10,13 +10,13 @@
     return Array.from({ length: 6 }, (_, i) => {
       const set = team[i];
       const n = String(i + 1).padStart(2, "0");
-      if (!set) return `<button class="team-slot empty" data-find-member aria-label="Open slot ${i + 1}. Find a Pokémon to add">
+      if (!set) return `<button class="team-slot empty" data-find-member aria-label="${n} Add Pokémon to slot ${i + 1}">
         <span class="slot-number">${n}</span><span class="slot-plus" aria-hidden="true">+</span><span>Add Pokémon</span></button>`;
       const species = catalog.find((row) => row.id === id(set.species));
       return `<div class="team-slot filled">
         <span class="slot-number">${n}</span>
         <button class="slot-remove" data-remove="${i}" aria-label="Remove ${escape(set.species)}">×</button>
-        <button class="slot-edit" data-edit="${i}" ${species ? "" : "disabled"} aria-label="Edit ${escape(set.species)} in slot ${i + 1}">
+        <button class="slot-edit" data-edit="${i}" ${species ? "" : "disabled"} aria-label="${escape(set.species)} ${escape(set.item || "No item")}. Edit slot ${i + 1}">
           ${species ? `<img src="assets/art/${species.num}.webp" alt="">` : ""}
           <strong>${escape(set.species)}</strong><small>${escape(set.item || "No item")}</small>
         </button></div>`;

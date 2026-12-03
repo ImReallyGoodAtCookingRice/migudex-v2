@@ -143,6 +143,67 @@ window.addEventListener("resize", measureSections);
 window.addEventListener("pageshow", measureSections);
 measureSections();
 
+// Both shortcuts follow the current generation, format and campaign. Preserve
+// the selected inventory and goal on ordinary clicks; native links still open
+// the same species in a new tab with modifiers.
+const spotlights = [
+  { element: $(".builder-scout"), candidates: ["rotom", "ampharos", "jolteon"] },
+  { element: $(".builder-lead"), candidates: ["scizor", "scyther"] },
+];
+function setSpotlights(rows) {
+  for (const {element, candidates} of spotlights) {
+    const row = candidates.map(id => rows.find(p => p.id === id && p.availability === "Standard")).find(Boolean);
+    element.inert = !row;
+    if (!row) continue;
+    const url = new URL(location.href);
+    url.searchParams.set("gen", state.gen);
+    url.searchParams.set("format", state.format);
+    url.searchParams.set("mode", state.mode);
+    url.searchParams.set("species", row.id);
+    if (state.mode === "games") url.searchParams.set("game", activeGame().id);
+    else url.searchParams.delete("game");
+    url.searchParams.delete("build");
+    url.hash = "strategy-panel";
+    element.href = url.href;
+    element.dataset.spotlightSpecies = row.id;
+    element.setAttribute("aria-label", "Explore " + row.name + " builds");
+    element.querySelector("img").setAttribute("src", "assets/art/" + row.num + ".webp");
+    element.querySelector("span").textContent = row.name;
+  }
+}
+$(".builder-duo").addEventListener("click", async event => {
+  const subject = event.target.closest("[data-spotlight-species]");
+  if (!subject || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  const origin = document.activeElement;
+  const request = loadProfile(subject.dataset.spotlightSpecies);
+  const ticket = state.load;
+  await request;
+  if (ticket === state.load && state.profile && document.activeElement === origin) jumpTo("#strategy-panel");
+});
+$("#builder-start").addEventListener("click", event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  if (event.currentTarget.hash === "#team") jumpTo("#team");
+  else openRoster();
+});
+function syncBuilderStart(size) {
+  const full = size >= 6;
+  const meter = $(".builder-team-meter");
+  $("#builder-team-size").textContent = size + " / 6";
+  Array.from(meter.querySelectorAll("i")).forEach((lamp, index) => lamp.classList.toggle("filled", index < size));
+  $("#builder-start").hash = full ? "team" : "workbench";
+  $("#builder-start span").textContent = full ? "Review your team" : size ? `Choose slot ${size + 1}` : "Choose a Pokémon";
+  $("#builder-direction").textContent = full ? "Your six slots are filled. Check team coverage and legality before you battle." :
+    size ? "Choose your next teammate or select Your team to check its coverage." :
+    "Pick your first Pokémon, compare its builds and save the moveset you want.";
+}
+
+function profileLoading(message) {
+  return '<div class="builder-loading"><span aria-hidden="true"><i></i><i></i><i></i></span><p>' +
+    esc(message) + '</p></div>';
+}
+
 function savedBench() {
   try { return structuredClone(backups.validateTeam(state.benches[state.format] ?? [])); }
   catch {
@@ -152,6 +213,7 @@ function savedBench() {
 }
 function saveBench(team) {
   const format = state.format;
+  const needsRules = team.length > 0 && !savedBench().length && !state.rules;
   state.benches[format] = team;
   try {
     backups.writeBench(localStorage, format, team);
@@ -161,8 +223,9 @@ function saveBench(team) {
   }
   state.teamRevision++;
   state.editSlot = null;
-  if ($("#add-build")) $("#add-build").textContent = "＋ Add to team";
-  renderBench();
+  if ($("#add-build")) $("#add-build").textContent = "Add to team";
+  if (needsRules) loadRules();
+  else renderBench();
 }
 function formatChoices() {
   return state.meta.formats.filter((f) => f.gen === state.gen && (state.mode !== "games" || f.gameEra));
@@ -199,6 +262,7 @@ async function loadContext() {
   state.teamRevision++;
   state.editSlot = null;
   state.rows = [];
+  setSpotlights([]);
   state.rules = null;
   state.rulesError = "";
   state.catalogError = "";
@@ -211,16 +275,17 @@ async function loadContext() {
   $("#roster-count").textContent = "";
   $("#load-more").hidden = true;
   if (!state.format) return showLoadError(Error("No formats are available for this generation and mode."));
-  loadRules();
+  if (savedBench().length) loadRules();
   $("#build-area").innerHTML = "";
-  $("#pokemon-profile").innerHTML =
-    '<div class="profile-loading">Loading this generation…</div>';
+  $("#pokemon-profile").className = "profile-loading";
+  $("#pokemon-profile").innerHTML = profileLoading("Loading this generation…");
   $("#app-status").textContent = "Loading generation rules…";
   $("#retry").hidden = true;
   try {
     const rows = await api(`/api/catalog?gen=${state.gen}`);
     if (token !== state.load) return;
     state.rows = rows;
+    setSpotlights(rows);
     state.limit = 45;
     renderRoster();
     const found =
@@ -244,12 +309,32 @@ async function loadContext() {
     showLoadError(e);
   }
 }
+// Keep data.js as the source for effectiveness, loading it when the first team
+// needs analysis. A failed fetch can be retried from the analysis panel.
+let chartRequest;
+function loadTypeChart() {
+  if (window.POKEDEX_DATA?.damage) return Promise.resolve();
+  if (!chartRequest) {
+    chartRequest = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "data.js";
+      script.onload = () => resolve();
+      script.onerror = () => {
+        script.remove();
+        chartRequest = null;
+        reject(Error("The local type chart could not load."));
+      };
+      document.head.append(script);
+    });
+  }
+  return chartRequest;
+}
 async function loadRules() {
   const context = state.context;
   state.rulesError = "";
   renderBench();
   try {
-    const rules = await analysisRules(state.format);
+    const [rules] = await Promise.all([analysisRules(state.format), loadTypeChart()]);
     if (state.context !== context) return;
     state.rules = rules;
   } catch (error) {
@@ -306,7 +391,7 @@ async function loadProfile(id, parentToken, editSlot = null) {
   renderRoster();
   $("#build-area").innerHTML = "";
   if ($("#pokemon-profile .profile-card")) $("#pokemon-profile").setAttribute("aria-busy", "true");
-  else $("#pokemon-profile").innerHTML = '<div class="profile-loading">Checking sourced builds…</div>';
+  else $("#pokemon-profile").innerHTML = profileLoading("Checking sourced builds…");
   $("#app-status").textContent = "Loading Pokémon and build data…";
   try {
     const p = await api(
@@ -350,7 +435,7 @@ function renderProfile() {
     s = p.species;
   const keys = state.gen === 1 ? ["hp", "atk", "def", "spa", "spe"] : statKeys;
   $("#pokemon-profile").innerHTML =
-    `<article class="profile-card" data-type="${esc(s.types[0].toLowerCase())}"><div class="profile-text"><span class="eyebrow">#${String(s.num).padStart(4, "0")} / GEN ${state.gen} / ${esc(s.tier || "Unranked")}</span><h2>${esc(s.name)}</h2><div class="tags">${s.types.map((t) => `<span class="tag" data-type="${esc(t.toLowerCase())}">${esc(t)}</span>`).join("")}</div><p class="profile-meta">${state.gen >= 3 ? esc(s.abilities.join(" · ")) : "Abilities did not exist in this generation."}</p><a class="profile-source" href="${esc(p.source)}" target="_blank" rel="noopener">Read Smogon analysis ↗</a></div><div class="battle-portrait"><div class="battle-ground" aria-hidden="true"><i></i><i></i></div><img class="portrait" src="assets/art/${s.num}.webp" alt="${esc(s.name)}">${s.forme ? '<span class="portrait-note">Base species portrait</span>' : ""}<button id="toggle-shiny" type="button" aria-pressed="false" aria-label="Show shiny artwork">✦ Shiny art</button></div><div class="base-stats" style="grid-template-columns:repeat(${keys.length},1fr)">${keys.map((k) => `<div class="base-stat">${state.gen === 1 && k === "spa" ? "Special" : statNames[statKeys.indexOf(k)]}<strong>${s.stats[k]}</strong><div class="stat-track"><i style="width:${Math.min(100, (s.stats[k] / 255) * 100)}%"></i></div></div>`).join("")}</div>${s.availability !== "Standard" ? `<p class="availability-warning">${esc(s.availability)} availability in this generation. A National Dex or special format may be required; the validator decides legality.</p>` : ""}</article>`;
+    `<article class="profile-card" data-type="${esc(s.types[0].toLowerCase())}"><div class="profile-text"><span class="eyebrow">#${String(s.num).padStart(4, "0")} / GEN ${state.gen} / ${esc(s.tier || "Unranked")}</span><h2>${esc(s.name)}</h2><div class="tags">${s.types.map((t) => `<span class="tag" data-type="${esc(t.toLowerCase())}">${esc(t)}</span>`).join("")}</div><p class="profile-meta">${state.gen >= 3 ? esc(s.abilities.join(" · ")) : "Abilities did not exist in this generation."}</p><a class="profile-source" href="${esc(p.source)}" target="_blank" rel="noopener">Read Smogon analysis <svg class="ui-icon" width="14" height="14" aria-hidden="true"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg></a></div><div class="battle-portrait"><div class="battle-ground" aria-hidden="true"><i></i><i></i></div><img class="portrait" src="assets/art/${s.num}.webp" alt="${esc(s.name)}">${s.forme ? '<span class="portrait-note">Base species portrait</span>' : ""}<button id="toggle-shiny" type="button" aria-pressed="false"><svg class="ui-icon" width="16" height="16" aria-hidden="true"><use href="assets/ui-icons.svg#spark"></use></svg> Shiny art</button></div><div class="base-stats" style="grid-template-columns:repeat(${keys.length},1fr)">${keys.map((k) => `<div class="base-stat">${state.gen === 1 && k === "spa" ? "Special" : statNames[statKeys.indexOf(k)]}<strong>${s.stats[k]}</strong><div class="stat-track"><i style="width:${Math.min(100, (s.stats[k] / 255) * 100)}%"></i></div></div>`).join("")}</div>${s.availability !== "Standard" ? `<p class="availability-warning">${esc(s.availability)} availability in this generation. A National Dex or special format may be required; the validator decides legality.</p>` : ""}</article>`;
   const animate = window.MiguExperience?.preview || window.MiguExperience?.animate;
   if (animate && oldPortrait && oldTitle && oldTitle.textContent !== s.name) {
     const crossfade = (current, previous) => {
@@ -372,7 +457,6 @@ function renderProfile() {
   $("#toggle-shiny").addEventListener("click", event => {
     const button = event.currentTarget, shiny = button.getAttribute("aria-pressed") === "false";
     button.setAttribute("aria-pressed", String(shiny));
-    button.setAttribute("aria-label", shiny ? "Show ordinary artwork" : "Show shiny artwork");
     const art = profile.querySelector(".portrait");
     art.src = "assets/" + (shiny ? "shiny/" : "art/") + s.num + ".webp";
     art.alt = (shiny ? "Shiny " : "") + s.name;
@@ -381,7 +465,7 @@ function renderProfile() {
 function renderBuildTabs() {
   const p = state.profile;
   $("#build-area").innerHTML =
-    `<div class="build-toolbar"><h2>Moveset editor</h2><small>${state.mode === "games" ? "Ordered by legality and move records" : p.builds.length ? "Source order" : "No curated set in this format"}</small></div>${p.versionNote ? `<p class="mechanics-note">${esc(p.versionNote)}</p>` : ""}<div class="build-tabs">${p.builds.map((b, i) => `<button data-build="${i}" aria-pressed="false">${esc(b.name)}${b.recorded != null ? ` · ${b.recorded}/${b.set.moves.length} moves` : ""}</button>`).join("")}<button data-build="-1" aria-pressed="false">＋ Custom build</button></div><div id="active-build"></div><section class="type-panel"><h3>Defensive type matchups · Gen ${state.gen}</h3><div class="matchups">${p.matchups
+    `<div class="build-toolbar"><h2>Moveset editor</h2><small>${state.mode === "games" ? "Ordered by legality and move records" : p.builds.length ? "Source order" : "No curated set in this format"}</small></div>${p.versionNote ? `<p class="mechanics-note">${esc(p.versionNote)}</p>` : ""}<div class="build-tabs">${p.builds.map((b, i) => `<button data-build="${i}" aria-pressed="false">${esc(b.name)}${b.recorded != null ? ` · ${b.recorded}/${b.set.moves.length} moves` : ""}</button>`).join("")}<button data-build="-1" aria-pressed="false">Custom build</button></div><div id="active-build"></div><section class="type-panel"><h3>Defensive type matchups · Gen ${state.gen}</h3><div class="matchups">${p.matchups
       .filter((t) => t.multiplier !== 1)
       .map(
         (t) =>
@@ -481,7 +565,7 @@ function renderEditor() {
 <strong>${statNames[i]}</strong><label><span class="visually-clipped">${statNames[i]} EV slider</span><input type="range" min="0" max="252" step="1" data-ev-slider="${k}" value="${s.evs?.[k] || 0}"></label>
 <label><span class="visually-clipped">${statNames[i]} EV value</span><input type="number" min="0" max="252" step="1" data-ev="${k}" value="${s.evs?.[k] || 0}"></label><span class="trained-value" data-stat-value="${k}"></span><div aria-hidden="true" class="training-track"><i data-training="${k}"></i></div></div>`).join("")}</div><p class="training-note">Stat at this set’s level with the selected nature and IVs, before battle modifiers.</p>` : '<p class="muted">Showdown represents maximum training as 252 in every stat. It is not a modern 510-point EV budget.</p>'}</div>
  <div class="spread-box"><div class="spread-header"><h4>${modern ? "Individual values / IVs" : "Determinant values / DVs"}</h4><span>${modern ? "0–31 per stat" : "0–15 · HP is derived from other DVs"}</span></div><div class="spread-grid">${statKeys.map((k, i) => `<label>${state.gen === 1 && (k === "spa" || k === "spd") ? "Special" : statNames[i]}<input type="number" min="0" max="${modern ? 31 : 15}" data-iv="${k}" value="${modern ? (s.ivs?.[k] ?? 31) : Math.floor((s.ivs?.[k] ?? 31) / 2)}" ${!modern && (k === "hp" || k === "spd") ? "disabled" : ""}></label>`).join("")}</div></div>
- <p class="mechanics-note">${raw ? "Source alternatives can change legality. Recheck after edits. Builds are checked against this exact format, not simulated for win rate." : "Workshop move suggestions span historical learn sources. The final validator checks combinations, generation availability and bans."}</p>${state.starterNote ? `<p class="mechanics-note">${esc(state.starterNote)}</p>` : ""}<div class="build-actions">${!raw ? '<button id="suggest-starter" class="secondary">Suggest a starter</button>' : ""}<button id="check-build" class="primary">Check legality ✓</button><button id="add-build" class="secondary">${state.editSlot === null ? "＋ Add to team" : `Save to slot ${state.editSlot + 1}`}</button><button id="export-build" class="secondary">Export ↗</button><a href="#team" class="profile-source">View team ↓</a></div><div id="validation-result" class="validation-result" role="status"></div>${state.mode === "games" ? '<details class="acquisition"><summary>Check move learn methods for this game</summary><p>Local PokéAPI records show learn methods for the selected game version. Trades and events may add other routes.</p><button id="load-acquisition" class="secondary">Look up these moves</button><div id="acquisition-result" role="status"></div></details>' : ""}</article>`;
+ <p class="mechanics-note">${raw ? "Source alternatives can change legality. Recheck after edits. Builds are checked against this exact format, not simulated for win rate." : "Workshop move suggestions span historical learn sources. The final validator checks combinations, generation availability and bans."}</p>${state.starterNote ? `<p class="mechanics-note">${esc(state.starterNote)}</p>` : ""}<div class="build-actions">${!raw ? '<button id="suggest-starter" class="secondary">Suggest a starter</button>' : ""}<button id="check-build" class="primary">Check legality <svg class="ui-icon" width="16" height="16" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#check"></use></svg></button><button id="add-build" class="secondary">${state.editSlot === null ? "Add to team" : `Save to slot ${state.editSlot + 1}`}</button><button id="export-build" class="secondary">Export <svg class="ui-icon" width="16" height="16" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg></button><a href="#team" class="profile-source">View team <svg class="ui-icon" width="16" height="16" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#down"></use></svg></a></div><div id="validation-result" class="validation-result" role="status"></div>${state.mode === "games" ? '<details class="acquisition"><summary>Check move learn methods for this game</summary><p>Local PokéAPI records show learn methods for the selected game version. Trades and events may add other routes.</p><button id="load-acquisition" class="secondary">Look up these moves</button><div id="acquisition-result" role="status"></div></details>' : ""}</article>`;
   updateMoveInfo();
   updateValidation();
   updateEVTotal();
@@ -588,6 +672,7 @@ async function checkBuild() {
 }
 function renderBench() {
   const team = savedBench(), format = activeFormat();
+  syncBuilderStart(team.length);
   $("#nav-team-count").textContent = team.length + "/6";
   $("#bench-count").textContent = `${team.length} / 6`;
   $("#team-context").textContent = format?.name || "Select a format";
@@ -642,7 +727,7 @@ async function acquisition() {
       moves: state.working.moves.filter(Boolean),
     });
     if (token !== state.check || !target.isConnected) return;
-    target.innerHTML = `<ul>${data.results.map((r) => `<li><b>${esc(r.move)}</b> · ${r.methods.length ? r.methods.map((m) => esc(m.method.replace(/-/g, " ")) + (m.level != null ? ` (level ${m.level})` : "")).join(", ") : "No matching record in this version group."}</li>`).join("")}</ul><p class="muted">${esc(data.versionGroup)} · default form · <a href="${esc(data.source)}" target="_blank" rel="noopener">PokéAPI source ↗</a></p>`;
+    target.innerHTML = `<ul>${data.results.map((r) => `<li><b>${esc(r.move)}</b> · ${r.methods.length ? r.methods.map((m) => esc(m.method.replace(/-/g, " ")) + (m.level != null ? ` (level ${m.level})` : "")).join(", ") : "No matching record in this version group."}</li>`).join("")}</ul><p class="muted">${esc(data.versionGroup)} · default form · <a href="${esc(data.source)}" target="_blank" rel="noopener">PokéAPI source <svg class="ui-icon" width="16" height="16" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg></a></p>`;
   } catch (e) {
     if (token === state.check && target.isConnected)
       target.textContent = e.message;
@@ -823,9 +908,10 @@ window.addEventListener("storage", (event) => {
   catch { state.storageError = "The browser team store could not be read."; }
   state.teamRevision++;
   state.editSlot = null;
-  if ($("#add-build")) $("#add-build").textContent = "＋ Add to team";
+  if ($("#add-build")) $("#add-build").textContent = "Add to team";
   $("#team-result").textContent = "The saved benches changed in another tab.";
-  renderBench();
+  if (state.format && savedBench().length && !state.rules) loadRules();
+  else renderBench();
 });
 $("#validate-team").addEventListener("click", () => validateBench());
 $("#export-team").addEventListener("click", () => validateBench(true));
@@ -947,7 +1033,7 @@ async function init() {
     state.format = query.get("format") || `gen${state.gen}ou`;
     const m = state.meta;
     $("#source-details").innerHTML =
-      `${m.availableSets.toLocaleString()} selectable source builds / ${m.totalSets.toLocaleString()} total source sets · ${m.supportedFormats} supported formats · ${esc(m.engine)}<br>Snapshot retrieved: ${esc(new Date(m.provenance.retrieved).toLocaleString())} · <a href="https://github.com/pkmn/smogon/tree/${esc(m.provenance.revision)}" target="_blank" rel="noopener">Pinned source revision ↗</a><br>${esc(m.provenance.copyright)} · <a href="https://github.com/smogon/pokemon-showdown" target="_blank" rel="noopener">Pokémon Showdown rules ↗</a><br>Not affiliated with Smogon, Pokémon Showdown, The Pokémon Company or Crypton. Alternate forms currently share their species artwork.`;
+      `${m.availableSets.toLocaleString()} selectable source builds / ${m.totalSets.toLocaleString()} total source sets · ${m.supportedFormats} supported formats · ${esc(m.engine)}<br>Snapshot retrieved: ${esc(new Date(m.provenance.retrieved).toLocaleString())} · <a href="https://github.com/pkmn/smogon/tree/${esc(m.provenance.revision)}" target="_blank" rel="noopener">Pinned source revision <svg class="ui-icon" width="14" height="14" aria-hidden="true"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg></a><br>${esc(m.provenance.copyright)} · <a href="https://github.com/smogon/pokemon-showdown" target="_blank" rel="noopener">Pokémon Showdown rules <svg class="ui-icon" width="14" height="14" aria-hidden="true"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg></a><br>Not affiliated with Smogon, Pokémon Showdown, The Pokémon Company or Crypton. Alternate forms currently share their species artwork.`;
     await loadContext();
   } catch (e) {
     if (token === metaRequest) showLoadError(e);

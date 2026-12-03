@@ -212,6 +212,178 @@
   .dex-page #detail .detail-tabs { flex-wrap: wrap; }
 }
 @media (hover: hover) and (pointer: fine) {
-  .dex-page .pokemon-grid .pokemon-card:hover .card-stage::before { opacity: 1; }
   .dex-page .dex-build-links .dex-lab-link:hover { box-shadow: 0 0 20px color-mix(in srgb, var(--wash) 25%, transparent); }
+}
+
+.dex-page .hero-hitbox picture { display: contents; }
+.dex-page { --miku-scene: var(--miku-scene-full); }
+@media (max-width: 600px) {
+  .dex-page { --miku-scene: var(--miku-scene-preview); }
+}
+
+/* A regional rail joins the featured artwork to the collection. Its station
+   markers share a single baseline and collapse to one selector on phones. */
+.region-index {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem clamp(1.4rem, 4vw, 4rem);
+  padding-block: 1rem;
+  margin: 0 0 clamp(1.5rem, 3.5vw, 3.2rem);
+  border-block: 1px solid var(--line);
+}
+.region-caption { display: grid; gap: .25rem; }
+.region-caption strong { color: var(--text); font-size: 1rem; letter-spacing: -.025em; }
+#region-range { color: var(--muted); font: 500 .75rem/1.5 ui-monospace, monospace; }
+#region-stops { display: flex; align-items: start; }
+#region-stops button {
+  position: relative;
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: .58rem;
+  min-height: 52px;
+  padding: .2rem .15rem;
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  line-height: 1.2;
+  font-family: inherit;
+  font-size: .82rem;
+  font-weight: 600;
+}
+#region-stops button:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - .76rem);
+  left: calc(50% + 5px);
+  width: calc(100% - 10px);
+  height: 1px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--lime) 39%, transparent), var(--line));
+}
+#region-stops i {
+  width: 9px;
+  height: 9px;
+  border: 1px solid color-mix(in srgb, var(--lime) 50%, var(--muted));
+  border-radius: 50%;
+}
+#region-stops button:is([aria-pressed="true"], :hover, :focus-visible) { color: var(--lime); }
+#region-stops [aria-pressed="true"] i {
+  background: var(--lime);
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 4px var(--lime), 0 0 14px var(--lime);
+}
+.region-picker { display: none; }
+.dex-page .region-index :focus-visible,
+.dex-page .pokemon-grid button:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+.dex-page .search-row .search { flex: 1 1 18rem; }
+.dex-page .search-row .fancy-select { max-width: none; }
+
+/* The brighter paint stays behind the subject. Transparent outer stops blend
+   the same scene into both the ink ground and the navy studio palettes. */
+.dex-page .hero-art { --subject-warm: #ff8a46; --subject-cool: #ffe3a4; }
+.dex-page .hero-art::before, .dex-page.miku-mode .hero-art::before {
+  inset: -3% -3% 15%;
+  background:
+    radial-gradient(ellipse 55% 9% at 50% 83%, color-mix(in srgb,var(--subject-warm) 34%,transparent), transparent),
+    radial-gradient(ellipse 49% 41% at 56% 52%, color-mix(in srgb,var(--subject-cool) 32%,transparent), transparent),
+    radial-gradient(ellipse 57% 56% at 48% 53%, color-mix(in srgb,var(--subject-warm) 47%,transparent), transparent);
+}
+.dex-page .hero-art .dex-hero-field::before {
+  inset: 1% 0;
+  opacity: .8;
+  background:
+    radial-gradient(ellipse 135% 130% at 14% -69%, transparent 95%, color-mix(in srgb,var(--subject-cool) 32%,transparent) 99%, transparent),
+    radial-gradient(ellipse 125% 140% at 94% 176%, transparent 97%, color-mix(in srgb,var(--subject-warm) 60%,transparent) 99.5%, transparent);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 54%, black 25%, transparent 73%);
+  mask-image: radial-gradient(ellipse at 50% 54%, black 25%, transparent 73%);
+}
+.dex-page .hero-facts span, .dex-page .feature-label > span:first-child { font-size: .72rem; }
+
+/* Each family has a different engraved foil behind the local art. The
+   shared pointer controller provides one cached set of coordinates per stage. */
+.dex-page .card-stage { --engraving: repeating-linear-gradient(128deg, transparent 0 10px, var(--wash) 11px, transparent 12px 19px); }
+.dex-page .card-stage:is([data-type-pattern="water" i],[data-type-pattern="ghost" i],[data-type-pattern="psychic" i],[data-type-pattern="flying" i]) {
+  --engraving: repeating-radial-gradient(ellipse 90% 38% at 20% 90%, transparent 0 9px, var(--wash) 10px, transparent 11px 19px);
+}
+.dex-page .card-stage:is([data-type-pattern="grass" i],[data-type-pattern="bug" i],[data-type-pattern="fairy" i],[data-type-pattern="poison" i]) {
+  --engraving: radial-gradient(ellipse 3px 1.4px at center, var(--wash) 75%, transparent) 0 0 / 12px 11px;
+}
+.dex-page .card-stage:is([data-type-pattern="rock" i],[data-type-pattern="ice" i],[data-type-pattern="steel" i],[data-type-pattern="ground" i]) {
+  --engraving: repeating-linear-gradient(53deg, transparent 0 14px, var(--wash) 15px, transparent 16px 26px),
+    repeating-linear-gradient(-53deg, transparent 0 14px, var(--wash-alt) 15px, transparent 16px 26px);
+}
+.dex-page .pokemon-grid .card-stage::before {
+  inset: 8% 4% 1%;
+  opacity: .32;
+  background: var(--engraving);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 10%, transparent 69%);
+  mask-image: radial-gradient(ellipse at center, black 10%, transparent 69%);
+}
+.dex-page .pokemon-grid .card-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at var(--mx,50%) var(--my,50%), color-mix(in srgb,var(--wash) 48%,transparent), transparent 48%),
+    linear-gradient(123deg, transparent 25%, color-mix(in srgb,var(--wash) 25%,transparent) 41%, #fff7 49%,color-mix(in srgb,var(--wash-alt) 34%,transparent) 56%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 12%, transparent 70%);
+  mask-image: radial-gradient(ellipse at center, black 12%, transparent 70%);
+  opacity: 0;
+}
+.dex-page .pokemon-grid .pokemon-card:focus-within .card-stage::after { opacity: .8; }
+.dex-page .pokemon-grid .pokemon-card:focus-within .card-stage::before { opacity: .64; }
+.dex-page .pokemon-grid .card-title > span { color: var(--muted); font-size: .69rem; }
+.dex-page .pokemon-grid .card-bottom button { display: inline-flex; align-items: center; gap: .25rem; }
+.dex-page .pokemon-grid .card-bottom .ui-icon { width: .95em; height: .95em; }
+.dex-page .pokemon-grid .pokemon-card .art-open img { transform: none; }
+@media (hover: hover) and (pointer: fine) {
+  .dex-page .pokemon-grid .pokemon-card:hover .card-stage::after { opacity: .85; }
+  .dex-page .pokemon-grid .pokemon-card:hover .card-stage::before { opacity: .7; }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .dex-page:not(.motion-off) .pokemon-grid .card-stage:hover .art-open img:not(.pixel) {
+    transform: perspective(610px) rotateX(var(--art-tilt-x)) rotateY(var(--art-tilt-y)) scale(1.034);
+  }
+  .dex-page:not(.motion-off) .pokemon-grid .card-stage::after,
+  .dex-page:not(.motion-off) .pokemon-grid .card-stage::before { transition: opacity 180ms ease-out; }
+}
+.dex-loading-card {
+  height: clamp(225px,27vw,342px);
+  background:
+    radial-gradient(ellipse 34% 29% at 50% 34%, color-mix(in srgb,var(--lime) 14%,transparent),transparent),
+    linear-gradient(var(--line),var(--line)) left 6% bottom 27% / 55% .85rem no-repeat,
+    linear-gradient(var(--line),var(--line)) left 5% bottom 15% / 36% .45rem no-repeat;
+}
+.dex-page #detail .live-loading::before {
+  display: block;
+  content: "";
+  width: min(100%,27rem);
+  height: 1.85rem;
+  margin-bottom: .35rem;
+  background:
+    linear-gradient(var(--line),var(--line)) left top / 94% .55rem no-repeat,
+    linear-gradient(var(--line),var(--line)) left bottom / 62% .55rem no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dex-page:not(.motion-off) :is(.dex-loading-card,.live-loading::before) { animation: dex-loading 1.3s ease-in-out infinite alternate; }
+  @keyframes dex-loading { from { opacity: .65; } to { opacity: 1; } }
+}
+@media (max-width: 860px) {
+  .region-index { grid-template-columns: minmax(0,1fr) auto; gap: .75rem; }
+  #region-stops { display: none; }
+  .region-picker { display: block; min-width: 0; }
+  .dex-page .region-picker .fancy-select { min-width: 8.5rem; width: auto; max-width: none; }
+  .dex-page .region-picker .select-trigger,
+  .dex-page .region-picker [role="option"] { min-height: 44px; }
+  .dex-page .region-picker .select-menu { left: auto; right: 0; }
+}
+@media (max-width: 480px) {
+  .region-caption strong { font-size: .94rem; }
+  .region-caption small { font-size: .7rem; }
+  .dex-page .search-row .fancy-select { width: 100%; }
+  .dex-page .dex-controls .display-options { row-gap: .55rem; }
+  .dex-page .pokemon-grid .card-bottom { justify-content: start; }
 }

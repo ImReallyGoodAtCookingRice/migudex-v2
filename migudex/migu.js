@@ -33,25 +33,15 @@ function safeSpriteSwap(img, src) {
 }
 /* Prasant Baral | MIGUDEX theme and interactions */
 
-let miguSettings = {
-  miku: false,
+const miguSettings = {
   disableAnimations: false,
   heroDisabled: false,
+  ...window.MiguTheme.settings(),
+  miku: window.MiguTheme.miku,
 };
-try {
-  miguSettings = {
-    ...miguSettings,
-    miku: localStorage.getItem("migudex-hub-theme") === "miku",
-    ...JSON.parse(localStorage.getItem("migudex-settings") || "{}"),
-  };
-} catch {
-  /* Defaults work without storage. */
-}
-function saveMiguSettings() {
-  miguSettings.disableAnimations = window.MiguExperience.disabled;
+function saveMiguSettings(changes) {
   try {
-    localStorage.setItem("migudex-settings", JSON.stringify(miguSettings));
-    localStorage.setItem("migudex-hub-theme", miguSettings.miku ? "miku" : "victini");
+    localStorage.setItem("migudex-settings", JSON.stringify({...window.MiguTheme.settings(), ...changes}));
   } catch {
     /* Collection export remains available. */
   }
@@ -105,12 +95,13 @@ function setHeroSprite(active) {
   $("#hero-stage").classList.toggle("hero-hover", allowed);
   if (miguSettings.miku) {
     spriteRequests.set(img, (spriteRequests.get(img) || 0) + 1);
-    img.src = miguSettings.scene
-      ? `assets/miku/stage-${miguSettings.scene}.webp`
-      : "assets/miku/profile.webp";
+    const scene = ["classic", "sakura", "snow", "night"].includes(miguSettings.scene) ? miguSettings.scene : "classic";
+    $("#hero-preview").srcset = `assets/miku/preview/stage-${scene}.webp`;
+    img.src = `assets/miku/stage-${scene}.webp`;
     img.classList.remove("pixel");
     return;
   }
+  $("#hero-preview").removeAttribute("srcset");
   safeSpriteSwap(img, imageSource(byId.get(494), allowed));
 }
 $(".hero-hitbox").addEventListener("pointerenter", () => setHeroSprite(true));
@@ -120,14 +111,12 @@ $(".hero-hitbox").addEventListener("blur", () => setHeroSprite(false));
 $("#hero-disable").addEventListener("change", (event) => {
   miguSettings.heroDisabled = event.target.checked;
   applyMotion();
-  saveMiguSettings();
+  saveMiguSettings({heroDisabled: miguSettings.heroDisabled});
 });
 document.addEventListener("migu:motion", applyMotion);
 function applyTheme() {
-  const miku = Boolean(miguSettings.miku);
-  document.body.classList.toggle("miku-mode", miku);
-  $("#theme-toggle").setAttribute("aria-pressed", miku);
-  $("#theme-label").textContent = miku ? "Victini mode" : "Miku mode";
+  const miku = window.MiguTheme.miku;
+  miguSettings.miku = miku;
   $("#hero-name").textContent = miku ? "Hatsune Miku" : "Victini";
   $(".art-coordinate").firstChild.textContent = miku
     ? "VOCALOID / "
@@ -146,50 +135,9 @@ function applyTheme() {
   }
   $("#hero-image").alt = miku ? "Hatsune Miku" : "Victini";
   $("#hero-open").hidden = miku;
-  $('meta[name="theme-color"]').content = miku ? "#0b1725" : "#101a1b";
   setHeroSprite(false);
 }
-let changingTheme = false;
-$("#theme-toggle").addEventListener("click", async () => {
-  if (changingTheme) return;
-  changingTheme = true;
-  const button = $("#theme-toggle"),
-    overlay = $("#theme-transition");
-  button.disabled = true;
-  const next = !miguSettings.miku;
-  const change = () => {
-    miguSettings.miku = next;
-    applyTheme();
-    saveMiguSettings();
-  };
-  let applied = false;
-  try {
-    if (!motionAllowed()) { change(); return; }
-    const r = button.getBoundingClientRect();
-    const origin = `${r.left + r.width / 2}px ${r.top + r.height / 2}px`;
-    overlay.classList.toggle("to-victini", !next);
-    overlay.classList.add("transition-active");
-    const enter = window.MiguExperience.animate(overlay, [
-      { clipPath: `circle(0px at ${origin})`, opacity: 1 },
-      { clipPath: `circle(${Math.hypot(innerWidth, innerHeight)}px at ${origin})`, opacity: 1 },
-    ], { duration: 380, easing: "ease-in-out", fill: "forwards" });
-    await enter?.finished;
-    change();
-    applied = true;
-    const leave = window.MiguExperience.animate(overlay, [
-      { opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(1.06)" },
-    ], { duration: 300, easing: "ease-out", fill: "forwards" });
-    await leave?.finished;
-  } catch {
-    // Turning motion off mid-transition must still apply the chosen theme.
-    if (!applied) change();
-  } finally {
-    overlay.getAnimations?.().forEach(animation => animation.cancel());
-    overlay.classList.remove("transition-active");
-    button.disabled = false;
-    changingTheme = false;
-  }
-});
+document.addEventListener("migu:theme", applyTheme);
 
 // Local entries stay available offline; each visit starts with a different one.
 let factIndex = -1;
@@ -205,7 +153,8 @@ function randomFact() {
   const entry = facts[next];
   $("#fact-text").textContent = entry.text;
   $("#fact-pokemon").textContent =
-    `${entry.name} · ${number(entry.id)} · Pokémon ${title(entry.version)} ↗`;
+    `${entry.name} · ${number(entry.id)} · Pokémon ${title(entry.version)}`;
+  $("#fact-pokemon").insertAdjacentHTML("beforeend", " " + dexIcon("arrow-up-right"));
   $("#fact-pokemon").dataset.open = entry.id;
   if (motionAllowed())
     window.MiguExperience.animate($(".dex-fact"),

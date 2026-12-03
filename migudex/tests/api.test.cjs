@@ -150,3 +150,14 @@ test("React production entries load locally and preserve the static asset bounda
   }
   assert.equal((await fetch(base+"/vendor/package.json")).status,404);
 });
+
+test("compressed and identity transfers expose identical route content", async () => {
+  for (const route of ["/api/catalog?gen=1", "/data.js", "/vendor/react.js", "/pokedex.html"]) {
+    const get = encoding => fetch(base + route, {headers: {"Accept-Encoding": encoding}});
+    const [compressed, plain] = await Promise.all([get("br, gzip;q=0.7"), get("gzip;q=0, *;q=1")]);
+    assert.equal(compressed.headers.get("content-encoding"), "gzip", route);
+    assert.equal(plain.headers.get("content-encoding"), null, route);
+    assert.equal(compressed.headers.get("vary"), "Accept-Encoding", route);
+    assert.equal(await compressed.text(), await plain.text(), route);
+  }
+});

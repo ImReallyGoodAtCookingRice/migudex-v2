@@ -6,12 +6,18 @@
     <script src="navigation.js"></script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#101a1b" />
-    <meta
-      name="description"
-      content="MIGUDEX — Pokémon, Victini and a little Miku."
-    />
-    <title>MIGUDEX — Prasant's Pokémon field guide</title>
+    <meta name="theme-color" content="#090f20" />
+
+    <meta name="description" content="Browse 1,025 Pokémon by region and type, explore their evolutions and save the forms you love.">
+    <link rel="canonical" href="http://127.0.0.1:5502/pokedex.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="MIGUDEX">
+    <meta property="og:title" content="National Pokédex · MIGUDEX">
+    <meta property="og:description" content="Browse 1,025 Pokémon by region and type, explore their evolutions and save the forms you love.">
+    <meta property="og:url" content="http://127.0.0.1:5502/pokedex.html">
+    <meta property="og:image" content="http://127.0.0.1:5502/assets/miku/stage-classic.webp">
+    <meta property="og:image:alt" content="Classic Hatsune Miku studio artwork">
+    <title>National Pokédex · MIGUDEX</title>
     <link rel="icon" href="favicon.svg" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="migu.css" /><link rel="stylesheet" href="polish.css" />
@@ -31,7 +37,8 @@
 
     <link rel="stylesheet" href="site-navigation.css">
   </head>
-  <body class="dex-page">
+  <body class="dex-page miku-colors miku-mode">
+    <script src="theme.js"></script>
     <a class="skip" href="#collection">Skip to Pokémon</a>
     <header class="topbar site-header">
       <a class="brand" href="./" aria-label="MIGUDEX home"
@@ -43,7 +50,7 @@
         <a href="competitive.html">Team builder</a>
         <a href="battle.html">Battle room</a>
       </nav>
-      <div class="home-tools"><a class="trainer" aria-label="Creator profile on GitHub" href="https://github.com/ImReallyGoodAtCookingRice"
+      <div class="home-tools"><button class="theme-button site-theme" type="button" role="switch" aria-checked="true" aria-label="Miku mode" data-theme-switch><svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#sound"></use></svg><span>Miku mode</span><i aria-hidden="true"></i></button><a class="trainer" aria-label="Creator profile on GitHub" href="https://github.com/ImReallyGoodAtCookingRice"
         ><img src="assets/miku/profile.webp" alt="Miku profile picture" /><span
           >imreallygoodatcookingrice</span
         ></a
@@ -61,7 +68,7 @@
             <div class="fact-heading">
               <span>✦ DID YOU KNOW?</span
               ><button id="new-fact" aria-label="Show another Pokédex fact">
-                ↻
+                <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#refresh"></use></svg>
               </button>
             </div>
             <p id="fact-text" aria-live="polite">Loading a Pokédex entry…</p>
@@ -69,16 +76,8 @@
           </div>
           <div class="hero-actions">
             <a class="button primary" href="#collection"
-              >Explore the Pokédex ↗</a
-            ><button
-              id="theme-toggle"
-              class="button theme-toggle"
-              aria-pressed="false"
+              >Explore the Pokédex <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg></a
             >
-              <span class="theme-icon">♫</span
-              ><span id="theme-label">Miku mode</span
-              ><span class="switch-track"><i></i></span>
-            </button>
           </div>
           <div class="hero-facts">
             <div><strong id="species-count">—</strong><span>POKÉMON</span></div>
@@ -91,12 +90,12 @@
         <div class="hero-art" id="hero-stage" data-scroll-scene>
           <div class="dex-hero-field" data-scroll-layer aria-hidden="true"><i></i><i></i><i></i><i></i></div>
           <span class="art-coordinate">DEX NUMBER / <span id="hero-number">0494</span></span>
-          <div class="hero-hitbox" tabindex="0" aria-label="Animate featured character"><img
+          <div class="hero-hitbox" tabindex="0" aria-label="Animate featured character"><picture><source id="hero-preview" media="(max-width: 600px)" srcset="assets/miku/preview/stage-classic.webp"><img
             id="hero-image"
-            src="assets/art/494.webp"
-            alt="Victini"
+            src="assets/miku/stage-classic.webp"
+            alt="Hatsune Miku"
             fetchpriority="high"
-          /></div>
+          /></picture></div>
           <div class="feature-label">
             <span>FEATURED</span
             ><strong id="hero-name">Victini</strong>
@@ -111,7 +110,7 @@
             data-open="494"
             aria-label="Discover Victini"
           >
-            ↗
+            <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg>
           </button>
           <label class="hero-motion"
             ><input type="checkbox" id="hero-disable" />Disable hero
@@ -119,14 +118,19 @@
           >
         </div>
       </section>
-      <div class="decor-divider" aria-hidden="true">
-        <div class="divider-line"></div>
-        <span>✧</span>
-        <div class="crystal-divider"><i></i><i></i><i></i><i></i><i></i></div>
-        <span>✦</span>
-        <div class="divider-line"></div>
-      </div>
       <section id="collection" class="collection">
+        <div class="region-index" role="group" aria-labelledby="region-heading">
+          <div class="region-caption">
+            <strong id="region-heading">Browse by region</strong>
+            <small id="region-range">National № 0001–1025</small>
+          </div>
+          <div id="region-stops"></div>
+          <div class="region-picker"><label class="select-label">
+            <span>Region</span><select id="generation" aria-label="Filter generation">
+              <option value="">All regions</option>
+            </select>
+          </label></div>
+        </div>
         <div class="dex-shelves" role="group" aria-label="Pokédex collection">
           <button type="button" class="active" data-view="all" aria-pressed="true">All Pokémon</button>
           <button type="button" data-view="favorites" aria-pressed="false">Favorites <span id="favorite-count">0</span></button>
@@ -137,8 +141,8 @@
             <h2 id="collection-title">National Pokédex</h2>
           </div>
           <div>
-            <button id="export" class="text-button">↓ Export collection</button
-            ><button id="import" class="text-button">↑ Import</button
+            <button id="export" class="text-button"><svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#down"></use></svg> Export collection</button
+            ><button id="import" class="text-button"><svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#up"></use></svg> Import</button
             ><input
               type="file"
               id="import-file"
@@ -159,11 +163,6 @@
               autocomplete="off"
             /><kbd>/</kbd></label
           ><label class="select-label"
-            ><span>GENERATION</span
-            ><select id="generation" aria-label="Filter generation">
-              <option value="">All generations</option>
-            </select></label
-          ><label class="select-label"
             ><span>SORT BY</span
             ><select id="sort" aria-label="Sort Pokémon">
               <option value="number">Pokédex number</option>
@@ -181,7 +180,7 @@
           aria-label="Filter by types; matches every selected type"
         ></div>
         <div class="results-row">
-          <p id="result-count" aria-live="polite"></p>
+          <p id="result-count" aria-live="polite">Opening the local Pokédex…</p>
           <div class="display-options">
             <label
               ><input id="legendary" type="checkbox" /> Legendary &
@@ -195,7 +194,11 @@
         </div>
         </div>
         <div id="team-summary" hidden></div>
-        <div id="grid" class="pokemon-grid"></div>
+        <div id="grid" class="pokemon-grid">
+          <div class="dex-loading-card" aria-hidden="true"></div>
+          <div class="dex-loading-card" aria-hidden="true"></div>
+          <div class="dex-loading-card" aria-hidden="true"></div>
+        </div>
         <div id="empty" class="empty" hidden>
           <span>⌕</span>
           <h3 id="empty-title">No matching Pokémon</h3>
@@ -205,7 +208,7 @@
           </button>
         </div>
         <div class="load-row">
-          <button id="load-more" class="button outline">Discover more ↓</button>
+          <button id="load-more" class="button outline">Discover more <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#down"></use></svg></button>
           <p id="page-count"></p>
         </div>
       </section>
@@ -315,7 +318,7 @@
     </footer>
     <div id="compare-bar" class="compare-bar" hidden>
       <span id="compare-label"></span
-      ><button id="compare-open" class="button primary">Compare stats ↗</button
+      ><button id="compare-open" class="button primary">Compare stats <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg></button
       ><button
         id="compare-clear"
         class="icon-button"
@@ -332,14 +335,7 @@
       <div id="comparison-content"></div>
       <button class="dialog-close" aria-label="Close comparison">×</button>
     </dialog>
-    <dialog id="miku-studio" aria-label="Miku studio"><button class="dialog-close" aria-label="Close Miku studio">×</button><div class="studio-heading"><img src="assets/miku/miku-logo.svg" alt="Hatsune Miku"><h2>Miku studio</h2><p>Choose a look for Miku mode.</p></div><div class="studio-scenes"><button data-scene="classic" aria-pressed="false"><img src="assets/miku/stage-classic.webp" alt="Classic Miku artwork"><span>Classic<i>✦</i></span></button><button data-scene="sakura" aria-pressed="false"><img src="assets/miku/stage-sakura.webp" alt="Sakura Miku artwork"><span>Sakura<i>✦</i></span></button><button data-scene="snow" aria-pressed="false"><img src="assets/miku/stage-snow.webp" alt="Snow Miku artwork"><span>Snow<i>✦</i></span></button><button data-scene="night" aria-pressed="false"><img src="assets/miku/stage-night.webp" alt="Night Miku artwork"><span>Night<i>✦</i></span></button></div><div class="studio-dance"><button id="miku-encore"><img class="sticker-image" src="assets/miku/dance-still.webp" data-still="assets/miku/dance-still.webp" data-motion="assets/miku/dance.gif" alt="Dancing Miku"><span>Encore! ✦</span></button></div></dialog><div id="toast" class="toast" role="status"></div>
-    <div id="theme-transition" aria-hidden="true">
-      <div class="transition-slice slice-a"></div>
-      <div class="transition-slice slice-b"></div>
-      <div class="transition-ring"></div>
-      <img src="assets/miku/miku-logo.svg" alt="" />
-      <div class="transition-streaks"></div>
-    </div>
+    <dialog id="miku-studio" aria-label="Miku studio"><button class="dialog-close" aria-label="Close Miku studio">×</button><div class="studio-heading"><img src="assets/miku/miku-logo.svg" alt="Hatsune Miku"><h2>Miku studio</h2><p>Choose a look for Miku mode.</p></div><div class="studio-scenes"><button data-scene="classic" aria-pressed="false"><img loading="lazy" decoding="async" src="assets/miku/preview/stage-classic.webp" alt="Classic Miku artwork"><span>Classic<i>✦</i></span></button><button data-scene="sakura" aria-pressed="false"><img loading="lazy" decoding="async" src="assets/miku/preview/stage-sakura.webp" alt="Sakura Miku artwork"><span>Sakura<i>✦</i></span></button><button data-scene="snow" aria-pressed="false"><img loading="lazy" decoding="async" src="assets/miku/preview/stage-snow.webp" alt="Snow Miku artwork"><span>Snow<i>✦</i></span></button><button data-scene="night" aria-pressed="false"><img loading="lazy" decoding="async" src="assets/miku/preview/stage-night.webp" alt="Night Miku artwork"><span>Night<i>✦</i></span></button></div><div class="studio-dance"><button id="miku-encore"><img class="sticker-image" src="assets/miku/dance-still.webp" data-still="assets/miku/dance-still.webp" data-motion="assets/miku/dance.gif" alt="Dancing Miku"><span>Encore! ✦</span></button></div></dialog><div id="toast" class="toast" role="status"></div>
   </body>
 </html>
 <!-- github: ImReallyGoodAtCookingRice | discord: imreallygoodatcookingrice -->

@@ -123,3 +123,67 @@ body > header.site-header nav a[aria-current="page"]::after {
   body > header.site-header .home-tools { grid-column: 2; }
   body > header.site-header .experience-motion { width: 36px; }
 }
+
+.ui-icon {
+  display: inline-block;
+  flex: none;
+  width: 1.05em;
+  height: 1.05em;
+  vertical-align: -.14em;
+  pointer-events: none;
+}
+body > header.site-header .site-theme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .42rem;
+  min-height: 40px;
+  padding: .35rem .7rem;
+  color: var(--fx-ink);
+  font: 650 .8rem/1 "Migu UI", system-ui, sans-serif;
+  border: 1px solid color-mix(in srgb, var(--fx-citron) 35%, transparent);
+  border-radius: 100px;
+  background: color-mix(in srgb, var(--fx-citron) 5%, var(--fx-ground));
+}
+.site-theme .ui-icon { color: var(--fx-citron); }
+.site-theme i {
+  display: inline-flex;
+  align-items: center;
+  width: 1.65rem;
+  height: .95rem;
+  padding: 2px;
+  box-sizing: border-box;
+  border-radius: 1rem;
+  background: #50615d;
+}
+.site-theme i::after {
+  content: "";
+  width: .65rem;
+  height: .65rem;
+  border-radius: 50%;
+  background: #fff;
+}
+.site-theme[aria-checked="true"] i { background: #17756b; }
+.site-theme[aria-checked="true"] i::after { transform: translateX(.7rem); background: #adfff3; }
+body > header.site-header .site-theme:is(:hover, :focus-visible) { border-color: var(--fx-citron); }
+@media (max-width: 500px) {
+  body > header.site-header { --site-gutter: 10px; }
+  body > header.site-header .site-theme { gap: .3rem; font-size: .77rem; padding-inline: .5rem; min-height: 36px; }
+  .site-theme .ui-icon { display: none; }
+  body > header.site-header .home-tools { gap: 4px; }
+  body > header.site-header .trainer img { width: 25px; height: 25px; }
+}
+.theme-ribbon {
+  position: fixed; inset: -10vh -18vw;
+  z-index: 70; pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(ellipse 48% 4% at 56% 52%, color-mix(in srgb, var(--fx-citron) 62%,transparent), transparent),
+              radial-gradient(ellipse 51% 13% at 50% 52%, color-mix(in srgb, var(--fx-coral) 34%,transparent), transparent);
+}
+.theme-ribbon canvas { display: block; width: 100%; height: 100%; }
+.theme-ribbon:has(canvas) { background: none; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.motion-off) .site-theme i::after { transition: transform 140ms ease-out; }
+}
+@media (prefers-reduced-motion: reduce) { .theme-ribbon { display: none; } }
+.motion-off .theme-ribbon { display: none; }
