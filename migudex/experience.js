@@ -22,54 +22,18 @@
   (header?.querySelector(".home-tools") || header)?.append(tools);
   const motionButton = tools.querySelector("button");
   const box = document.querySelector("#disable-animations");
-  // Two tiled grain planes slide independently. Between them, a handful of
-  // larger grains follow their own paths. The compositor owns all idle motion.
   const atmosphere = document.createElement("div");
   atmosphere.className = "experience-atmosphere";
   atmosphere.setAttribute("aria-hidden", "true");
-  const fragments = document.createDocumentFragment();
-  for (let i = 0; i < 34; i++) {
-    const grain = document.createElement("i");
-    // A deterministic low-discrepancy sequence distributes specks at every width.
-    grain.style.left = (100 * ((.12 + i * .754877666) % 1)) + "%";
-    grain.style.top = (100 * ((.44 + i * .569840296) % 1)) + "%";
-    grain.style.setProperty("--dx", (49 + (i * 19) % 78) + "px");
-    grain.style.setProperty("--dy", (24 + (i * 13) % 51) + "px");
-    grain.style.setProperty("--period", (5 + (i * 7) % 6) + "s");
-    grain.style.animationDelay = "-" + ((i * 3.73) % 17).toFixed(2) + "s";
-    fragments.append(grain);
-  }
-  atmosphere.append(fragments);
   body.prepend(atmosphere);
 
-  let lastScroll = window.scrollY, lift = 0, settling;
-  function settleGrain() {
-    clearTimeout(settling);
-    lift = 0;
-    atmosphere.removeAttribute("data-scrolling");
-    atmosphere.style.removeProperty("transform");
+  function syncGrainVisibility() {
+    atmosphere.toggleAttribute("data-paused", document.hidden);
   }
-  function scrollGrain(top) {
-    const delta = top - lastScroll;
-    lastScroll = top;
-    if (!delta || !enabled() || document.hidden) return;
-    lift = Math.max(-16, Math.min(16, lift - delta * .11));
-    atmosphere.setAttribute("data-scrolling", "");
-    atmosphere.style.transform = "translate3d(0," + lift.toFixed(2) + "px,0)";
-    clearTimeout(settling);
-    settling = setTimeout(settleGrain, 100);
-  }
-  function pauseGrain(paused) {
-    atmosphere.toggleAttribute("data-paused", paused);
-    if (paused) settleGrain();
-  }
-  document.addEventListener("visibilitychange", () => pauseGrain(document.hidden));
-  window.addEventListener("pagehide", () => pauseGrain(true));
-  window.addEventListener("pageshow", () => {
-    lastScroll = window.scrollY;
-    pauseGrain(document.hidden);
-  });
-  document.addEventListener("migu:motion", () => { if (!enabled()) settleGrain(); });
+  syncGrainVisibility();
+  document.addEventListener("visibilitychange", syncGrainVisibility);
+  window.addEventListener("pagehide", () => atmosphere.setAttribute("data-paused", ""));
+  window.addEventListener("pageshow", syncGrainVisibility);
 
   function animate(element, frames, options) {
     if (!enabled() || !element?.animate) return null;
@@ -188,7 +152,6 @@
   function updateScroll() {
     scrollFrame = 0;
     const top = window.scrollY;
-    scrollGrain(top);
     progress.style.scale = `${maxScroll > 0 ? Math.min(1, top / maxScroll) : 0} 1`;
     body.classList.toggle("has-scrolled", top > 18);
     if (!measuredScenes.length || document.hidden || !enabled()) return;

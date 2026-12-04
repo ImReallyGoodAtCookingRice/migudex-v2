@@ -47,7 +47,7 @@ The portfolio recording informed scale, pacing and the use of one interactive fo
 
 The builder’s six-light meter reflects the occupied slots for the selected format. Its main action moves from choosing a species to filling the next slot, then to reviewing a complete team. Keep the featured artwork links usable with a keyboard. The battle console gives each active Pokémon its own order, with a separate Tera checkbox and target control. Keep the field visible while switching between partners.
 
-Two small, seamless grain tiles drift at different speeds over the paper texture. A few brighter flecks give the eye individual particles to follow. Native scrolling nudges the texture by up to 16 pixels, then it settles as the page comes to rest. Hidden pages pause the grain, and either motion preference leaves a static texture. These layers sit behind text and controls.
+The background should read as a single matte color at reading distance. Three stationary samples of one fine monochrome texture dissolve at different rates, so small patches gain and lose density without travelling. All three samples have the same average brightness. Opacity on their shared container limits the contrast as they overlap. The texture stays anchored to the viewport during native scrolling. Hidden pages pause it, and either motion preference gives a still surface.
 
 ## Extending the design
 

@@ -51,7 +51,7 @@ Coverage describes base typing and selected moves. Abilities, items, transformat
 - Use the heart for favorites, or add up to six Pokémon to your team.
 - Select two Pokémon with Compare for side-by-side base stats.
 - Export your collection as JSON to keep a backup. Import merges favorites and fills available team slots.
-- Use **Motion** in the header on any page. The fine grain drifts behind the page and responds to scrolling. Turn Motion off for a still texture. This preference also controls stat bars, sprites and studio effects. The operating system’s reduced-motion setting also turns these effects off.
+- Use **Motion** in the header on any page. The background has a fine grain that changes gently in place as you read or scroll. Turn Motion off for a still texture. This preference also controls stat bars, sprites and studio effects. The operating system’s reduced-motion setting also turns these effects off.
 
 ## Data and storage
 
