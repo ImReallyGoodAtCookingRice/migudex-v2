@@ -164,6 +164,7 @@
 
 /* Porygon projects the two paths from a set's provenance to the rules check. */
 .source-guide {
+  scroll-margin-top: calc(var(--site-header-height, 64px) + 1rem);
   --source-mint: #79efe1;
   --source-rose: #f69fb7;
   position: relative;
@@ -207,6 +208,12 @@
 .source-art img { width: 96%; height: 100%; object-fit: contain; }
 .source-intro h2 { margin: 0; color: var(--ink); font: 640 clamp(1.95rem,3.5vw,3.5rem)/1.02 "Mona MIGUDEX","Space Grotesk",sans-serif; letter-spacing: -.06em; }
 .source-intro p { max-width: 32ch; margin: .8em 0 0; color: var(--muted); font-size: clamp(.94rem,1vw,1.04rem); line-height: 1.5; }
+.source-intro a {
+  color: var(--source-mint);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.source-intro > a { display: inline-flex; align-items: center; min-height: 44px; font-size: .88rem; }
 .source-paths { display: grid; }
 .source-paths a {
   --link-accent: var(--source-mint);

@@ -25,7 +25,7 @@ test("first visits use Miku, and the header switch carries a choice across route
     assert.equal(await hub.getByRole("switch", {name: "Miku mode"}).isChecked(), false);
     assert.equal(await hub.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true, file);
     assert.equal(await hub.locator('link[rel="canonical"]').getAttribute("href"), app.base + "/" + file);
-    assert.equal(await hub.locator(".theme-ribbon").count(), 0);
+    assert.equal(await hub.locator(".experience-atmosphere").count(), 1);
   }
 });
 
@@ -47,22 +47,17 @@ test("older settings retain their theme and studio scene when the universal swit
   assert.equal(await page.evaluate(() => localStorage.getItem("migudex-hub-theme")), "miku");
 });
 
-test("theme switches commit immediately and turning motion off cancels an in-flight sweep", async t => {
+test("palette selection commits immediately while background motion is disabled", async t => {
   const page = await app.browser.newPage({reducedMotion: "no-preference"});
   t.after(() => page.close());
   await page.goto(app.base + "/battle.html");
-  const states = await page.evaluate(() => {
-    const toggle = document.querySelector("[data-theme-switch]");
-    toggle.click();
-    const first = [toggle.getAttribute("aria-checked"), Boolean(document.querySelector(".theme-ribbon"))];
-    toggle.click();
-    document.querySelector(".experience-motion").click();
-    return {first, checked: toggle.getAttribute("aria-checked"), disabled: window.MiguExperience.disabled};
-  });
-  assert.deepEqual(states, {first: ["false", true], checked: "true", disabled: true});
-  await page.waitForFunction(() => !document.querySelector(".theme-ribbon"));
-  await page.getByRole("switch", {name: "Miku mode"}).click();
-  assert.equal(await page.locator(".theme-ribbon").count(), 0);
+  await page.locator(".experience-motion").click();
+  const toggle = page.getByRole("switch", {name: "Miku mode"});
+  await toggle.click();
+  assert.equal(await toggle.isChecked(), false);
+  assert.equal(await page.evaluate(() => window.MiguExperience.disabled), true);
+  await toggle.click();
+  assert.equal(await toggle.isChecked(), true);
 });
 
 test("changing the Pokédex hero setting preserves scene choices saved by another tab", async t => {

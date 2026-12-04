@@ -38,6 +38,24 @@ const state = {
 };
 const { request: api, analysisRules } = window.MiguWorkbenchApi;
 const backups = window.MiguTeamBackup;
+// A direct editor bookmark first lands against a short loading placeholder.
+// Realign it as the profile and its recommendations fill the space above it.
+// A player moving on during either request takes precedence over the bookmark.
+function initialEditorBookmark() {
+  if (location.hash !== "#build-area" || query.has("build") ||
+      performance.getEntriesByType("navigation")[0]?.type === "back_forward") return;
+  const input = new AbortController();
+  const cancel = () => input.abort();
+  for (const event of ["wheel", "pointerdown", "keydown", "hashchange", "pagehide"]) {
+    window.addEventListener(event, cancel, { passive: true, signal: input.signal });
+  }
+  return (finished = false) => {
+    if (input.signal.aborted || location.hash !== "#build-area") return;
+    $("#build-area").scrollIntoView({ block: "start", behavior: "instant" });
+    if (finished) cancel();
+  };
+}
+const alignEditorBookmark = initialEditorBookmark();
 const strategies = window.MiguStrategies.create({
   getContext: () => state.profile ? {
     species: state.profile.species, draft: state.working, gen: state.gen, mode: state.mode,
@@ -62,6 +80,7 @@ const strategies = window.MiguStrategies.create({
     return true;
   },
   notify: toast,
+  onSettled: () => alignEditorBookmark?.(true),
   openEditor: () => jumpTo("#build-area"),
 });
 const opts = (v) => (Array.isArray(v) ? v : [v]);
@@ -1031,10 +1050,8 @@ async function init() {
     )
       $("#game").value = query.get("game");
     state.format = query.get("format") || `gen${state.gen}ou`;
-    const m = state.meta;
-    $("#source-details").innerHTML =
-      `${m.availableSets.toLocaleString()} selectable source builds / ${m.totalSets.toLocaleString()} total source sets · ${m.supportedFormats} supported formats · ${esc(m.engine)}<br>Snapshot retrieved: ${esc(new Date(m.provenance.retrieved).toLocaleString())} · <a href="https://github.com/pkmn/smogon/tree/${esc(m.provenance.revision)}" target="_blank" rel="noopener">Pinned source revision <svg class="ui-icon" width="14" height="14" aria-hidden="true"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg></a><br>${esc(m.provenance.copyright)} · <a href="https://github.com/smogon/pokemon-showdown" target="_blank" rel="noopener">Pokémon Showdown rules <svg class="ui-icon" width="14" height="14" aria-hidden="true"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg></a><br>Not affiliated with Smogon, Pokémon Showdown, The Pokémon Company or Crypton. Alternate forms currently share their species artwork.`;
     await loadContext();
+    if (state.profile) alignEditorBookmark?.();
   } catch (e) {
     if (token === metaRequest) showLoadError(e);
   }

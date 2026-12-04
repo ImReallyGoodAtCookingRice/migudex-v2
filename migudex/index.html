@@ -37,7 +37,7 @@
         <a href="competitive.html">Team builder</a>
         <a href="battle.html">Battle room</a>
       </nav>
-    <div class="home-tools"><button class="theme-button site-theme" type="button" role="switch" aria-checked="true" aria-label="Miku mode" data-theme-switch><svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#sound"></use></svg><span>Miku mode</span><i aria-hidden="true"></i></button></div>
+    <div class="home-tools"><button class="theme-button site-theme" type="button" role="switch" aria-checked="true" aria-label="Miku mode" data-theme-switch><svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#sound"></use></svg><span>Miku<span class="mode-word"> mode</span></span><i aria-hidden="true"></i></button><button class="site-scenes" type="button" data-open-studio aria-haspopup="dialog" aria-label="Choose a Miku studio scene"><span>Scenes</span><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-icons.svg#chevron"></use></svg></button></div>
   </header>
   <main id="main" class="home">
     <section class="home-hero" aria-labelledby="home-title">
@@ -79,7 +79,7 @@
       <div><strong>1,025</strong><span>Pokémon species</span></div><i aria-hidden="true">✦</i>
       <div><strong id="home-generations">09</strong><span>Generations to explore</span></div><i aria-hidden="true">✦</i>
       <div><strong id="set-count" role="status" data-state="loading">Loading…</strong><span>Available source builds</span><button id="retry-build-count" class="count-retry" type="button" hidden>Retry count</button></div>
-      <a href="competitive.html#guide">Data &amp; rules<span aria-hidden="true"><svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg></span></a>
+      <a href="#build-sources">Data &amp; rules<span aria-hidden="true"><svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg></span></a>
     </section>
     <section class="home-explore" id="explore" aria-labelledby="explore-title">
       <h2 class="manual-title" id="explore-title" data-scroll-reveal>Trainer tools</h2>
@@ -130,21 +130,22 @@
         </a>
       </div>
     </section>
-    <section class="source-guide" aria-labelledby="rules-title">
+    <section id="build-sources" class="source-guide" aria-labelledby="rules-title">
       <div class="source-art" aria-hidden="true">
         <img src="assets/art/137.webp" alt="" width="240" height="240" loading="lazy" decoding="async">
       </div>
       <div class="source-intro">
         <h2 id="rules-title">Build sources<br>&amp; legality</h2>
-        <p>Trace a moveset to its source, then check your team against the rules you play.</p>
+        <p>Movesets by Smogon and its contributors. Format checks use <a id="rules-engine" href="https://github.com/smogon/pokemon-showdown">Pokémon Showdown</a>.</p>
+        <a id="source-snapshot" href="https://github.com/pkmn/smogon">Browse the source data</a>
       </div>
       <div class="source-paths">
         <a href="competitive.html?gen=9&amp;species=dragonite&amp;format=gen9ou#build-area">
           <span><strong>Explore a sourced set</strong><small>Dragonite’s Smogon movesets for Gen 9 OU</small></span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg>
         </a>
-        <a href="competitive.html#guide">
-          <span><strong>Read the format guide</strong><small>How Showdown checks moves, items and team clauses</small></span>
+        <a href="competitive.html#builder-rules">
+          <span><strong>Choose a battle format</strong><small>Select the rules for your movesets and six-slot team</small></span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg>
         </a>
       </div>

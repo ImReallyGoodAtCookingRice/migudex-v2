@@ -33,7 +33,7 @@ Home uses local variable Mona Sans. A lighter ampersand separates the two tools 
 
 ## Artwork and movement
 
-The original Pokémon artwork and the four supplied Miku stage images stay local. Home previews Classic, Sakura, Snow and Night on demand. Opening the studio goes through the same dialog and sticker/encore controls as the Pokédex button. A Home preview never writes a scene preference. The studio's selection controls save the scene.
+The original Pokémon artwork and the four supplied Miku stage images stay local. Home previews Classic, Sakura, Snow and Night on demand. The Scenes button in every header opens the same studio. Browsing Home portraits is temporary. Selecting a scene in the studio or the Pokédex scene strip saves the artwork and palette across routes and open tabs.
 
 Each subject supplies three CSS colors for the lit center, midtone and shadow. Victini combines cream with apricot and ember. Thin curved highlights and a reflected floor line give the stage depth. Miku mode displays one original still at a time. Horizontal and vertical alpha masks blend its edges into a palette keyed to the selected scene. Adjust the subject’s horizontal offset to keep its face in frame on phones.
 
@@ -47,7 +47,7 @@ The portfolio recording informed scale, pacing and the use of one interactive fo
 
 The builder’s six-light meter reflects the occupied slots for the selected format. Its main action moves from choosing a species to filling the next slot, then to reviewing a complete team. Keep the featured artwork links usable with a keyboard. The battle console gives each active Pokémon its own order, with a separate Tera checkbox and target control. Keep the field visible while switching between partners.
 
-The theme sweep starts after the new palette has been applied. A worker draws a small ribbon texture once per palette where WebGL is available. CSS supplies its fallback. The shared motion switch cancels the sweep immediately. Keyboard focus and the active theme stay visible throughout.
+Two small, seamless grain tiles drift at different speeds over the paper texture. A few brighter flecks give the eye individual particles to follow. Native scrolling nudges the texture by up to 16 pixels, then it settles as the page comes to rest. Hidden pages pause the grain, and either motion preference leaves a static texture. These layers sit behind text and controls.
 
 ## Extending the design
 

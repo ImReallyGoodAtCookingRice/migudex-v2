@@ -387,3 +387,109 @@
   .dex-page .dex-controls .display-options { row-gap: .55rem; }
   .dex-page .pokemon-grid .card-bottom { justify-content: start; }
 }
+
+/* A contact sheet of the selectable studio illustrations, open to the page ground. */
+.dex-page .dex-studio {
+  max-width: 1600px;
+  margin: clamp(1rem, 3vw, 3.5rem) auto clamp(3rem, 6vw, 6rem);
+  padding-inline: 5%;
+}
+.dex-studio-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: clamp(1rem, 2.4vw, 2.25rem);
+  border-top: 1px solid var(--line);
+}
+.dex-studio-heading h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(1.8rem, 3.2vw, 3.2rem);
+  line-height: 1;
+  letter-spacing: -.05em;
+}
+.dex-studio-heading button {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 44px;
+  padding: .25rem .15rem;
+  border: 0;
+  background: transparent;
+  color: var(--lime);
+  font: inherit;
+  font-weight: 700;
+}
+.dex-scene-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(.65rem, 1.8vw, 1.75rem);
+}
+.dex-studio .dex-scene {
+  --scene-light: #8ef0dc;
+  --portrait-position: 50% 34%;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: end;
+  min-height: 6rem;
+  width: 100%;
+  aspect-ratio: 1.95;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: radial-gradient(ellipse at 50% 28%, color-mix(in srgb, var(--scene-light) 19%, transparent), transparent 75%);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.dex-scene[data-stage-scene="sakura"] { --scene-light: #ffc0d9; --portrait-position: 57% 43%; }
+.dex-scene[data-stage-scene="snow"] { --scene-light: #b4defe; --portrait-position: 53% 42%; }
+.dex-scene[data-stage-scene="night"] { --scene-light: #bdadff; --portrait-position: 58% 37%; }
+.dex-scene .dex-scene-portrait {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: clip;
+  object-fit: cover;
+  object-position: var(--portrait-position);
+  mask-image: linear-gradient(to bottom, black 35%, rgb(0 0 0 / .9) 57%, transparent 97%);
+}
+.dex-scene-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .75rem .35rem .5rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--scene-light) 34%, transparent);
+  text-shadow: 0 1px 4px #000c;
+}
+.dex-scene-caption strong { font-size: clamp(1rem, 1.55vw, 1.45rem); letter-spacing: -.025em; }
+.dex-scene-caption svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  padding: .16rem;
+  color: #091316;
+  background: var(--scene-light);
+  border-radius: 50%;
+  opacity: 0;
+}
+.dex-scene[aria-pressed="true"] .dex-scene-caption svg { opacity: 1; }
+.dex-scene:is(:hover, :focus-visible, [aria-pressed="true"]) .dex-scene-caption {
+  color: var(--scene-light);
+  border-color: var(--scene-light);
+}
+.dex-studio button:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .dex-page:not(.motion-off) .dex-scene-portrait { transition: transform .32s cubic-bezier(.2,.75,.25,1); }
+  .dex-page:not(.motion-off) .dex-scene:is(:hover, :focus-visible) .dex-scene-portrait { transform: translateY(-3px); }
+}
+@media (max-width: 660px) {
+  .dex-scene-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1rem; }
+}

@@ -14,7 +14,7 @@ npm start
 
 Use the Home artwork’s arrows to browse featured Pokémon. You can also swipe across the portrait or focus an arrow and use the left and right keys. The colors follow your selection. **View builds** opens the corresponding species and generation. In Miku colors, browse Classic, Sakura, Snow and Night, then use **Open studio** to save a preferred scene.
 
-Scroll down to **Trainer tools** or **Play by generation** for direct links. Victini opens Black & White in Unova. **Build sources & legality** links to source and format guidance. A corner glow marks the hovered or focused link. **Motion** in the header and your system’s reduced-motion setting both turn off the scroll movement and gallery fades.
+Scroll down to **Trainer tools** or **Play by generation** for direct links. Victini opens Black & White in Unova. **Build sources & legality** links to the pinned moveset snapshot, the Showdown engine and the format picker. A corner glow marks the hovered or focused link. **Motion** in the header and your system’s reduced-motion setting both turn off the scroll movement and gallery fades.
 
 See the [workspace README](../README.md) for development, browser tests and generation and format registries, and the [design guide](../designs.md) for the page layouts.
 
@@ -44,14 +44,14 @@ Coverage describes base typing and selected moves. Abilities, items, transformat
 - Cards start with static artwork and animate on hover or keyboard focus. Toggle shiny artwork or disable animations. Missing animations fall back to artwork.
 - Use **Miku mode** in any page header. New profiles start in Miku colors. Switch it off for Victini colors. Both previous theme keys are read, and switching keeps your studio scene and motion preference.
 - The featured hero has its own animation switch. Theme and animation choices persist on this browser.
-- Click the center emblem in the decorative footer to open Miku studio. Classic, Sakura, Snow and Night change the backdrop and featured artwork. Encore plays a small animated celebration.
+- Choose **Scenes** in any page header, then select **Classic**, **Sakura**, **Snow** or **Night**. This switches on Miku mode and saves the scene for all four pages and other open tabs. The Pokédex also has illustrated scene shortcuts below the collection. **Encore!** plays the studio sticker.
 - The featured character uses a fixed hover area. GIFs are loaded before display; a failed animation keeps its static portrait.
 - Use the random Did you know? entry and its refresh button; each entry names its Pokémon and game. Sixteen authentic entries are cached locally for offline use.
 - Open a Pokémon for stats, abilities, weaknesses, its evolution family and live move information.
 - Use the heart for favorites, or add up to six Pokémon to your team.
 - Select two Pokémon with Compare for side-by-side base stats.
 - Export your collection as JSON to keep a backup. Import merges favorites and fills available team slots.
-- Use **Motion** in the header on any page. The same preference applies to theme transitions, stat bars, sprites and studio effects. The operating system’s reduced-motion setting also turns these effects off.
+- Use **Motion** in the header on any page. The fine grain drifts behind the page and responds to scrolling. Turn Motion off for a still texture. This preference also controls stat bars, sprites and studio effects. The operating system’s reduced-motion setting also turns these effects off.
 
 ## Data and storage
 

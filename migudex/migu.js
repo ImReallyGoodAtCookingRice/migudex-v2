@@ -95,7 +95,7 @@ function setHeroSprite(active) {
   $("#hero-stage").classList.toggle("hero-hover", allowed);
   if (miguSettings.miku) {
     spriteRequests.set(img, (spriteRequests.get(img) || 0) + 1);
-    const scene = ["classic", "sakura", "snow", "night"].includes(miguSettings.scene) ? miguSettings.scene : "classic";
+    const scene = window.MiguTheme.scene;
     $("#hero-preview").srcset = `assets/miku/preview/stage-${scene}.webp`;
     img.src = `assets/miku/stage-${scene}.webp`;
     img.classList.remove("pixel");
@@ -126,9 +126,7 @@ function applyTheme() {
     const scene = document.createElement("span");
     scene.className = "tag";
     scene.style.setProperty("--type", "var(--lime)");
-    scene.textContent = ["classic", "sakura", "snow", "night"].includes(miguSettings.scene)
-      ? title(miguSettings.scene) + " studio"
-      : "Studio portrait";
+    scene.textContent = title(window.MiguTheme.scene) + " studio";
     $("#hero-tags").replaceChildren(scene);
   } else {
     $("#hero-tags").innerHTML = tags(byId.get(494));
@@ -295,7 +293,7 @@ document.addEventListener("click", (event) => {
 syncSelects();
 
 document
-  .querySelectorAll(".wave-bars i,.installation-eq i")
+  .querySelectorAll(".wave-bars i")
   .forEach((bar, index) => {
     bar.style.setProperty("--i", index);
     bar.style.setProperty("--height", `${12 + ((index * 17) % 43)}px`);

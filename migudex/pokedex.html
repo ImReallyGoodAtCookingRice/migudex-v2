@@ -50,7 +50,7 @@
         <a href="competitive.html">Team builder</a>
         <a href="battle.html">Battle room</a>
       </nav>
-      <div class="home-tools"><button class="theme-button site-theme" type="button" role="switch" aria-checked="true" aria-label="Miku mode" data-theme-switch><svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#sound"></use></svg><span>Miku mode</span><i aria-hidden="true"></i></button><a class="trainer" aria-label="Creator profile on GitHub" href="https://github.com/ImReallyGoodAtCookingRice"
+      <div class="home-tools"><button class="theme-button site-theme" type="button" role="switch" aria-checked="true" aria-label="Miku mode" data-theme-switch><svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#sound"></use></svg><span>Miku<span class="mode-word"> mode</span></span><i aria-hidden="true"></i></button><button class="site-scenes" type="button" data-open-studio aria-haspopup="dialog" aria-label="Choose a Miku studio scene"><span>Scenes</span><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-icons.svg#chevron"></use></svg></button><a class="trainer" aria-label="Creator profile on GitHub" href="https://github.com/ImReallyGoodAtCookingRice"
         ><img src="assets/miku/profile.webp" alt="Miku profile picture" /><span
           >imreallygoodatcookingrice</span
         ></a
@@ -212,54 +212,20 @@
           <p id="page-count"></p>
         </div>
       </section>
-      <section
-        class="dex-installation"
-        aria-label="Decorative Pokémon and Miku constellation"
-      >
-        <div class="installation-grid"></div>
-        <div class="installation-orbit"></div>
-        <div class="installation-orbit second"></div>
-        <button class="installation-core" id="studio-open" aria-label="Open Miku studio" title="Open Miku studio">
-          <span class="brand-ball"></span
-          ><img
-            src="assets/miku/miku-logo.svg"
-            alt=""
-            class="miku-emblem"
-          />
-        </button>
-        <img
-          class="satellite satellite-0"
-          src="assets/art/151.webp"
-          alt=""
-          loading="lazy"
-        /><img
-          class="satellite satellite-1"
-          src="assets/art/133.webp"
-          alt=""
-          loading="lazy"
-        /><img
-          class="satellite satellite-2"
-          src="assets/art/494.webp"
-          alt=""
-          loading="lazy"
-        /><img
-          class="satellite satellite-3"
-          src="assets/art/385.webp"
-          alt=""
-          loading="lazy"
-        /><img
-          class="satellite satellite-4"
-          src="assets/art/251.webp"
-          alt=""
-          loading="lazy"
-        /><img
-          class="satellite satellite-5"
-          src="assets/art/25.webp"
-          alt=""
-          loading="lazy"
-        /><span class="installation-star star-one">✦</span
-        ><span class="installation-star star-two">✧</span>
-
+      <section class="dex-studio" aria-labelledby="dex-studio-title">
+        <div class="dex-studio-heading">
+          <h2 id="dex-studio-title">Studio scenes</h2>
+          <button type="button" id="studio-open" data-open-studio aria-haspopup="dialog">
+            Open studio <svg class="ui-icon" aria-hidden="true"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg>
+          </button>
+        </div>
+        <div class="dex-scene-strip" role="group" aria-label="Apply a Miku scene across MIGUDEX"></div>
+        <template id="dex-scene-option">
+          <button type="button" class="dex-scene" aria-pressed="false">
+            <img class="dex-scene-portrait" alt="" decoding="async" width="384" height="216">
+            <span class="dex-scene-caption"><strong></strong><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-icons.svg#check"></use></svg></span>
+          </button>
+        </template>
       </section>
     </main>
     <footer>
@@ -335,7 +301,7 @@
       <div id="comparison-content"></div>
       <button class="dialog-close" aria-label="Close comparison">×</button>
     </dialog>
-    <dialog id="miku-studio" aria-label="Miku studio"><button class="dialog-close" aria-label="Close Miku studio">×</button><div class="studio-heading"><img src="assets/miku/miku-logo.svg" alt="Hatsune Miku"><h2>Miku studio</h2><p>Choose a look for Miku mode.</p></div><div class="studio-scenes"><button data-scene="classic" aria-pressed="false"><img loading="lazy" decoding="async" src="assets/miku/preview/stage-classic.webp" alt="Classic Miku artwork"><span>Classic<i>✦</i></span></button><button data-scene="sakura" aria-pressed="false"><img loading="lazy" decoding="async" src="assets/miku/preview/stage-sakura.webp" alt="Sakura Miku artwork"><span>Sakura<i>✦</i></span></button><button data-scene="snow" aria-pressed="false"><img loading="lazy" decoding="async" src="assets/miku/preview/stage-snow.webp" alt="Snow Miku artwork"><span>Snow<i>✦</i></span></button><button data-scene="night" aria-pressed="false"><img loading="lazy" decoding="async" src="assets/miku/preview/stage-night.webp" alt="Night Miku artwork"><span>Night<i>✦</i></span></button></div><div class="studio-dance"><button id="miku-encore"><img class="sticker-image" src="assets/miku/dance-still.webp" data-still="assets/miku/dance-still.webp" data-motion="assets/miku/dance.gif" alt="Dancing Miku"><span>Encore! ✦</span></button></div></dialog><div id="toast" class="toast" role="status"></div>
+    <div id="toast" class="toast" role="status"></div>
   </body>
 </html>
 <!-- github: ImReallyGoodAtCookingRice | discord: imreallygoodatcookingrice -->

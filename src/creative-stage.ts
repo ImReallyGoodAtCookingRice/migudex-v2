@@ -2,6 +2,11 @@ import './creative-stage.css'
 
 declare global {
   interface Window {
+    MiguTheme: {
+      readonly scene: string
+      readonly scenes: ReadonlyArray<{id: string; name: string}>
+      openStudio(opener: HTMLElement, preview?: string): void
+    }
     MiguExperience?: {
       enabled(): boolean
       animate(element: Element, frames: Keyframe[], options: KeyframeAnimationOptions): Animation | null
@@ -15,17 +20,14 @@ const species: Plate[] = [
   { name: 'Dragonite', descriptor: 'Dragon / Flying', index: '149', image: 'assets/art/149.webp', href: 'competitive.html?gen=9&species=dragonite' },
   { name: 'Gengar', descriptor: 'Ghost / Poison', index: '094', image: 'assets/art/94.webp', href: 'competitive.html?gen=9&species=gengar' },
 ]
-const sceneNames = ['Classic', 'Sakura', 'Snow', 'Night']
-const scenes: Plate[] = sceneNames.map((name, i) => ({
+const studioScenes = window.MiguTheme.scenes
+const scenes: Plate[] = studioScenes.map(({id, name}, i) => ({
   name: name + ' Miku', descriptor: 'Studio scenery', index: '0' + (i + 1),
-  image: 'assets/miku/stage-' + name.toLowerCase() + '.webp', href: 'pokedex.html#miku-studio',
+  image: 'assets/miku/stage-' + id + '.webp', href: 'pokedex.html#miku-studio',
 }))
 
 function savedScene() {
-  try {
-    const selected = JSON.parse(localStorage.getItem('migudex-settings') || '{}')?.scene
-    return Math.max(0, sceneNames.findIndex(name => name.toLowerCase() === selected))
-  } catch { return 0 }
+  return Math.max(0, studioScenes.findIndex(scene => scene.id === window.MiguTheme.scene))
 }
 
 function mount(plate: HTMLElement) {
@@ -132,7 +134,7 @@ function mount(plate: HTMLElement) {
       window.MiguExperience?.enabled() && !document.hidden ? picture.cloneNode(false) as HTMLImageElement : null
     if (outgoing) outgoing.src = picture.currentSrc
     const oldTone = light.dataset.tone || 'victini'
-    const tone = miku ? sceneNames[position].toLowerCase() : entry.name.toLowerCase()
+    const tone = miku ? studioScenes[position].id : entry.name.toLowerCase()
     displayed = entry
     plate.toggleAttribute('data-miku', miku)
     if (miku) delete plate.dataset.subject
@@ -210,9 +212,13 @@ function mount(plate: HTMLElement) {
     touch = null
     if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.6) move(dx < 0 ? 1 : -1)
   })
+  link.addEventListener('click', event => {
+    if (!miku || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    window.MiguTheme.openStudio(link, plate.dataset.tone)
+  })
   document.addEventListener('migu:theme', () => {
     const selected = document.body.classList.contains('miku-colors')
-    if (selected === miku) return
     settleMotion()
     miku = selected
     position = miku ? savedScene() : speciesPosition

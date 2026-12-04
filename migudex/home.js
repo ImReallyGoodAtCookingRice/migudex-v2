@@ -26,6 +26,15 @@
       const meta = await window.MiguData.request("hub", "meta", window.MiguData.records.meta);
       count.dataset.state = meta.availableSets ? "ready" : "empty";
       count.textContent = meta.availableSets.toLocaleString();
+      const snapshot = document.getElementById("source-snapshot");
+      if (snapshot && /^[a-f0-9]{40}$/i.test(meta.provenance?.revision)) {
+        snapshot.href = "https://github.com/pkmn/smogon/tree/" + meta.provenance.revision;
+        const date = new Date(meta.provenance.retrieved);
+        snapshot.textContent = Number.isNaN(date.getTime()) ? "View the moveset snapshot" :
+          "Moveset snapshot · " + date.toLocaleDateString(undefined, {year: "numeric", month: "short", day: "numeric"});
+      }
+      const rules = document.getElementById("rules-engine");
+      if (rules && meta.engine) rules.textContent = meta.engine;
     } catch {
       count.dataset.state = "error";
       count.textContent = "Unavailable";

@@ -21,25 +21,15 @@ var e = [
 		image: "assets/art/94.webp",
 		href: "competitive.html?gen=9&species=gengar"
 	}
-], t = [
-	"Classic",
-	"Sakura",
-	"Snow",
-	"Night"
-], n = t.map((e, t) => ({
-	name: e + " Miku",
+], t = window.MiguTheme.scenes, n = t.map(({ id: e, name: t }, n) => ({
+	name: t + " Miku",
 	descriptor: "Studio scenery",
-	index: "0" + (t + 1),
-	image: "assets/miku/stage-" + e.toLowerCase() + ".webp",
+	index: "0" + (n + 1),
+	image: "assets/miku/stage-" + e + ".webp",
 	href: "pokedex.html#miku-studio"
 }));
 function r() {
-	try {
-		let e = JSON.parse(localStorage.getItem("migudex-settings") || "{}")?.scene;
-		return Math.max(0, t.findIndex((t) => t.toLowerCase() === e));
-	} catch {
-		return 0;
-	}
+	return Math.max(0, t.findIndex((e) => e.id === window.MiguTheme.scene));
 }
 function i(i) {
 	let a = i.querySelector(".plate-image"), o = i.querySelector(".plate-portrait picture"), [s, c] = o.querySelectorAll("source"), l = i.querySelector(".plate-surface"), u = i.querySelector(".plate-light"), d = i.querySelector(".plate-name"), f = i.querySelector(".plate-types"), p = i.querySelector(".plate-count"), m = i.querySelector(".plate-position"), h = i.querySelector(".plate-status"), g = i.querySelector(".plate-catalog"), _ = i.querySelector(".plate-open"), v = _.querySelector("svg"), y = i.querySelector(".plate-steps"), b = document.body.classList.contains("miku-colors"), x = b ? r() : 0, S = 0, C = 0, w = b ? n[0] : e[0], T, E;
@@ -117,7 +107,7 @@ function i(i) {
 		}
 		let O = r && w !== y && a.complete && a.naturalWidth && window.MiguExperience?.enabled() && !document.hidden ? a.cloneNode(!1) : null;
 		O && (O.src = a.currentSrc);
-		let A = u.dataset.tone || "victini", j = b ? t[x].toLowerCase() : y.name.toLowerCase();
+		let A = u.dataset.tone || "victini", j = b ? t[x].id : y.name.toLowerCase();
 		if (w = y, i.toggleAttribute("data-miku", b), b ? delete i.dataset.subject : i.dataset.subject = j, u.dataset.tone = j, i.dataset.tone = j, i.setAttribute("aria-label", b ? "Featured Miku studio scene" : "Featured Pokémon"), d.textContent = y.name, f.textContent = y.descriptor, m.textContent = x + 1 + " of " + l.length, p.textContent = String(x + 1).padStart(2, "0") + " / " + String(l.length).padStart(2, "0"), a.alt = y.name, s.srcset = S, c.srcset = y.image, a.getAttribute("src") !== y.image && (a.src = y.image), b) g.textContent = "Miku studio";
 		else {
 			let e = document.createElement("b");
@@ -159,9 +149,11 @@ function i(i) {
 		if (!N || e.pointerId !== N.id) return;
 		let t = e.clientX - N.x, n = e.clientY - N.y;
 		N = null, Math.abs(t) >= 48 && Math.abs(t) > Math.abs(n) * 1.6 && M(t < 0 ? 1 : -1);
+	}), _.addEventListener("click", (e) => {
+		!b || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || (e.preventDefault(), window.MiguTheme.openStudio(_, i.dataset.tone));
 	}), document.addEventListener("migu:theme", () => {
 		let e = document.body.classList.contains("miku-colors");
-		e !== b && (O(), b = e, x = b ? r() : S, A());
+		O(), b = e, x = b ? r() : S, A();
 	}), A(), y.hidden = !1;
 }
 var a = document.getElementById("feature-plate");

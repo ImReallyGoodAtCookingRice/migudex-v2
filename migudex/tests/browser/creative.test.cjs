@@ -141,6 +141,15 @@ test("the home gallery previews other scenes without overwriting the saved studi
   await expectPlate(page, "Night Miku");
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("migudex-settings")).scene), "snow");
   assert.equal(await page.evaluate(() => window.MiguExperience.enabled()), false);
+  await page.getByRole("link", {name: "Open studio for Night Miku"}).click();
+  const studio = page.getByRole("dialog", {name: "Miku studio"});
+  const night = studio.getByRole("button", {name: "Night", exact: true});
+  assert.equal(await night.evaluate(button => button === document.activeElement), true);
+  assert.equal(await night.getAttribute("aria-pressed"), "false");
+  await studio.getByRole("button", {name: "Snow", exact: true}).click();
+  await expectPlate(page, "Snow Miku");
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator(".plate-open").evaluate(link => link === document.activeElement), true);
   await page.reload();
   await expectPlate(page, "Snow Miku");
   await page.locator(".plate-open").click();
@@ -148,6 +157,28 @@ test("the home gallery previews other scenes without overwriting the saved studi
   assert.equal(await page.locator('.studio-scenes [data-scene="snow"]').getAttribute("aria-pressed"), "true");
   await page.keyboard.press("Escape");
   assert.equal(await page.locator("dialog#miku-studio").isVisible(), false);
+});
+
+test("the Pokédex scene strip applies art and its legacy studio link returns to the header", async t => {
+  const page = await app.browser.newPage({viewport: {width: 390, height: 844}, reducedMotion: "reduce"});
+  t.after(() => page.close());
+  await page.goto(app.base + "/pokedex.html#miku-studio");
+  const studio = page.getByRole("dialog", {name: "Miku studio"});
+  await studio.waitFor();
+  await page.keyboard.press("Escape");
+  const trigger = page.getByRole("button", {name: "Choose a Miku studio scene"});
+  await page.waitForFunction(() => document.activeElement?.matches(".site-header [data-open-studio]"));
+  await page.getByRole("switch", {name: "Miku mode"}).click();
+  const strip = page.getByRole("group", {name: "Apply a Miku scene across MIGUDEX"});
+  const snow = strip.getByRole("button", {name: "Use Snow Miku scene"});
+  await snow.click();
+  assert.ok(await snow.getAttribute("aria-pressed") === "true");
+  assert.equal(await strip.locator('[aria-pressed="true"]').count(), 1);
+  await page.locator("#hero-image").evaluate(image => image.decode());
+  assert.match(await page.locator("#hero-image").evaluate(image => image.currentSrc), /preview\/stage-snow\.webp$/);
+  await Promise.all((await strip.locator("img").all()).map(img => img.evaluate(node => node.decode())));
+  await trigger.click();
+  assert.equal(await studio.getByRole("button", {name: "Snow", exact: true}).getAttribute("aria-pressed"), "true");
 });
 
 test("the featured artwork and its build link are usable with JavaScript disabled", async t => {

@@ -83,8 +83,7 @@ html:has(> body.battle-page) { scroll-padding-top: 0; }
   width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2;
   stroke-linecap: round; stroke-linejoin: round;
 }
-.builder-guide { color: var(--muted); }
-.builder-guide:is(:focus-visible,:hover), .bench-battle-link:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .3em; }
+.bench-battle-link:is(:hover, :focus-visible) { color: var(--ink); text-decoration: underline; text-underline-offset: .3em; }
 .builder-duo { position: relative; align-self: stretch; isolation: isolate; }
 .builder-lights {
   position: absolute;
@@ -184,7 +183,7 @@ html:has(> body.battle-page) { scroll-padding-top: 0; }
   border-radius: 4px;
   background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
-.battle-page :is(#builder-rules, #workbench, #strategy-panel, #build-area, #team, #guide) {
+.battle-page :is(#builder-rules, #workbench, #strategy-panel, #build-area, #team) {
   scroll-margin-top: calc(var(--dock-top) + var(--dock-height) + 12px);
 }
 .battle-page .context-panel {
@@ -329,7 +328,6 @@ html:has(> body.battle-page) { scroll-padding-top: 0; }
   .builder-intro p { font-size: .88rem; line-height: 1.4; }
   .builder-start-actions { gap: 0 12px; margin-top: 6px; }
   #builder-start { padding-inline: 13px; font-size: .81rem; }
-  .builder-start-actions .builder-guide { font-size: .8rem; }
   .builder-team-meter { font-size: .7rem; gap: .4em; }
   .builder-team-lights { gap: 2px; }
   .builder-team-lights i { width: 4px; height: 9px; }
@@ -373,5 +371,4 @@ html:has(> body.battle-page) { scroll-padding-top: 0; }
 .builder-loading i:last-child { width: 53%; }
 .builder-loading p { margin: 0; color: var(--muted); font-size: .92rem; }
 @media(max-width: 460px) {
-  .builder-start-actions .builder-guide { min-height: 34px; }
 }

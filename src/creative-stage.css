@@ -14,8 +14,6 @@
   --home-width: 77rem;
   --home-rule: #a7bbb631;
 }
-.home-cinematic::after { opacity: .06; }
-.home-cinematic .experience-atmosphere { display: none; }
 .home-cinematic .home {
   width: min(calc(100% - var(--home-gutter) - var(--home-gutter)), var(--home-width));
   margin: 0 auto;

@@ -1,30 +1,51 @@
 /* Prasant Baral | Miku studio */
-const sceneNames = ["classic", "sakura", "snow", "night"];
-if (!sceneNames.includes(miguSettings.scene)) delete miguSettings.scene;
-let encoreTimer;
-
-function syncStudio() {
-  const scene = miguSettings.scene || "classic";
-  document.body.dataset.scene = scene;
-  document.body.style.setProperty(
-    "--miku-scene-full",
-    `url("assets/miku/stage-${scene}.webp")`,
-  );
-  document.body.style.setProperty("--miku-scene-preview", `url("assets/miku/preview/stage-${scene}.webp")`);
-  document.querySelectorAll(".studio-scenes [data-scene]").forEach((button) => {
-    button.setAttribute("aria-pressed", button.dataset.scene === scene);
-  });
-  if (!motionAllowed()) {
-    document.querySelectorAll(".sticker-image").forEach((img) => {
-      playSticker(img, false);
-    });
+(() => {
+  const theme = window.MiguTheme;
+  const strip = document.querySelector(".dex-scene-strip");
+  const option = document.querySelector("#dex-scene-option");
+  for (const {id, name} of theme.scenes) {
+    const button = option.content.firstElementChild.cloneNode(true);
+    button.dataset.stageScene = id;
+    button.setAttribute("aria-label", "Use " + name + " Miku scene");
+    button.querySelector("strong").textContent = name;
+    button.addEventListener("click", () => theme.setScene(id));
+    strip.append(button);
   }
-}
-function playSticker(img, active) {
-  if (!img) return;
-  const src = active && motionAllowed() ? img.dataset.motion : img.dataset.still;
-  if (img.getAttribute("src") !== src) img.src = src;
-}
+
+  function loadPortraits() {
+    for (const button of strip.children) {
+      button.querySelector("img").src = "assets/miku/preview/stage-" + button.dataset.stageScene + ".webp";
+    }
+  }
+  // Leave bandwidth for the collection until these four portraits approach the viewport.
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        observer.disconnect();
+        loadPortraits();
+      }
+    }, {rootMargin: "240px"});
+    observer.observe(strip);
+  } else {
+    loadPortraits();
+  }
+
+  function syncStudio() {
+    const scene = theme.scene;
+    document.body.style.setProperty("--miku-scene-full", 'url("assets/miku/stage-' + scene + '.webp")');
+    document.body.style.setProperty("--miku-scene-preview", 'url("assets/miku/preview/stage-' + scene + '.webp")');
+    for (const button of strip.children) {
+      button.setAttribute("aria-pressed", String(theme.miku && button.dataset.stageScene === scene));
+    }
+  }
+  function openLinkedStudio() {
+    if (location.hash === "#miku-studio") theme.openStudio(document.querySelector(".site-header [data-open-studio]"));
+  }
+  document.addEventListener("migu:theme", syncStudio);
+  window.addEventListener("hashchange", openLinkedStudio);
+  syncStudio();
+  openLinkedStudio();
+})();
 function sparkBurst(element, count = 9) {
   if (!motionAllowed()) return;
   for (let i = 0; i < count; i++) {
@@ -53,57 +74,8 @@ function sparkBurst(element, count = 9) {
   }
 }
 for (const element of document.querySelectorAll(
-  ".brand, .feature-label, h1 em, #collection-title, .installation-core",
+  ".brand, .feature-label, h1 em, #collection-title",
 )) {
   element.addEventListener("pointerenter", () => sparkBurst(element));
   element.addEventListener("focus", () => sparkBurst(element));
 }
-$("#studio-open").addEventListener("click", () => {
-  syncStudio();
-  $("#miku-studio").showModal();
-  document
-    .querySelectorAll("#miku-studio .sticker-image")
-    .forEach((img) => playSticker(img, true));
-  sparkBurst($(".studio-heading"), 14);
-});
-$("#miku-studio").addEventListener("close", () => {
-  document
-    .querySelectorAll("#miku-studio .sticker-image")
-    .forEach((img) => playSticker(img, false));
-  clearTimeout(encoreTimer);
-  $("#miku-encore img").dataset.motion = "assets/miku/dance.gif";
-});
-document.querySelectorAll(".studio-scenes [data-scene]").forEach((button) => {
-  button.addEventListener("click", () => {
-    miguSettings.scene = button.dataset.scene;
-    window.MiguTheme.set(true, true);
-    applyTheme();
-    syncStudio();
-    saveMiguSettings({scene: miguSettings.scene});
-    sparkBurst(button, 12);
-    toast(`${title(miguSettings.scene)} Miku look applied.`);
-  });
-});
-$("#miku-encore").addEventListener("click", () => {
-  sparkBurst($(".studio-dance"), 24);
-  const img = $("#miku-encore img");
-  img.dataset.motion = "assets/miku/party.gif";
-  playSticker(img, true);
-  clearTimeout(encoreTimer);
-  encoreTimer = setTimeout(() => {
-    img.dataset.motion = "assets/miku/dance.gif";
-    playSticker(img, $("#miku-studio").open);
-  }, 3500);
-});
-document.addEventListener("migu:motion", () => {
-  syncStudio();
-  playSticker($("#miku-encore img"), $("#miku-studio").open);
-});
-// Home links directly to the same studio used by the Pokédex button.
-function openLinkedStudio() {
-  if (location.hash === "#miku-studio" && !$("#miku-studio").open) $("#studio-open").click();
-}
-window.addEventListener("hashchange", openLinkedStudio);
-syncStudio();
-openLinkedStudio();
-/* github: ImReallyGoodAtCookingRice | discord: imreallygoodatcookingrice */

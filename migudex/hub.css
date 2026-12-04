@@ -1134,42 +1134,6 @@ img {
   height: 22px;
   font-size: 13px;
 }
-.guide {
-  margin: 60px 0;
-}
-.guide-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-.guide details {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 18px;
-}
-.guide summary {
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink);
-}
-.guide details p {
-  margin-top: 12px;
-  font-size: 12px;
-  color: var(--muted);
-}
-.source-details {
-  margin-top: 24px;
-  padding: 18px;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.9;
-}
-.source-details a {
-  color: var(--accent);
-}
 dialog {
   background: var(--panel);
   color: var(--ink);
@@ -1384,8 +1348,7 @@ dialog a {
     font-size: 65px;
   }
   .destinations,
-  .era-cards,
-  .guide-grid {
+  .era-cards {
     grid-template-columns: 1fr;
   }
   .destination {
@@ -1566,9 +1529,6 @@ dialog a {
   .button-row .secondary {
     padding: 10px 12px;
     font-size: 11px;
-  }
-  .guide .badge {
-    display: none;
   }
   .hero-links {
     gap: 8px;

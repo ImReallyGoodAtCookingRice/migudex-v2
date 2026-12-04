@@ -17,7 +17,7 @@
     const link = /^https?:\/\//i.test(source.url || "") ? `<a href="${escape(source.url)}" target="_blank" rel="noopener">${label} <svg class="ui-icon" width="16" height="16" aria-hidden="true" focusable="false"><use href="assets/ui-icons.svg#arrow-up-right"></use></svg></a>` : label;
     return `${link}${source.revision ? ` <span class="source-rev" title="${escape(source.revision)}">${escape(/^[0-9a-f]{40}$/i.test(source.revision) ? source.revision.slice(0,12) : source.revision)}</span>` : ""}`;
   }
-  function create({ getContext, apply, notify, openEditor }) {
+  function create({ getContext, apply, notify, openEditor, onSettled }) {
     const cards = $("strategy-cards"), panel = $("strategy-panel"), compare = $("strategy-compare"), sheet = $("compare-sheet");
     const compact = matchMedia("(max-width: 1100px)");
     const cache = new Map();
@@ -209,14 +209,14 @@
       const identity = [c.species.id,c.format,c.mode,c.version].join("|");
       updateControls(c,identity);
       let body;
-      try { body=payload(c); } catch(error) { invalidate();key="";clearResults(error.message);return; }
+      try { body=payload(c); } catch(error) { invalidate();key="";clearResults(error.message);onSettled?.();return; }
       const nextKey=JSON.stringify(body);
       if (nextKey===key && !force) { if(candidates.length) renderComparison(); return; }
       invalidate();
       const ticket=serial;
       key=nextKey;
       clearResults("Finding distinct builds and checking the selected rules…");
-      if (!force && cache.has(key)) { render(cache.get(key),c); return; }
+      if (!force && cache.has(key)) { render(cache.get(key),c); onSettled?.(); return; }
       timer=setTimeout(async()=>{
         pending=new AbortController();
         try {
@@ -229,6 +229,8 @@
           if(ticket!==serial) return;
           clearResults(error.message);
           cards.innerHTML='<button type="button" class="secondary" data-strategy-retry>Retry recommendations</button>';
+        } finally {
+          if (ticket===serial) onSettled?.();
         }
       },180);
     }

@@ -35,7 +35,7 @@ The [player guide](./migudex/GUIDE.md) covers controls, backups and battle flow.
 | `migudex/data.js`, `facts.js`, `data/` | Local species and facts, browser API clients and the PokéAPI policy of a 12-second timeout and seven-day cache. |
 | `migudex/domain/` | Generation registry, type analysis, role heuristics and versioned JSON validation. |
 | `migudex/scripts/`, `competitive-data/` | Rules, format/game registries, source revisions, recommendation evidence, legality and battle-worker assets. |
-| `migudex/theme.js`, `experience.js`, `theme-ribbon-worker.js` | Early theme selection, shared motion preferences and an optional worker-rendered palette transition. |
+| `migudex/theme.js`, `experience.js` | Shared studio scene picker and palette, motion preferences, and scroll-responsive animated grain on all four pages. |
 | `migudex/server.cjs` | Local HTML/assets, versioned React and battle-worker resources, and the existing HTTP API. |
 | `migudex/assets/creative/` | Compiled Home CSS and JavaScript, local Mona Sans font and its SIL Open Font License. |
 | `migudex/tests/` | Node unit and contract tests, import/export round trips and Playwright browser tests. |

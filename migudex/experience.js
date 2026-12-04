@@ -22,10 +22,54 @@
   (header?.querySelector(".home-tools") || header)?.append(tools);
   const motionButton = tools.querySelector("button");
   const box = document.querySelector("#disable-animations");
+  // Two tiled grain planes slide independently. Between them, a handful of
+  // larger grains follow their own paths. The compositor owns all idle motion.
   const atmosphere = document.createElement("div");
   atmosphere.className = "experience-atmosphere";
   atmosphere.setAttribute("aria-hidden", "true");
+  const fragments = document.createDocumentFragment();
+  for (let i = 0; i < 34; i++) {
+    const grain = document.createElement("i");
+    // A deterministic low-discrepancy sequence distributes specks at every width.
+    grain.style.left = (100 * ((.12 + i * .754877666) % 1)) + "%";
+    grain.style.top = (100 * ((.44 + i * .569840296) % 1)) + "%";
+    grain.style.setProperty("--dx", (49 + (i * 19) % 78) + "px");
+    grain.style.setProperty("--dy", (24 + (i * 13) % 51) + "px");
+    grain.style.setProperty("--period", (5 + (i * 7) % 6) + "s");
+    grain.style.animationDelay = "-" + ((i * 3.73) % 17).toFixed(2) + "s";
+    fragments.append(grain);
+  }
+  atmosphere.append(fragments);
   body.prepend(atmosphere);
+
+  let lastScroll = window.scrollY, lift = 0, settling;
+  function settleGrain() {
+    clearTimeout(settling);
+    lift = 0;
+    atmosphere.removeAttribute("data-scrolling");
+    atmosphere.style.removeProperty("transform");
+  }
+  function scrollGrain(top) {
+    const delta = top - lastScroll;
+    lastScroll = top;
+    if (!delta || !enabled() || document.hidden) return;
+    lift = Math.max(-16, Math.min(16, lift - delta * .11));
+    atmosphere.setAttribute("data-scrolling", "");
+    atmosphere.style.transform = "translate3d(0," + lift.toFixed(2) + "px,0)";
+    clearTimeout(settling);
+    settling = setTimeout(settleGrain, 100);
+  }
+  function pauseGrain(paused) {
+    atmosphere.toggleAttribute("data-paused", paused);
+    if (paused) settleGrain();
+  }
+  document.addEventListener("visibilitychange", () => pauseGrain(document.hidden));
+  window.addEventListener("pagehide", () => pauseGrain(true));
+  window.addEventListener("pageshow", () => {
+    lastScroll = window.scrollY;
+    pauseGrain(document.hidden);
+  });
+  document.addEventListener("migu:motion", () => { if (!enabled()) settleGrain(); });
 
   function animate(element, frames, options) {
     if (!enabled() || !element?.animate) return null;
@@ -104,54 +148,6 @@
   reduced.addEventListener("change", sync);
   new MutationObserver(sync).observe(body, { attributes: true, attributeFilter: ["class"] });
 
-  // A theme change is immediately usable. A short, optional light sweep ties
-  // the two palettes together. The Worker rasterizes each colorway only once.
-  const fields = new Map();
-  let sweep;
-  function lightField(miku) {
-    if (!window.Worker || !window.OffscreenCanvas) return Promise.resolve(null);
-    if (!fields.has(miku)) fields.set(miku, new Promise(resolve => {
-      let worker;
-      try { worker = new Worker("theme-ribbon-worker.js"); }
-      catch { resolve(null); return; }
-      const finish = image => {
-        clearTimeout(deadline);
-        worker.terminate();
-        resolve(image);
-      };
-      const deadline = setTimeout(() => finish(null), 1800);
-      worker.onmessage = event => finish(event.data);
-      worker.onerror = () => finish(null);
-      worker.postMessage(miku);
-    }));
-    return fields.get(miku);
-  }
-  function theme(change) {
-    change();
-    sweep?.cancel();
-    if (!enabled() || document.hidden) return;
-    const band = document.createElement("div");
-    band.className = "theme-ribbon";
-    band.setAttribute("aria-hidden", "true");
-    body.append(band);
-    const motion = animate(band, [
-      {opacity: 0, transform: "translate3d(-34%,11%,0) rotate(-10deg)"},
-      {opacity: .86, offset: .35},
-      {opacity: 0, transform: "translate3d(32%,-12%,0) rotate(-5deg)"}
-    ], {duration: 470, easing: "cubic-bezier(.18,.56,.33,1)"});
-    if (!motion) { band.remove(); return; }
-    sweep = motion;
-    motion.finished.catch(() => {}).finally(() => { band.remove(); if (sweep === motion) sweep = null; });
-    lightField(window.MiguTheme.miku).then(image => {
-      if (!image || !band.isConnected || sweep !== motion) return;
-      const canvas = document.createElement("canvas");
-      canvas.width = image.width; canvas.height = image.height;
-      const context = canvas.getContext("2d");
-      if (!context) return;
-      context.drawImage(image, 0, 0);
-      band.append(canvas);
-    });
-  }
   const progress = document.createElement("div");
   progress.className = "experience-progress";
   progress.setAttribute("aria-hidden", "true");
@@ -192,6 +188,7 @@
   function updateScroll() {
     scrollFrame = 0;
     const top = window.scrollY;
+    scrollGrain(top);
     progress.style.scale = `${maxScroll > 0 ? Math.min(1, top / maxScroll) : 0} 1`;
     body.classList.toggle("has-scrolled", top > 18);
     if (!measuredScenes.length || document.hidden || !enabled()) return;
@@ -216,7 +213,7 @@
     updateScroll();
   }
   let surface = null, rect, x, y, pointerFrame = 0;
-  const pointerSelector = "[data-depth], .dex-installation, #collection-title, .profile-card";
+  const pointerSelector = "[data-depth], #collection-title, .profile-card";
   document.addEventListener("pointermove", event => {
     if (!enabled() || !fine.matches || event.pointerType === "touch") return;
     const next = event.target.closest?.(pointerSelector);
@@ -274,7 +271,7 @@
       animate(event.target, [{ opacity: .4, translate: "0 8px" }, { opacity: 1, translate: "0 0" }], { duration: 180 });
   }, true);
 
-  window.MiguExperience = { enabled, animate, preview, theme, burst, get disabled() { return disabled; } };
+  window.MiguExperience = { enabled, animate, preview, burst, get disabled() { return disabled; } };
   // ResizeObserver delivers the first measurement after layout.
   if (!window.ResizeObserver) measure();
   sync();

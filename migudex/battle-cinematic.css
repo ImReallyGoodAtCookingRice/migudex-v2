@@ -816,42 +816,6 @@
   color: var(--red);
   background: #ff9c9c15;
 }
-.battle-page .guide {
-  margin-top: 65px;
-}
-.battle-page .guide .section-head h2 {
-  font-weight: 500;
-  font-size: 31px;
-}
-.battle-page .guide details {
-  border-radius: 12px;
-  background: linear-gradient(135deg, #ffffff03, transparent), var(--panel);
-  padding: 20px;
-  transition:
-    border-color 0.25s,
-    background 0.25s;
-}
-.battle-page .guide details[open] {
-  border-color: var(--battle-edge);
-  background:
-    linear-gradient(135deg, var(--accent-soft), transparent), var(--panel);
-}
-.battle-page .guide summary {
-  font-size: 12px;
-  font-weight: 500;
-}
-.battle-page .guide summary::marker {
-  color: var(--accent);
-  font-size: 10px;
-}
-.battle-page .guide details p {
-  font-size: 11px;
-  line-height: 1.9;
-}
-.battle-page .source-details {
-  font-size: 10px;
-  line-height: 2;
-}
 .battle-page dialog {
   border-color: var(--battle-edge);
   border-radius: 22px;
@@ -1101,9 +1065,6 @@
   .battle-page .team-slot img {
     width: 72px;
     height: 72px;
-  }
-  .battle-page .guide .section-head h2 {
-    font-size: 27px;
   }
 }
 @media (max-width: 480px) {
