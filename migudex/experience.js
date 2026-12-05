@@ -12,8 +12,14 @@
     try { return JSON.parse(localStorage.getItem(key) || "{}") || {}; }
     catch { return {}; }
   }
-  const initial = settings("migudex-settings").disableAnimations;
-  let disabled = typeof initial === "boolean" ? initial : settings("migudex-effects-v1").disabled === true;
+  function readMotionSettings() {
+    const saved = settings("migudex-settings");
+    return {
+      disabled: typeof saved.disableAnimations === "boolean" ? saved.disableAnimations : settings("migudex-effects-v1").disabled === true,
+    };
+  }
+  let {disabled} = readMotionSettings();
+  let pageActive = true;
   const enabled = () => !disabled && !reduced.matches && !body.classList.contains("motion-off");
   const header = document.querySelector(".hub-header, .topbar");
   const tools = document.createElement("div");
@@ -27,13 +33,43 @@
   atmosphere.setAttribute("aria-hidden", "true");
   body.prepend(atmosphere);
 
-  function syncGrainVisibility() {
-    atmosphere.toggleAttribute("data-paused", document.hidden);
+  function syncGrain() {
+    const paused = !pageActive || document.hidden;
+    const movingGrain = body.dataset.backgroundFinish === "moving";
+    atmosphere.toggleAttribute("data-paused", paused);
+    atmosphere.toggleAttribute("data-grain-running", movingGrain && enabled() && !paused);
+
+    const hint = document.getElementById("studio-grain-hint");
+    if (!hint) return;
+    let message = "";
+    if (movingGrain && !enabled()) {
+      message = reduced.matches ? "Paused by your device's reduced motion setting." : "Paused while Motion is off.";
+    }
+    hint.hidden = !message;
+    if (hint.textContent !== message) hint.textContent = message;
   }
-  syncGrainVisibility();
-  document.addEventListener("visibilitychange", syncGrainVisibility);
-  window.addEventListener("pagehide", () => atmosphere.setAttribute("data-paused", ""));
-  window.addEventListener("pageshow", syncGrainVisibility);
+  document.addEventListener("migu:background", syncGrain);
+  function restoreMotionSettings() {
+    const saved = readMotionSettings();
+    if (disabled !== saved.disabled) {
+      disabled = saved.disabled;
+      body.classList.toggle("motion-off", disabled);
+    }
+    sync();
+  }
+  document.addEventListener("visibilitychange", syncGrain);
+  window.addEventListener("pagehide", () => {
+    pageActive = false;
+    syncGrain();
+  });
+  window.addEventListener("pageshow", event => {
+    pageActive = true;
+    if (event.persisted) restoreMotionSettings();
+    else syncGrain();
+  });
+  window.addEventListener("storage", event => {
+    if (!event.key || event.key === "migudex-settings" || event.key === "migudex-effects-v1") restoreMotionSettings();
+  });
 
   function animate(element, frames, options) {
     if (!enabled() || !element?.animate) return null;
@@ -89,6 +125,7 @@
     motionButton.title = reduced.matches ? "System reduced motion is on" : on ? "Turn motion off" : "Turn motion on";
     motionButton.setAttribute("aria-label", motionButton.title);
     if (box) box.checked = disabled;
+    syncGrain();
     if (lastEnabled !== on) {
       lastEnabled = on;
       if (!on) {
@@ -229,6 +266,7 @@
     if (!body.classList.contains("home-cinematic") && event.detail && event.target.closest?.("button:not(:disabled), a[href], summary") && !tools.contains(event.target))
       burst(event.clientX, event.clientY);
   });
+  document.addEventListener("migu:studioopen", syncGrain);
   document.addEventListener("toggle", event => {
     if (event.target instanceof HTMLDialogElement && event.target.open)
       animate(event.target, [{ opacity: .4, translate: "0 8px" }, { opacity: 1, translate: "0 0" }], { duration: 180 });

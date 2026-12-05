@@ -9,7 +9,12 @@
     {id: "snow", name: "Snow", ground: "#0b1925"},
     {id: "night", name: "Night", ground: "#111226"},
   ];
-  let miku, scene, dialog, opener, encoreTimer;
+  const finishes = [
+    {id: "solid", name: "Solid"},
+    {id: "matte", name: "Matte grain"},
+    {id: "moving", name: "Moving grain"},
+  ];
+  let miku, scene, finish, dialog, opener, encoreTimer;
   function settings() {
     try {
       const data = JSON.parse(localStorage.getItem(key));
@@ -19,6 +24,9 @@
   }
   function read() {
     const saved = settings();
+    // Only an explicitly saved switch carries an older user's preference.
+    const choice = finishes.find(item => item.id === saved.backgroundFinish)?.id;
+    applyFinish(choice || (saved.movingGrain === true ? "moving" : saved.movingGrain === false ? "matte" : "solid"));
     let mode = saved.miku;
     if (typeof mode !== "boolean") {
       try { mode = localStorage.getItem(legacy) !== "victini"; }
@@ -35,13 +43,28 @@
     const trigger = document.querySelector(".site-header [data-open-studio]");
     const current = scenes.find(item => item.id === scene);
     if (trigger) {
-      trigger.title = miku ? "Change studio scene · " + current.name : "Choose a Miku studio scene";
+      trigger.title = "Customize appearance · " + (miku ? current.name : "Victini") + " · " + finishes.find(item => item.id === finish).name;
       trigger.dataset.scene = scene;
     }
     dialog?.querySelectorAll("[data-studio-scene]").forEach(button => {
       button.setAttribute("aria-pressed", String(miku && button.dataset.studioScene === scene));
     });
     if (dialog) dialog.querySelector(".studio-current").textContent = miku ? current.name + " is active" : "Victini colors are active";
+  }
+  function applyFinish(choice) {
+    if (finish === choice) return;
+    finish = choice;
+    document.body.dataset.backgroundFinish = choice;
+    dialog?.querySelectorAll('input[name="background-finish"]').forEach(input => {
+      input.checked = input.value === choice;
+    });
+    if (scene) reflect();
+    document.dispatchEvent(new Event("migu:background"));
+  }
+  function setFinish(choice) {
+    if (!finishes.some(item => item.id === choice)) return;
+    try { localStorage.setItem(key, JSON.stringify({...settings(), backgroundFinish: choice})); } catch {}
+    applyFinish(choice);
   }
   function apply(mode, choice, explicitChoice = false) {
     if (miku === mode && scene === choice && !explicitChoice) return;
@@ -95,13 +118,24 @@
     dialog.innerHTML = `<header class="studio-panel-head"><div><h2 id="studio-title">Miku studio</h2>
         <p class="studio-current" role="status"></p></div>
         <button type="button" class="studio-close" aria-label="Close Miku studio"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-icons.svg#cross"></use></svg></button></header>
-      <div class="studio-scenes studio-choices" role="group" aria-label="Choose a scene">${scenes.map(item =>
+      <fieldset class="studio-finishes"><legend>Background</legend>
+        <div class="studio-finish-choices">${finishes.map(item =>
+          `<label class="studio-finish" data-finish="${item.id}">
+            <input type="radio" name="background-finish" value="${item.id}" ${item.id === finish ? "checked" : ""}${item.id === "moving" ? ' aria-describedby="studio-grain-hint"' : ""}>
+            <img src="assets/finishes/${item.id}.webp" alt="" width="64" height="64" decoding="async">
+            <span>${item.name}</span></label>`).join("")}</div>
+        <p id="studio-grain-hint" hidden></p></fieldset>
+      <h3 class="studio-group-title" id="studio-scene-label">Miku scene</h3>
+      <div class="studio-scenes studio-choices" role="group" aria-labelledby="studio-scene-label">${scenes.map(item =>
         `<button type="button" class="studio-choice" data-studio-scene="${item.id}" data-scene="${item.id}" aria-pressed="false">
           <img src="assets/miku/preview/stage-${item.id}.webp" alt="" width="240" height="142" decoding="async">
           <span class="scene-caption">${item.name}<svg class="ui-icon" aria-hidden="true"><use href="assets/ui-icons.svg#check"></use></svg></span></button>`).join("")}</div>
       <div class="studio-controls"><button type="button" id="miku-encore"><img class="sticker-image" alt="" src="assets/miku/dance-still.webp" width="38" height="38"><span>Encore!</span></button>
         <button type="button" class="studio-done">Done</button></div>`;
     document.body.append(dialog);
+    dialog.addEventListener("change", event => {
+      if (event.target.matches('input[name="background-finish"]:checked')) setFinish(event.target.value);
+    });
     dialog.addEventListener("click", event => {
       const button = event.target.closest("button");
       if (button?.matches(".studio-close, .studio-done")) closeStudio();
@@ -139,9 +173,12 @@
     if (dialog.open) return;
     opener = from?.focus ? from : document.activeElement;
     reflect();
+    document.dispatchEvent(new Event("migu:studioopen"));
     dialog.showModal();
-    const initial = scenes.some(item => item.id === preview) ? preview : scene;
-    dialog.querySelector(`[data-studio-scene="${initial}"]`).focus({preventScroll: true});
+    const initial = scenes.some(item => item.id === preview)
+      ? dialog.querySelector(`[data-studio-scene="${preview}"]`)
+      : dialog.querySelector('input[name="background-finish"]:checked');
+    initial.focus({preventScroll: true});
     sticker();
   }
   window.MiguTheme = {get miku() { return miku; }, get scene() { return scene; }, scenes, set, setScene, openStudio, settings};

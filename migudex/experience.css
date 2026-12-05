@@ -3,6 +3,25 @@
 body.miku-colors,body.miku-mode{--fx-citron:#6bf5df;--fx-coral:#ff9ed6;--fx-ground:#090f20;--fx-panel:#111c2d;--fx-glow:107,245,223;--fx-pink:255,158,214;--accent:var(--fx-citron);--lime:var(--fx-citron);--accent-soft:#6bf5df16;--bg:var(--fx-ground);--panel:var(--fx-panel);--ink:#eff9fb;--text:#eff9fb;--line:#ffffff1b;--muted:#a8bbce}
 body{background-color:var(--fx-ground);text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;isolation:isolate}
 body::before{content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(ellipse at 85% 3%,rgba(var(--fx-glow),.08),transparent 48%),radial-gradient(ellipse at 0% 60%,rgba(var(--fx-pink),.04),transparent 60%)}
+/* Use the Home palette for the page and controls. Character stages, type
+   badges and the two trainers keep their own illustration colors. */
+body[data-background-finish][data-scene] {
+  background-color: var(--fx-ground);
+  --bg: var(--fx-ground);
+  --panel: var(--fx-panel);
+  --panel2: color-mix(in srgb, var(--fx-citron) 6%, var(--fx-panel));
+  --accent: var(--fx-citron);
+  --lime: var(--fx-citron);
+  --accent-soft: color-mix(in srgb, var(--fx-citron) 10%, transparent);
+  --dex-coral: var(--fx-coral);
+  --battle-signal: var(--fx-coral);
+}
+body.miku-colors[data-background-finish] {
+  --fx-ink: #eff9fb;
+  --fx-muted: #a8bbce;
+}
+body[data-background-finish="solid"][data-scene] { background-image: none; }
+body[data-background-finish="solid"]::before { content: none; }
 ::selection{background:var(--fx-citron);color:#111814}
 :where(button,a,input,select,textarea):focus-visible{outline:2px solid var(--fx-citron);outline-offset:5px}
 :where(button,a){-webkit-tap-highlight-color:transparent}
@@ -66,53 +85,62 @@ body :focus-visible {
 html.experience-still::view-transition-old(root),
 html.experience-still::view-transition-new(root),
 html.experience-still::view-transition-group(*) { animation: none !important; }
-/* The three fixed samples share a mean brightness. Their slow dissolves
-   change the density of the grain in place. Group opacity sets the contrast
-   once for the whole material, including during overlaps. */
+/* The matte paper and the projected particle folds are independent pieces of
+   ink. Only their compositor layers travel. Text and artwork stay sharp. */
 .experience-atmosphere {
+  display: none;
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
   contain: strict;
-  opacity: .07;
 }
-.experience-atmosphere,
-.experience-atmosphere::before,
-.experience-atmosphere::after {
-  background-image: url("assets/matte-grain.webp");
-  background-repeat: repeat;
-  background-size: 181px 181px;
-}
-.experience-atmosphere::before,
-.experience-atmosphere::after {
-  content: "";
-  position: absolute;
-  inset: 0;
+body:is([data-background-finish="matte"], [data-background-finish="moving"]) .experience-atmosphere {
+  display: block;
 }
 .experience-atmosphere::before {
-  background-size: 177px 177px;
-  background-position: 67px 29px;
-  opacity: .52;
+  content: "";
+  position: absolute;
+  inset: -20px;
+  background: url("assets/matte-grain.webp") repeat;
+  background-size: 181px 181px;
+  opacity: .078;
 }
-.experience-atmosphere::after {
-  background-size: 187px 187px;
-  background-position: 41px 113px;
-  opacity: .36;
+body[data-background-finish="moving"] .experience-atmosphere::after {
+  content: "";
+  position: absolute;
+  inset: -18px;
+  background: linear-gradient(119deg, var(--fx-citron) 8%, var(--fx-coral) 39% 62%, var(--fx-citron) 96%);
+  opacity: .48;
+  /* The masks contain only individually lit grains. Their transparent edges
+     let two differently scaled crops wrap around the reading column. */
+  mask-image: url("assets/grain-current.webp"), url("assets/grain-current.webp");
+  mask-size: clamp(490px, 68vw, 1080px) auto, clamp(440px, 53vw, 900px) auto;
+  mask-position: left clamp(-360px, -22vw, -245px) top 25%, right clamp(-280px, -14vw, -218px) bottom 12%;
+  mask-repeat: no-repeat;
+}
+@media (min-resolution: 1.5dppx) {
+  .experience-atmosphere::before { background-size: 128px 128px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  body:not(.motion-off) .experience-atmosphere::before {
-    animation: grain-dissolve 1.87s cubic-bezier(.32,.1,.68,.9) -.63s infinite alternate;
+  body[data-background-finish="moving"]:not(.motion-off) .experience-atmosphere::before {
+    animation: migu-grain-drift 32s ease-in-out -11s infinite alternate paused;
   }
-  body:not(.motion-off) .experience-atmosphere::after {
-    animation: grain-dissolve .83s cubic-bezier(.32,.1,.68,.9) -.29s infinite alternate;
+  body[data-background-finish="moving"]:not(.motion-off) .experience-atmosphere::after {
+    animation: migu-current-drift 41s ease-in-out -16s infinite alternate paused;
+  }
+  body[data-background-finish="moving"]:not(.motion-off) .experience-atmosphere[data-grain-running]::before,
+  body[data-background-finish="moving"]:not(.motion-off) .experience-atmosphere[data-grain-running]::after {
+    animation-play-state: running;
   }
 }
-body .experience-atmosphere[data-paused]::before,
-body .experience-atmosphere[data-paused]::after { animation-play-state: paused; }
-@keyframes grain-dissolve {
-  from { opacity: .06; }
-  to { opacity: .94; }
+@keyframes migu-grain-drift {
+  from { transform: translate3d(-15px, 9px, 0); }
+  to   { transform: translate3d(15px, -9px, 0); }
+}
+@keyframes migu-current-drift {
+  from { transform: translate3d(12px, -10px, 0) rotate(-.45deg); opacity: .42; }
+  to   { transform: translate3d(-12px, 10px, 0) rotate(.45deg); opacity: .57; }
 }
 /* The native view timeline is tied to the stationary scene. Only a decorative
    child moves, using translate independently of its hover or gallery transform. */

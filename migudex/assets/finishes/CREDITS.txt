@@ -1,0 +1,11 @@
+Background-finish illustrations for MIGUDEX
+
+Solid is a single material sample. Matte uses a stippled surface. Moving grain lifts a layer and individual grains off the surface.
+
+Made with fun-isometric by Kelvin Adithya (x.com/KelvinAdithya), heavily inspired by Slush (slush.app), more at skills.klvn.dev/fun-isometric.
+
+The drawing kit is MIT licensed. These three illustrations were drawn for MIGUDEX and exported with the kit.
+
+The moving background uses an original point field drawn with the Cool Particles brush. Its lighting is baked into assets/grain-current.webp. The page colors and animates this mask with CSS.
+
+Made with cool-particles by Kelvin Adithya (x.com/KelvinAdithya), more at skills.klvn.dev/cool-particles.

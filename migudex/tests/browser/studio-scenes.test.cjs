@@ -15,7 +15,7 @@ test("the header changes all four studio scenes across routes and tabs at phone 
   const grounds = new Set();
   for (const [route, name] of pairings) {
     await page.goto(app.base + "/" + route);
-    const trigger = page.getByRole("button", {name: "Choose a Miku studio scene", exact: true});
+    const trigger = page.getByRole("button", {name: "Customize appearance", exact: true});
     if (name === "Snow") await page.getByRole("switch", {name: "Miku mode"}).click();
     await trigger.focus();
     await page.keyboard.press("Enter");
@@ -48,7 +48,7 @@ test("choosing a studio scene in a match preserves the turn, and Encore stops on
   await page.getByRole("button",{name:"Start battle"}).click();
   await page.getByRole("button",{name:"Commit choice"}).waitFor();
   const before = await page.locator("#battle-heading").innerText();
-  await page.getByRole("button",{name:"Choose a Miku studio scene"}).click();
+  await page.getByRole("button",{name:"Customize appearance"}).click();
   const dialog = page.getByRole("dialog",{name:"Miku studio"});
   await dialog.getByRole("button",{name:"Night",exact:true}).click();
   await dialog.getByRole("button",{name:"Encore!"}).click();

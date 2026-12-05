@@ -44,14 +44,14 @@ Coverage describes base typing and selected moves. Abilities, items, transformat
 - Cards start with static artwork and animate on hover or keyboard focus. Toggle shiny artwork or disable animations. Missing animations fall back to artwork.
 - Use **Miku mode** in any page header. New profiles start in Miku colors. Switch it off for Victini colors. Both previous theme keys are read, and switching keeps your studio scene and motion preference.
 - The featured hero has its own animation switch. Theme and animation choices persist on this browser.
-- Choose **Scenes** in any page header, then select **Classic**, **Sakura**, **Snow** or **Night**. This switches on Miku mode and saves the scene for all four pages and other open tabs. The Pokédex also has illustrated scene shortcuts below the collection. **Encore!** plays the studio sticker.
+- Open **Customize** in any page header, then select **Classic**, **Sakura**, **Snow** or **Night**. This switches on Miku mode and saves the scene for all four pages and other open tabs. The Pokédex also has illustrated scene shortcuts below the collection. **Encore!** plays the studio sticker.
 - The featured character uses a fixed hover area. GIFs are loaded before display; a failed animation keeps its static portrait.
 - Use the random Did you know? entry and its refresh button; each entry names its Pokémon and game. Sixteen authentic entries are cached locally for offline use.
 - Open a Pokémon for stats, abilities, weaknesses, its evolution family and live move information.
 - Use the heart for favorites, or add up to six Pokémon to your team.
 - Select two Pokémon with Compare for side-by-side base stats.
 - Export your collection as JSON to keep a backup. Import merges favorites and fills available team slots.
-- Use **Motion** in the header on any page. The background has a fine grain that changes gently in place as you read or scroll. Turn Motion off for a still texture. This preference also controls stat bars, sprites and studio effects. The operating system’s reduced-motion setting also turns these effects off.
+- Use **Motion** in the header on any page. In **Customize → Background**, choose **Solid** for the original Home colors, **Matte grain** for still paper, or **Moving grain** for slow particle motion. Choosing a finish keeps your current scene and palette. **Motion** can pause the moving finish while keeping your selection for later. This preference also controls stat bars, sprites and studio effects. The operating system’s reduced-motion setting also turns these effects off.
 
 ## Data and storage
 

@@ -166,7 +166,7 @@ test("the Pokédex scene strip applies art and its legacy studio link returns to
   const studio = page.getByRole("dialog", {name: "Miku studio"});
   await studio.waitFor();
   await page.keyboard.press("Escape");
-  const trigger = page.getByRole("button", {name: "Choose a Miku studio scene"});
+  const trigger = page.getByRole("button", {name: "Customize appearance"});
   await page.waitForFunction(() => document.activeElement?.matches(".site-header [data-open-studio]"));
   await page.getByRole("switch", {name: "Miku mode"}).click();
   const strip = page.getByRole("group", {name: "Apply a Miku scene across MIGUDEX"});

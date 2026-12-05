@@ -18,7 +18,7 @@ Use `npm.cmd` in Windows PowerShell if its execution policy blocks `npm.ps1`. St
 
 ## Play
 
-New profiles open in Miku’s cyan and pink palette. The **Miku mode** switch in each header also selects Victini’s lime and coral palette. Your saved choice applies across pages and open tabs on the same origin.
+New profiles open in Miku’s cyan and pink palette. The **Miku mode** switch in each header also selects Victini’s lime and coral palette. Open **Customize** in any header to choose the background. New profiles use **Solid**. **Matte grain** adds a still paper texture, and **Moving grain** adds a slow particle animation. The finish and palette apply across pages and open tabs on the same origin.
 
 - **Pokédex** groups 1,025 Pokémon by generation, type and favorites. Compare two, read their live move details, change studio scenes or import a collection backup.
 - **Team builder** keeps a six-slot team per format. Open a Pokémon, read a strategy, compare candidate builds, then take a concrete set through Showdown legality and save it to the bench. Switch to **Playthrough** to filter against game, level, available moves and items.
@@ -35,7 +35,7 @@ The [player guide](./migudex/GUIDE.md) covers controls, backups and battle flow.
 | `migudex/data.js`, `facts.js`, `data/` | Local species and facts, browser API clients and the PokéAPI policy of a 12-second timeout and seven-day cache. |
 | `migudex/domain/` | Generation registry, type analysis, role heuristics and versioned JSON validation. |
 | `migudex/scripts/`, `competitive-data/` | Rules, format/game registries, source revisions, recommendation evidence, legality and battle-worker assets. |
-| `migudex/theme.js`, `experience.js` | Shared studio scene picker and palette, motion preferences, and a fine matte texture on all four pages. |
+| `migudex/theme.js`, `experience.js` | Shared studio scene picker and palette, motion preferences, and the three shared background finishes on all four pages. |
 | `migudex/server.cjs` | Local HTML/assets, versioned React and battle-worker resources, and the existing HTTP API. |
 | `migudex/assets/creative/` | Compiled Home CSS and JavaScript, local Mona Sans font and its SIL Open Font License. |
 | `migudex/tests/` | Node unit and contract tests, import/export round trips and Playwright browser tests. |

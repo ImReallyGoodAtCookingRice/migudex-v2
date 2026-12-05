@@ -6,131 +6,112 @@ let app;
 before(async () => { app = await openBrowser(); });
 after(async () => { await app?.close(); });
 
-for (const width of [390, 1280]) {
-  test("page grain moves on all four routes and can be stopped at " + width + "px", async t => {
-    const page = await app.browser.newPage({viewport: {width, height: 760}, reducedMotion: "no-preference"});
-    t.after(() => page.close());
-    const clip = {x: 2, y: 250, width: width < 600 ? 9 : 30, height: 170};
-    async function backgroundChanged() {
-      const first = await page.screenshot({clip});
-      await page.waitForTimeout(280);
-      return !(await page.screenshot({clip})).equals(first);
+async function chooseFinish(page, name) {
+  await page.getByRole("button", {name: "Customize appearance"}).click();
+  const option = page.getByRole("group", {name: "Background", exact: true}).getByRole("radio", {name, exact: true});
+  await option.focus();
+  await page.keyboard.press("Space");
+  await page.getByRole("button", {name: "Done", exact: true}).click();
+}
+
+// Read the final composited pixels, including texture images and canvas artwork.
+// The clip is an unobstructed strip of the page ground outside the content column.
+async function samples(page, clip, delays) {
+  const frames = [];
+  for (const delay of delays) {
+    if (delay) await page.waitForTimeout(delay);
+    frames.push((await page.screenshot({clip})).toString("base64"));
+  }
+  return page.evaluate(async frames => {
+    const images = await Promise.all(frames.map(async data => {
+      const image = new Image();
+      image.src = "data:image/png;base64," + data;
+      await image.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(image, 0, 0);
+      return ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    }));
+    const first = images[0];
+    const color = Array.from(first.slice(0, 3));
+    let maxLocal = 0;
+    const differences = images.slice(1).map(() => 0);
+    for (let i = 0; i < first.length; i++) {
+      if (i % 4 === 3) continue;
+      maxLocal = Math.max(maxLocal, Math.abs(first[i] - color[i % 4]));
+      for (let j = 1; j < images.length; j++) differences[j - 1] += Math.abs(first[i] - images[j][i]);
     }
-    for (const file of ["index","pokedex","competitive","battle"]) {
-      await page.goto(app.base + "/" + file + ".html");
-      const field = page.locator(".experience-atmosphere");
-      await field.waitFor();
-      assert.equal(await field.getAttribute("aria-hidden"), "true");
-      assert.equal(await field.evaluate(el => getComputedStyle(el).pointerEvents), "none");
-      assert.equal(await backgroundChanged(), true, file + " should have visible motion");
+    return {color, maxLocal, changes: differences.map(total => total / (first.length * .75))};
+  }, frames);
+}
+
+for (const {width, dpr, clip} of [
+  {width: 1280, dpr: 1, clip: {x: 2, y: 250, width: 24, height: 160}},
+  // Sample the phone gutter beside the intro, above the shadows cast by the
+  // builder's rule picker and the arena's first controls.
+  {width: 390, dpr: 2, clip: {x: 2, y: 164, width: 7, height: 56}},
+]) {
+  test(`the same untextured Solid ground reaches all four pages at ${width}px`, async t => {
+    const page = await app.browser.newPage({viewport: {width, height: 800}, deviceScaleFactor: dpr, reducedMotion: "reduce"});
+    t.after(() => page.close());
+    for (const miku of [true, false]) {
+      const expectedGround = miku ? [9, 15, 32] : [13, 17, 19];
+      for (const route of ["index", "pokedex", "competitive", "battle"]) {
+        await page.goto(app.base + "/" + route + ".html");
+        await page.waitForFunction(() => document.body.dataset.backgroundFinish === "solid");
+        const toggle = page.getByRole("switch", {name: "Miku mode"});
+        if (await toggle.isChecked() !== miku) await toggle.click();
+        const {maxLocal, color} = await samples(page, clip, [0]);
+        assert.equal(maxLocal, 0, route + " must show a uniform ground in Solid");
+        assert.deepEqual(color, expectedGround, route + " must use the original Home palette");
+      }
+    }
+  });
+
+  test(`matte has still texture and moving grain animates only while enabled at ${width}px`, async t => {
+    const page = await app.browser.newPage({viewport: {width, height: 800}, deviceScaleFactor: dpr, reducedMotion: "no-preference"});
+    t.after(() => page.close());
+    await page.goto(app.base + "/index.html");
+    for (const miku of [true, false]) {
+      const toggle = page.getByRole("switch", {name: "Miku mode"});
+      if (await toggle.isChecked() !== miku) await toggle.click();
+      await chooseFinish(page, "Matte grain");
+      const matte = await samples(page, clip, [650, 440]);
+      assert.ok(matte.maxLocal >= 2, "Matte should have visible texture against the solid ground");
+      assert.equal(matte.changes[0], 0, "Matte stays still with motion enabled");
+
+      await chooseFinish(page, "Moving grain");
+      const moving = await samples(page, clip, [650, 120, 1010]);
+      t.diagnostic(JSON.stringify({miku, width, moving}));
+      assert.ok(moving.changes[1] > .05, "Moving grain must visibly change during a second");
+      assert.ok(moving.changes[0] <= moving.changes[1] + .5, "Nearby frames should progress smoothly");
+
       await page.locator(".experience-motion").click();
-      assert.equal(await backgroundChanged(), false, file + " should have a still background");
+      assert.deepEqual((await samples(page, clip, [350, 490])).changes, [0], "Master motion freezes the ground");
       await page.locator(".experience-motion").click();
       await page.emulateMedia({reducedMotion: "reduce"});
-      assert.equal(await backgroundChanged(), false, file + " should honor the system preference");
+      assert.deepEqual((await samples(page, clip, [350, 490])).changes, [0], "System motion freezes the ground");
       await page.emulateMedia({reducedMotion: "no-preference"});
     }
   });
 }
 
-test("native scroll keeps the grain anchored to the viewport", async t => {
-  const page = await app.browser.newPage({reducedMotion: "no-preference"});
+test("a reduced-motion moving background remains anchored through native scrolling", async t => {
+  const page = await app.browser.newPage({reducedMotion: "reduce"});
   t.after(() => page.close());
   await page.goto(app.base + "/index.html");
+  await chooseFinish(page, "Moving grain");
   const field = page.locator(".experience-atmosphere");
-  await field.waitFor();
-  const positions = await field.evaluate(async element => {
-    const positions = [];
-    for (const target of [0, 340, 120]) {
-      scrollTo({top: target, behavior: "instant"});
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      const {x, y} = element.getBoundingClientRect();
-      positions.push({top: scrollY, x, y});
-    }
-    return positions;
-  });
-  assert.deepEqual(positions.map(p => p.top), [0, 340, 120]);
-  for (const p of positions) {
-    assert.equal(p.y, positions[0].y);
-    assert.equal(p.x, positions[0].x);
-  }
-  // At a fixed animation phase the viewport gutter should contain exactly
-  // the same texture, even with a different part of the page behind it.
-  await page.emulateMedia({reducedMotion: "reduce"});
-  const clip = {x: 2, y: 250, width: 9, height: 170};
+  assert.equal(await field.getAttribute("aria-hidden"), "true");
+  assert.equal(await field.evaluate(el => getComputedStyle(el).pointerEvents), "none");
+  const clip = {x: 2, y: 250, width: 9, height: 160};
+  await page.waitForTimeout(350);
   const before = await page.screenshot({clip});
-  await page.evaluate(() => scrollTo({top: 340, behavior: "instant"}));
-  assert.equal((await page.screenshot({clip})).equals(before), true);
+  for (const y of [340, 120]) {
+    await page.evaluate(y => scrollTo({top: y, behavior: "instant"}), y);
+    assert.equal(await page.evaluate(() => scrollY), y);
+    assert.ok((await page.screenshot({clip})).equals(before));
+  }
 });
-
-// Compare the pixels reaching the screen. A fine texture can move in place
-// while staying within a few luminance levels of the surrounding paper.
-function grainMeasurements(frames) {
-  return Promise.all(frames.map(async base64 => {
-    const img = new Image();
-    img.src = "data:image/png;base64," + base64;
-    await img.decode();
-    const canvas = document.createElement("canvas");
-    canvas.width = img.width;
-    canvas.height = img.height;
-    const ctx = canvas.getContext("2d");
-    ctx.drawImage(img, 0, 0);
-    const rgba = ctx.getImageData(0, 0, img.width, img.height).data;
-    const luma = new Float32Array(img.width * img.height);
-    for (let i = 0; i < luma.length; i++) {
-      const channel = i * 4;
-      luma[i] = .2126 * rgba[channel] + .7152 * rgba[channel + 1] + .0722 * rgba[channel + 2];
-    }
-    return {luma, width: img.width};
-  })).then(images => {
-    const changes = [], localContrast = [];
-    for (let frame = 0; frame < images.length; frame++) {
-      const {luma, width} = images[frame];
-      // Compare nearby rows so a gradual shift in the scene's background
-      // color does not count as a bright fleck.
-      const neighbor = width * Math.round(devicePixelRatio * 4);
-      for (let i = 0; i < luma.length; i++) {
-        if (frame) changes.push(Math.abs(luma[i] - images[frame - 1].luma[i]));
-        if (i >= neighbor) localContrast.push(Math.abs(luma[i] - luma[i - neighbor]));
-      }
-    }
-    const stats = samples => {
-      samples.sort((a, b) => a - b);
-      return {
-        mean: samples.reduce((sum, n) => sum + n, 0) / samples.length,
-        p95: samples[Math.floor(samples.length * .95)],
-        bright: samples.filter(n => n > 14).length / samples.length,
-      };
-    };
-    return {motion: stats(changes), texture: stats(localContrast)};
-  });
-}
-
-for (const {width, dpr, clip} of [
-  {width: 1440, dpr: 1, clip: {x: 32, y: 120, width: 160, height: 130}},
-  {width: 390, dpr: 2, clip: {x: 2, y: 250, width: 9, height: 170}},
-]) {
-  test(`both palettes read as a moving solid-color texture at ${width}px`, async t => {
-    const page = await app.browser.newPage({
-      viewport: {width, height: 900}, deviceScaleFactor: dpr, reducedMotion: "no-preference",
-    });
-    t.after(() => page.close());
-    await page.goto(app.base + "/index.html");
-    await page.locator(".experience-atmosphere").waitFor();
-    for (const miku of [false, true]) {
-      await page.evaluate(mode => window.MiguTheme.set(mode), miku);
-      await page.waitForTimeout(900);
-      const frames = [];
-      for (const delay of [0, 420, 550, 460]) {
-        if (delay) await page.waitForTimeout(delay);
-        frames.push((await page.screenshot({clip})).toString("base64"));
-      }
-      const {motion, texture} = await page.evaluate(grainMeasurements, frames);
-      const label = (miku ? "Miku" : "Victini") + " " + JSON.stringify({motion, texture});
-      t.diagnostic(label);
-      assert.ok(motion.mean > .08 && motion.mean < 2.5, label);
-      assert.ok(motion.p95 <= 6 && motion.bright < .002, label);
-      assert.ok(texture.p95 <= 10 && texture.bright < .005, label);
-    }
-  });
-}
