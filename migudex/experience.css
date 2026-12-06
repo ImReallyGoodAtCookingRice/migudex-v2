@@ -85,8 +85,7 @@ body :focus-visible {
 html.experience-still::view-transition-old(root),
 html.experience-still::view-transition-new(root),
 html.experience-still::view-transition-group(*) { animation: none !important; }
-/* The matte paper and the projected particle folds are independent pieces of
-   ink. Only their compositor layers travel. Text and artwork stay sharp. */
+/* The paper and the page's dotted illustration drift on separate layers. */
 .experience-atmosphere {
   display: none;
   position: fixed;
@@ -106,17 +105,41 @@ body:is([data-background-finish="matte"], [data-background-finish="moving"]) .ex
   background-size: 181px 181px;
   opacity: .078;
 }
+.home-cinematic .experience-atmosphere {
+  --grain-pattern: url("assets/grain-current.webp");
+  --grain-position: left clamp(-360px, -22vw, -245px) top 25%, right clamp(-280px, -14vw, -218px) bottom 12%;
+  --grain-intensity: 1;
+}
+.dex-page .experience-atmosphere {
+  --grain-pattern: url("assets/grain-contours.webp");
+  --grain-position: right clamp(-300px, -15vw, -156px) top 9%, left clamp(-480px, -30vw, -224px) bottom 2%;
+  --grain-intensity: .76;
+}
+.battle-page .experience-atmosphere {
+  --grain-pattern: url("assets/grain-links.webp");
+  --grain-position: right -4vw top 7%, left clamp(-410px, -26vw, -198px) bottom 14%;
+  --grain-intensity: .72;
+}
+.battle-room .experience-atmosphere {
+  --grain-pattern: url("assets/grain-impact.webp");
+  --grain-position: right clamp(-325px, -18vw, -150px) top 12%, left clamp(-355px, -21vw, -174px) bottom 3%;
+  --grain-intensity: .82;
+}
+@media (max-width: 700px) {
+  .battle-page .experience-atmosphere {
+    --grain-position: right -194px top 12%, right -210px bottom 15%;
+  }
+}
 body[data-background-finish="moving"] .experience-atmosphere::after {
   content: "";
   position: absolute;
   inset: -18px;
   background: linear-gradient(119deg, var(--fx-citron) 8%, var(--fx-coral) 39% 62%, var(--fx-citron) 96%);
-  opacity: .48;
-  /* The masks contain only individually lit grains. Their transparent edges
-     let two differently scaled crops wrap around the reading column. */
-  mask-image: url("assets/grain-current.webp"), url("assets/grain-current.webp");
+  opacity: calc(.48 * var(--grain-intensity));
+  /* Each route loads one mask. Two crops frame the content at different depths. */
+  mask-image: var(--grain-pattern), var(--grain-pattern);
   mask-size: clamp(490px, 68vw, 1080px) auto, clamp(440px, 53vw, 900px) auto;
-  mask-position: left clamp(-360px, -22vw, -245px) top 25%, right clamp(-280px, -14vw, -218px) bottom 12%;
+  mask-position: var(--grain-position);
   mask-repeat: no-repeat;
 }
 @media (min-resolution: 1.5dppx) {
@@ -124,10 +147,10 @@ body[data-background-finish="moving"] .experience-atmosphere::after {
 }
 @media (prefers-reduced-motion: no-preference) {
   body[data-background-finish="moving"]:not(.motion-off) .experience-atmosphere::before {
-    animation: migu-grain-drift 27s ease-in-out -9.3s infinite alternate paused;
+    animation: migu-grain-drift 23.478s ease-in-out -8.087s infinite alternate paused;
   }
   body[data-background-finish="moving"]:not(.motion-off) .experience-atmosphere::after {
-    animation: migu-current-drift 35s ease-in-out -13.7s infinite alternate paused;
+    animation: migu-current-drift 30.435s ease-in-out -11.913s infinite alternate paused;
   }
   body[data-background-finish="moving"]:not(.motion-off) .experience-atmosphere[data-grain-running]::before,
   body[data-background-finish="moving"]:not(.motion-off) .experience-atmosphere[data-grain-running]::after {
@@ -139,8 +162,8 @@ body[data-background-finish="moving"] .experience-atmosphere::after {
   to   { transform: translate3d(15px, -9px, 0); }
 }
 @keyframes migu-current-drift {
-  from { transform: translate3d(12px, -10px, 0) rotate(-.45deg); opacity: .42; }
-  to   { transform: translate3d(-12px, 10px, 0) rotate(.45deg); opacity: .57; }
+  from { transform: translate3d(12px, -10px, 0) rotate(-.45deg); opacity: calc(.42 * var(--grain-intensity)); }
+  to   { transform: translate3d(-12px, 10px, 0) rotate(.45deg); opacity: calc(.57 * var(--grain-intensity)); }
 }
 /* The native view timeline is tied to the stationary scene. Only a decorative
    child moves, using translate independently of its hover or gallery transform. */

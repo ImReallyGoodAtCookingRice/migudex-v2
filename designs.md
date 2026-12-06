@@ -47,7 +47,7 @@ The portfolio recording informed scale, pacing and the use of one interactive fo
 
 The builder’s six-light meter reflects the occupied slots for the selected format. Its main action moves from choosing a species to filling the next slot, then to reviewing a complete team. Keep the featured artwork links usable with a keyboard. The battle console gives each active Pokémon its own order, with a separate Tera checkbox and target control. Keep the field visible while switching between partners.
 
-Solid restores the pre-grain Home ground across all four routes. Classic Miku uses deep navy, aqua and pink. Victini uses charcoal, lime and coral. Keep character lighting within each illustration. Matte grain adds stationary paper tooth. Moving grain adds depth and slow, coordinated motion to a field of fine points. Reduced motion and the header’s Motion control keep a still finish while preserving the player’s choice. Each background has an isometric swatch in Customize.
+Solid restores the pre-grain Home ground across all four routes. Classic Miku uses deep navy, aqua and pink. Victini uses charcoal, lime and coral. Keep character lighting within each illustration. Matte grain adds stationary paper tooth. Moving grain frames each page with a different dotted illustration. Home has a folded ribbon, the Pokédex has topographic contours, the Team builder has six connected team slots, and the Battle room has a ring of impact waves. All four inherit the current palette and drift at the same pace. Reduced motion and the header’s Motion control keep a still finish while preserving the player’s choice. Each background has an isometric swatch in Customize.
 
 ## Extending the design
 

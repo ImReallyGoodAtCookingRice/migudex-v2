@@ -14,6 +14,48 @@ async function chooseFinish(page, name) {
   await page.getByRole("button", {name: "Done", exact: true}).click();
 }
 
+test("Moving grain gives each route its own visible pattern at the shared faster pace", async t => {
+  const page = await app.browser.newPage({reducedMotion: "no-preference"});
+  t.after(() => page.close());
+  const patterns = new Set();
+  const routes = {index: "current", pokedex: "contours", competitive: "links", battle: "impact"};
+  for (const [route, motif] of Object.entries(routes)) {
+    await page.goto(app.base + "/" + route + ".html");
+    const field = page.locator(".experience-atmosphere");
+    await chooseFinish(page, "Matte grain");
+    assert.equal(await field.evaluate(el => getComputedStyle(el, "::after").maskImage), "none");
+    await chooseFinish(page, "Moving grain");
+    const art = await field.evaluate(async el => {
+      const paper = getComputedStyle(el, "::before");
+      const ink = getComputedStyle(el, "::after");
+      const src = ink.maskImage.match(/url\("([^"]+)"\)/)?.[1];
+      if (!src) throw Error("Missing Moving grain image");
+      const image = new Image();
+      image.src = src;
+      await image.decode();
+      // Compare the decoded silhouettes on a common grid so renamed copies also fail.
+      const canvas = document.createElement("canvas");
+      canvas.width = 64;
+      canvas.height = 32;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const rgba = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      return {
+        path: new URL(src).pathname, alpha: Array.from(rgba.filter((_, i) => i % 4 === 3)),
+        durations: [parseFloat(paper.animationDuration), parseFloat(ink.animationDuration)],
+        running: [paper.animationPlayState, ink.animationPlayState],
+      };
+    });
+    assert.equal(art.path, "/assets/grain-" + motif + ".webp", route);
+    assert.ok(Math.max(...art.alpha) > Math.min(...art.alpha), route + " must have a visible silhouette");
+    patterns.add(Buffer.from(art.alpha).toString("base64"));
+    assert.deepEqual(art.running, ["running", "running"], route);
+    assert.ok(Math.abs(art.durations[0] - 27 / 1.15) < .01, route + " paper speed");
+    assert.ok(Math.abs(art.durations[1] - 35 / 1.15) < .01, route + " pattern speed");
+  }
+  assert.equal(patterns.size, Object.keys(routes).length, "each page must draw a different silhouette");
+});
+
 // Read the final composited pixels, including texture images and canvas artwork.
 // The clip is an unobstructed strip of the page ground outside the content column.
 async function samples(page, clip, delays) {

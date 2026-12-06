@@ -6,6 +6,6 @@ Made with fun-isometric by Kelvin Adithya (x.com/KelvinAdithya), heavily inspire
 
 The drawing kit is MIT licensed. These three illustrations were drawn for MIGUDEX and exported with the kit.
 
-The moving background uses an original point field drawn with the Cool Particles brush. Its lighting is baked into assets/grain-current.webp. The page colors and animates this mask with CSS.
+The moving backgrounds use original point fields drawn with the Cool Particles brush. Home uses grain-current.webp, the Pokédex uses grain-contours.webp, the Team builder uses grain-links.webp, and the Battle room uses grain-impact.webp. Each page colors and animates its own mask with CSS.
 
 Made with cool-particles by Kelvin Adithya (x.com/KelvinAdithya), more at skills.klvn.dev/cool-particles.
