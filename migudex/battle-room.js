@@ -239,6 +239,17 @@
     const origin = field.getBoundingClientRect(), from = source.getBoundingClientRect(), to = target.getBoundingClientRect();
     const x = from.left + from.width / 2, y = from.top + from.height / 2;
     const dx = to.left + to.width / 2 - x, dy = to.top + to.height / 2 - y;
+    // Match the actual visible battlers, including the second slot in doubles.
+    // Leave the compositor trail available until the 3D stage has drawn a frame.
+    const stage = field.parentElement;
+    if (stage.classList.contains("world-ready")) {
+      const rect = stage.getBoundingClientRect();
+      stage.dispatchEvent(new CustomEvent("migu:arena-hit", {detail: {
+        x: (x - rect.left) / rect.width, y: 1 - (y - rect.top) / rect.height,
+        dx: dx / rect.width, dy: -dy / rect.height, type: hit.moveType,
+      }}));
+      return;
+    }
     const streak = el("i", undefined, "battle-streak");
     streak.setAttribute("aria-hidden", "true");
     streak.dataset.moveType = (hit.moveType || "").toLowerCase();
@@ -309,12 +320,13 @@
       });
       field.append(team);
     });
+    $("conditions").textContent = [state.weather && "Weather · " + (state.weatherLabel || state.weather), state.terrain && (state.terrainLabel || state.terrain),
+      ...state.sides.filter(s => s.tailwind).map(s => s.name + " · Tailwind")].filter(Boolean).join("   ");
+    field.parentElement.dispatchEvent(new Event("migu:arena-turn"));
     traceHit(field, portraits, state.lastHit);
     for (const [element, frames, duration] of transitions) {
       window.MiguExperience.preview(element, frames, {duration, easing:"cubic-bezier(.22,.61,.36,1)"});
     }
-    $("conditions").textContent = [state.weather && "Weather · " + (state.weatherLabel || state.weather), state.terrain && (state.terrainLabel || state.terrain),
-      ...state.sides.filter(s => s.tailwind).map(s => s.name + " · Tailwind")].filter(Boolean).join("   ");
   }
   function actionPicker(slot, index, chooseTera, updateSummary, initial) {
     const box = el("fieldset", undefined, "room-order");

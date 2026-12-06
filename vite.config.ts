@@ -14,6 +14,7 @@ export default defineConfig({
     lib: {
       entry: {
         stage: resolveHere('./src/creative-stage.ts'),
+        worlds: resolveHere('./src/worlds.ts'),
         'builder-motion': resolveHere('./src/builder-motion.ts'),
       },
       formats: ['es'],

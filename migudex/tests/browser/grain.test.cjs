@@ -50,8 +50,8 @@ test("Moving grain gives each route its own visible pattern at the shared faster
     assert.ok(Math.max(...art.alpha) > Math.min(...art.alpha), route + " must have a visible silhouette");
     patterns.add(Buffer.from(art.alpha).toString("base64"));
     assert.deepEqual(art.running, ["running", "running"], route);
-    assert.ok(Math.abs(art.durations[0] - 27 / 1.15) < .01, route + " paper speed");
-    assert.ok(Math.abs(art.durations[1] - 35 / 1.15) < .01, route + " pattern speed");
+    assert.ok(Math.abs(art.durations[0] - 23.478 / 1.15) < .01, route + " paper speed");
+    assert.ok(Math.abs(art.durations[1] - 30.435 / 1.15) < .01, route + " pattern speed");
   }
   assert.equal(patterns.size, Object.keys(routes).length, "each page must draw a different silhouette");
 });

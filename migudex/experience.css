@@ -147,10 +147,10 @@ body[data-background-finish="moving"] .experience-atmosphere::after {
 }
 @media (prefers-reduced-motion: no-preference) {
   body[data-background-finish="moving"]:not(.motion-off) .experience-atmosphere::before {
-    animation: migu-grain-drift 23.478s ease-in-out -8.087s infinite alternate paused;
+    animation: migu-grain-drift 20.416s ease-in-out -7.032s infinite alternate paused;
   }
   body[data-background-finish="moving"]:not(.motion-off) .experience-atmosphere::after {
-    animation: migu-current-drift 30.435s ease-in-out -11.913s infinite alternate paused;
+    animation: migu-current-drift 26.465s ease-in-out -10.359s infinite alternate paused;
   }
   body[data-background-finish="moving"]:not(.motion-off) .experience-atmosphere[data-grain-running]::before,
   body[data-background-finish="moving"]:not(.motion-off) .experience-atmosphere[data-grain-running]::after {

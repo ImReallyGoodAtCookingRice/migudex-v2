@@ -65,6 +65,7 @@ const mime = {
   ".css": "text/css",
   ".json": "application/json",
   ".webp": "image/webp",
+  ".glb": "model/gltf-binary",
   ".gif": "image/gif",
   ".png": "image/png",
   ".svg": "image/svg+xml",
