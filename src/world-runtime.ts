@@ -23,7 +23,7 @@ function release(scene: Scene) {
   }
   for (const texture of textures) {
     texture.dispose()
-    texture.image?.close?.()
+    if (texture.image instanceof ImageBitmap) texture.image.close()
   }
   scene.clear()
 }
@@ -118,7 +118,8 @@ export async function mount(host: HTMLElement) {
       canvas.dataset.triangles = String(renderer.info.render.triangles)
       canvas.dataset.draws = String(renderer.info.render.calls)
     }
-    host.dataset.worldMotion = animated ? 'running' : 'still'
+    const motion = animated ? 'running' : 'still'
+    if (host.dataset.worldMotion !== motion) host.dataset.worldMotion = motion
     if (animated) invalidate()
   }
 
@@ -168,8 +169,10 @@ export async function mount(host: HTMLElement) {
   const asset = arena ? 'arena' : 'observatory'
   const file = '/assets/worlds/' + asset + (low ? '-low' : '') + '.glb'
   try {
-    const module = arena ? import('./arena') : import('./observatory')
-    const request = await fetch(file, {signal: AbortSignal.any([signal, AbortSignal.timeout(12000)])})
+    const [{create}, request] = await Promise.all([
+      arena ? import('./arena') : import('./observatory'),
+      fetch(file, {signal: AbortSignal.any([signal, AbortSignal.timeout(12000)])}),
+    ])
     if (!request.ok) throw Error(file + ' returned ' + request.status)
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
     const model = await loader.parseAsync(await request.arrayBuffer(), '/assets/worlds/')
@@ -177,8 +180,6 @@ export async function mount(host: HTMLElement) {
     if (signal.aborted) return release(scene)
     mixer = new AnimationMixer(model.scene)
     for (const clip of model.animations) mixer.clipAction(clip).play()
-    const {create} = await module
-    if (signal.aborted) return
     canvas.className = 'world-canvas'
     canvas.dataset.lod = low ? 'low' : 'full'
     canvas.setAttribute('aria-hidden', 'true')

@@ -37,13 +37,34 @@ The [player guide](./migudex/GUIDE.md) covers controls, backups and battle flow.
 | `migudex/scripts/`, `competitive-data/` | Rules, format/game registries, source revisions, recommendation evidence, legality and battle-worker assets. |
 | `migudex/theme.js`, `experience.js` | Shared studio scene picker and palette, motion preferences, and the three shared background finishes on all four pages. |
 | `migudex/server.cjs` | Local HTML/assets, versioned React and battle-worker resources, and the existing HTTP API. |
-| `migudex/assets/creative/` | Compiled Home CSS and JavaScript, local Mona Sans font and its SIL Open Font License. |
+| `src/worlds.ts`, `src/world-runtime.ts` | Load the visible stage, decode GLBs, manage the WebGL 2 context and adapt the drawing resolution. |
+| `src/observatory.ts`, `src/dex-world.ts`, `src/arena.ts` | Stage lighting and camera, the shared Pokédex card scene and battle effects driven by turn and hit events. |
+| `migudex/assets/creative/` | Vite bundles, including the lazy Three.js chunks, local Mona Sans font and its SIL Open Font License. |
+| `migudex/assets/worlds/` | Packed stages, the reflection map and [third-party notices](./migudex/assets/worlds/LICENSES.txt). |
 | `migudex/tests/` | Node unit and contract tests, import/export round trips and Playwright browser tests. |
 | `migudex/skills/` | Reference material for developers. Skills are excluded from public HTTP routes. |
 
 The root and application have independent lockfiles. The outer workspace owns Vite, TypeScript and its installed creative tooling. The application pins Pokémon Showdown 0.11.11 and React/React DOM 18.3.1. The stage and builder have separate entries. GSAP is loaded for the builder’s animated artwork. A still composition is available with reduced motion. Keep browser clients same-origin with the Node server.
 
 HTML includes per-page canonical and Open Graph metadata. The Node server uses its bound loopback port in these links. If you serve the app through a public origin, set `MIGUDEX_PUBLIC_ORIGIN` to its absolute HTTP(S) origin before starting the server. Large text assets and API responses use negotiated gzip.
+
+## Rebuild the 3D stages
+
+The four animated GLBs and reflection map ship with the app. Normal setup, frontend builds and play use those local files. To change the stage geometry, edit [observatory.py](./scripts/observatory.py) or [arena.py](./scripts/arena.py). To adjust the reflection map, edit [reflections.py](./scripts/reflections.py). Run the following commands from the workspace root after setup.
+
+```sh
+npm run build:worlds
+npm run build
+npm run test:browser
+```
+
+The first command uses Blender in background mode with its bundled Python, NumPy and glTF exporter. Blender 5.3 was used for the shipped assets. The script checks `BLENDER_BIN` first, then the standard Windows Blender Foundation installation folder, then `blender` on PATH. To select one installation in PowerShell, set `$env:BLENDER_BIN = 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe'`.
+
+[build-worlds.mjs](./scripts/build-worlds.mjs) fetches Greg Zaal’s [Moonless Golf](https://polyhaven.com/a/moonless_golf) panorama under [CC0](https://polyhaven.com/license) when a verified copy is missing from `.cache/worlds/`. It checks the 1K HDR file against a pinned SHA-256 digest. If verification fails, check the source before updating the digest. The browser receives only a 512 × 256 exposure-adjusted WebP for reflections. Playback makes no requests to Poly Haven.
+
+The script exports full and low-detail scenes, then uses the pinned gltfpack package to compress the meshes and sample animation at 24 fps. Keep the named pivots and materials used by the TypeScript scene modules. The script checks all four files for meshes, animations and Meshopt compression before copying them into the app. Keep the [license notices](./migudex/assets/worlds/LICENSES.txt) alongside the assets when distributing a build.
+
+The page loads its Three.js modules as the stage approaches the viewport. The runtime chooses a smaller model for a narrow stage, software rendering or a device reporting four or fewer logical processors. It reduces the drawing buffer after sustained slow frames and pauses hidden stages. The Pokédex shares one procedural scene between active cards. Existing illustrated controls stay usable during loading and if WebGL 2 or model loading fails.
 
 ## Tests
 
@@ -80,4 +101,4 @@ Numbered snapshots contain the playable application and its compiled stage. Loca
 
 The app serves DM Sans and Space Grotesk locally so navigation works offline with the same typography. Their [font licenses](./migudex/assets/fonts/) ship with the files.
 
-Pokémon and character imagery retain their original credits. See [sprite rights](./migudex/assets/SPRITE-LICENSE.txt), [Miku credits](./migudex/assets/miku/CREDITS.md) and the [Mona Sans license](./migudex/assets/creative/Mona-Sans-OFL.txt).
+The [Pokédex footer](./migudex/pokedex.html) credits Pokémon to Nintendo, Creatures and GAME FREAK, and Miku to Crypton Future Media. Those illustrations retain their own rights. See the [Mona Sans license](./migudex/assets/creative/Mona-Sans-OFL.txt), [finish illustration credits](./migudex/assets/finishes/CREDITS.txt) and [3D asset notices](./migudex/assets/worlds/LICENSES.txt).

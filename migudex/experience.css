@@ -85,6 +85,50 @@ body :focus-visible {
 html.experience-still::view-transition-old(root),
 html.experience-still::view-transition-new(root),
 html.experience-still::view-transition-group(*) { animation: none !important; }
+/* Draw behind the existing interactive art. The original lighting doubles as
+   a fallback until the model has produced its first complete frame. */
+.world-canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+}
+.world-ready > .world-canvas { opacity: 1; }
+:is(.plate-surface,.builder-duo) > .world-canvas {
+  z-index: 0;
+  mask-image: radial-gradient(ellipse 59% 64% at 50% 51%, black 62%, transparent 100%),
+    linear-gradient(90deg, transparent, black 8% 92%, transparent);
+  mask-composite: intersect;
+}
+.plate-surface.world-ready .plate-field { z-index: -1; opacity: .52; }
+.plate-surface.world-ready .plate-light::after { opacity: 0; }
+.world-ready .plate-portrait { bottom: 8%; }
+/* The supplied classic still ends at the hairline. Frame that edge inside
+   the meridian, keeping the face clear of the moving metalwork. */
+.feature-plate[data-tone="classic"] .world-ready .plate-portrait {
+  top: 8%;
+  bottom: 11%;
+  mask-image: radial-gradient(circle calc(var(--scene-height) * .405) at 50% 50%, #000 77%, #000d 89%, transparent 100%);
+}
+.feature-plate[data-tone="classic"] .world-ready .plate-image {
+  --edge-x: radial-gradient(ellipse 53% 76% at 72% 43%, black 52%, transparent);
+  --edge-y: linear-gradient(transparent, black 5% 85%, transparent);
+}
+@media (max-width: 650px) {
+  .plate-surface.world-ready .plate-catalog {
+    top: 1%;
+    left: 1%;
+    text-shadow: 0 1px 4px #030817, 0 1px 10px #030817;
+  }
+}
+.builder-duo.world-ready .builder-lights { opacity: .36; }
+.builder-duo.world-ready .builder-subject { z-index: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.motion-off) :is(.plate-surface,.builder-duo) > .world-canvas { transition: opacity .65s ease; }
+}
 /* The paper and the page's dotted illustration drift on separate layers. */
 .experience-atmosphere {
   display: none;

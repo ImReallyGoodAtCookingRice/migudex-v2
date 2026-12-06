@@ -18,6 +18,14 @@ Scroll down to **Trainer tools** or **Play by generation** for direct links. Vic
 
 See the [workspace README](../README.md) for development, browser tests and generation and format registries, and the [design guide](../designs.md) for the page layouts.
 
+## Explore the 3D scenes
+
+- On **Home** and **Team builder**, move the pointer across the stage to shift the camera. In Team builder, hover over a featured Pokémon or use Tab to focus its link and bring it into the spotlight.
+- In the **Pokédex**, hover over a card or use Tab to focus it. A holographic platform follows the active card. On touchscreens, the platform appears on a visible card and follows your touch.
+- In **Battle room**, start a match to see the arena. The lights follow field conditions and hit effects use the move’s type. Read the HP values and battle log for the outcome of each turn.
+
+Use **Motion** in the header to keep the scenes still. The app also respects your device’s reduced-motion setting. If your browser cannot draw the 3D stage, the regular illustrations and controls remain available. You can play with the supplied files without installing Blender.
+
 ## Navigate the player tools
 
 **Home**, **Pokédex**, **Team builder** and **Battle room** appear in the same order on every page. In the Pokédex collection, use **Favorites** and **Dex team** for your saved species. Open a species to find its competitive or playthrough builds. A Dex team stores species, while a builder team stores movesets for a particular battle format.

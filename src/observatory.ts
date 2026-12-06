@@ -4,6 +4,7 @@ import {
   ShaderMaterial, Vector2,
 } from 'three'
 import type { World } from './world-types'
+import { stageLights } from './stage-lights'
 
 const palettes: Record<string, [string, string, number]> = {
   classic: ['#4dfae3', '#ff86be', 0],
@@ -81,6 +82,7 @@ export function create({host, scene, camera, model, pointer, low, renderer, inva
   const keyTarget = new Color()
   const fillTarget = new Color()
   const dust = stardust(low ? 152 : 330, key, fill)
+  const sweep = stageLights(scene, key, fill, false)
   const uniforms = dust.material.uniforms
   const sun = new DirectionalLight(0xd5eaff, 2.8)
   sun.position.set(-2, 5, 2)
@@ -162,6 +164,7 @@ export function create({host, scene, camera, model, pointer, low, renderer, inva
       material.emissiveIntensity = 1.38 + pulse * 1.4 + .12 * Math.sin(elapsed * 1.5)
     }
     uniforms.clock.value = elapsed
+    sweep(elapsed)
     uniforms.accent.value = pulse
     uniforms.size.value = renderer.domElement.height / 380
     if (portrait) {

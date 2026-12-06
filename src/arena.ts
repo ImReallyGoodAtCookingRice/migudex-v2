@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { stageLights } from './stage-lights'
 import type { World } from './world-types'
 
 type Hit = { x: number; y: number; dx: number; dy: number; type: string }
@@ -121,6 +122,15 @@ export function create({ scene, model, camera, low, host, pointer, signal, rende
   const key = new THREE.DirectionalLight(0xd8eaff, 2.2)
   key.position.set(-3, 9, 4)
   const impact = new THREE.PointLight(0xffffff, 0, 7, 2)
+  const home = new THREE.Color()
+  const away = new THREE.Color()
+  const sweep = stageLights(scene, home, away, true)
+  const pools = [home, away].map((color, index) => {
+    const lamp = new THREE.PointLight(color, 14, 5.4)
+    lamp.position.set(index ? 3.27 : -3.27, 1.6, -.4)
+    return lamp
+  })
+  scene.add(...pools)
   const shot = makeStrike(low ? 95 : 205)
   const weather = weatherParticles(low ? 142 : 365)
   scene.add(skylight, key, impact, shot.particles, weather.particles)
@@ -138,8 +148,14 @@ export function create({ scene, model, camera, low, host, pointer, signal, rende
       const accent = style.getPropertyValue('--arena-' + team.toLowerCase()).trim()
       const mat = colors.get(team)
       if (mat && accent) {
-        mat.emissive.setStyle(accent)
-        mat.color.copy(mat.emissive)
+        const color = team === 'Home' ? home : away
+        color.setStyle(accent)
+        pools[team === 'Home' ? 0 : 1].color.copy(color)
+        // Keep the two perimeter lights saturated through the filmic exposure.
+        mat.emissive.copy(color).multiply(color)
+        mat.emissiveIntensity = 1.45
+        mat.color.copy(color).multiplyScalar(.16)
+        mat.toneMapped = false
       }
     }
     const weatherName = field.dataset.weather || ''
@@ -197,6 +213,7 @@ export function create({ scene, model, camera, low, host, pointer, signal, rende
   return (dt: number, elapsed: number) => {
     const fx = shot.uniforms
     const still = !dt && !elapsed
+    sweep(elapsed)
     fx.age.value = still ? 1 : Math.min(1, fx.age.value + dt / .72)
     fx.aspect.value = camera.aspect
     fx.size.value = renderer.getPixelRatio()
