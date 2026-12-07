@@ -23,7 +23,8 @@ function release(scene: Scene) {
   }
   for (const texture of textures) {
     texture.dispose()
-    texture.image?.close?.()
+    const image = texture.image
+    if (typeof ImageBitmap !== 'undefined' && image instanceof ImageBitmap) image.close()
   }
   scene.clear()
 }

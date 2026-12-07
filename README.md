@@ -16,6 +16,15 @@ npm start
 
 Use `npm.cmd` in Windows PowerShell if its execution policy blocks `npm.ps1`. Stop the foreground server with Ctrl+C. For live editing, run `npm run dev` on the free port. The Vite watcher rebuilds stage assets on save. Refresh your tab for frontend edits and restart the command for server edits. `npm run preview` serves the built version with all APIs. Both start commands bind to the loopback interface.
 
+## Deploy on Render
+
+Use a Node Web Service with the repository root as its working directory and Node.js 22.12 or later. Configure:
+
+- **Build Command:** `npm ci --include=dev && npm --prefix migudex ci && npm run build`
+- **Start Command:** `MIGUDEX_HOST=0.0.0.0 node migudex/server.cjs`
+
+Render supplies `PORT`. The hosted command does not enable numbered desktop backups. The Windows launcher and `npm start` still use the existing loopback default when `MIGUDEX_HOST` is unset.
+
 ## Play
 
 New profiles open in Miku’s cyan and pink palette. The **Miku mode** switch in each header also selects Victini’s lime and coral palette. Open **Customize** in any header to choose the background. New profiles use **Solid**. **Matte grain** adds a still paper texture, and **Moving grain** adds a slow particle animation. The finish and palette apply across pages and open tabs on the same origin.

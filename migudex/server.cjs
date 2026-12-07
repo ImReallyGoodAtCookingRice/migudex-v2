@@ -247,11 +247,11 @@ function watchChanges(server) {
     "Numbered backups check for changed files on startup, after edits settle, and before a normal stop.",
   );
 }
-async function startServer({ port: listenPort = port, watch = false } = {}) {
+async function startServer({ port: listenPort = port, host: listenHost = process.env.MIGUDEX_HOST || "127.0.0.1", watch = false } = {}) {
   const server = createServer();
   await new Promise((resolve, reject) => {
     server.once("error", reject);
-    server.listen(listenPort, "127.0.0.1", () => {
+    server.listen(listenPort, listenHost, () => {
       server.removeListener("error", reject);
       resolve();
     });
