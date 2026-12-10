@@ -29,7 +29,6 @@ function release(scene: Scene) {
 }
 
 export async function mount(host: HTMLElement) {
-  const arena = host.classList.contains('battle-stage')
   const canvas = document.createElement('canvas')
   const gl = canvas.getContext('webgl2', {alpha: true, antialias: true, powerPreference: 'low-power'})
   if (!gl) return
@@ -166,11 +165,10 @@ export async function mount(host: HTMLElement) {
   }, {signal, passive: true})
   host.addEventListener('pointerleave', () => pointer.set(0, 0), {signal})
   window.addEventListener('scroll', () => { rect = undefined }, {signal, passive: true})
-  const asset = arena ? 'arena' : 'observatory'
-  const file = '/assets/worlds/' + asset + (low ? '-low' : '') + '.glb'
+  const file = '/assets/worlds/arena' + (low ? '-low' : '') + '.glb'
   try {
     const [{create}, request] = await Promise.all([
-      arena ? import('./arena') : import('./observatory'),
+      import('./arena'),
       fetch(file, {signal: AbortSignal.any([signal, AbortSignal.timeout(12000)])}),
     ])
     if (!request.ok) throw Error(file + ' returned ' + request.status)

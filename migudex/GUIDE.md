@@ -20,7 +20,6 @@ See the [workspace README](../README.md) for development, browser tests and gene
 
 ## Explore the 3D scenes
 
-- On **Home** and **Team builder**, move the pointer across the stage to shift the camera. In Team builder, hover over a featured Pokémon or use Tab to focus its link and bring it into the spotlight.
 - In the **Pokédex**, hover over a card or use Tab to focus it. A holographic platform follows the active card. On touchscreens, the platform appears on a visible card and follows your touch.
 - In **Battle room**, start a match to see the arena. The lights follow field conditions and hit effects use the move’s type. Read the HP values and battle log for the outcome of each turn.
 

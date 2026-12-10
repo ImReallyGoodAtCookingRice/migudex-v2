@@ -44,7 +44,7 @@ test("home art selector follows keyboard choices in each theme", async t => {
   await previous.press("Enter");
   await expectPlate(page, "Dragonite");
   await page.locator(".theme-button").click();
-  for (const scene of ["Classic Miku", "Sakura Miku", "Snow Miku", "Night Miku"]) {
+  for (const scene of ["Sakura Miku", "Snow Miku", "Night Miku", "Classic Miku"]) {
     await expectPlate(page, scene);
     await page.waitForFunction(() => document.querySelectorAll(".plate-light").length === 1);
     const tone = scene.split(" ")[0].toLowerCase();
@@ -59,7 +59,7 @@ test("home art selector follows keyboard choices in each theme", async t => {
     assert.equal(visiblePaint.softening, "none");
     await next.press("Enter");
   }
-  await expectPlate(page, "Classic Miku");
+  await expectPlate(page, "Sakura Miku");
   assert.deepEqual(errors, []);
 });
 
@@ -328,7 +328,7 @@ test("a phone loads one studio preview and filters the field guide by region", a
       return performance.getEntriesByType("resource").map(r => new URL(r.name).pathname)
         .filter(p => /\/assets\/miku\/.*stage-.*\.webp$/.test(p));
     });
-    assert.deepEqual([...new Set(sources)], ["/assets/miku/preview/stage-classic.webp"]);
+    assert.deepEqual([...new Set(sources)], ["/assets/miku/preview/stage-sakura.webp"]);
   }
   const picker = page.locator("#generation-trigger");
   assert.equal(await page.locator("#region-stops").isVisible(), false);

@@ -47,6 +47,7 @@ test("battle room validates practice rosters and local CPU resolves a seeded kno
     assert.equal(result.final.winner, native.winner); assert.equal(result.final.turn, native.turn);
     assert.equal(result.final.sides[1].active[0].hp, 0);
     assert.deepEqual(result.final.lastHit, {source:"p1a: Dragonite", target:"p2a: Magikarp", moveType:"Normal"});
+    assert.deepEqual(result.final.moveCues[0], {source:"p1a: Dragonite", id:"extremespeed", type:"Normal", style:"contact"});
     assert.ok(result.final.newLog.some(line => line === "|win|Player 1"));
     await page.close();
   } finally { await app.close(); }
@@ -141,4 +142,37 @@ test("historical, doubles and triples battles expose valid targets, shifts and s
     assert.equal(run.switched,"Rotom-Wash");
     await page.close();
   } finally {await app.close();}
+});
+
+test("Battle Room uses local shiny idle sprites and returns to still art with Motion off", async () => {
+  const app = await openBrowser();
+  try {
+    const page = await app.browser.newPage({reducedMotion:"no-preference"});
+    await page.addInitScript(sets => localStorage.setItem("migudex-benches-v2", JSON.stringify({
+      gen9ou: [{...sets[0][0], shiny:true}],
+    })), duel);
+    await page.goto(app.base + "/battle.html", {waitUntil:"domcontentloaded"});
+    await page.getByRole("button",{name:"Start battle"}).click();
+    await page.getByRole("button",{name:"Commit choice"}).click();
+    const sprite = page.locator('#field img[data-num="149"]');
+    await sprite.waitFor();
+    await page.waitForFunction(() => {
+      const img = document.querySelector('#field img[data-num="149"]');
+      return img?.getAttribute("src") === "assets/animated-shiny/149.gif" && img.naturalWidth > 0;
+    });
+    await page.getByRole("button",{name:"Turn motion off"}).click();
+    assert.equal(await sprite.getAttribute("src"),"assets/shiny/149.webp");
+    await page.getByRole("button",{name:"Turn motion on"}).click();
+    assert.equal(await sprite.getAttribute("src"),"assets/animated-shiny/149.gif");
+    await page.emulateMedia({reducedMotion:"reduce"});
+    await page.waitForFunction(() => document.querySelector('#field img[data-num="149"]')?.getAttribute("src") === "assets/shiny/149.webp");
+    await page.route("**/assets/animated-shiny/149.gif", route => route.abort());
+    await page.emulateMedia({reducedMotion:"no-preference"});
+    await page.waitForFunction(() => {
+      const img = document.querySelector('#field img[data-num="149"]');
+      return img?.getAttribute("src") === "assets/shiny/149.webp" && img.naturalWidth > 0;
+    });
+    await page.waitForFunction(() => document.querySelector('#field img[data-num="149"]')?.getAttribute("src") === "assets/shiny/149.webp");
+    await page.close();
+  } finally { await app.close(); }
 });

@@ -28,10 +28,9 @@ function mountStage(stage: HTMLElement) {
       if (ticket !== revision || !visible || !allowMotion()) return
       played = true
       timeline = gsap.timeline({ defaults: { ease: 'power3.out' } })
-        .from(stage.querySelector('.builder-ribbon'), { xPercent: -6, opacity: .6, duration: .92 }, 0)
         .from(stage.querySelector('.builder-scout img'), { x: -19, y: 7, rotation: -5, duration: .74 }, .06)
         .from(stage.querySelector('.builder-lead img'), { x: 24, y: -9, rotation: 3, duration: .86 }, .14)
-        .set(stage.querySelectorAll('.builder-ribbon, .builder-subject img'), { clearProps: 'transform,opacity' })
+        .set(stage.querySelectorAll('.builder-subject img'), { clearProps: 'transform,opacity' })
     } catch {
       // Optional artwork motion can fall back to the fully rendered static stage.
       played = true

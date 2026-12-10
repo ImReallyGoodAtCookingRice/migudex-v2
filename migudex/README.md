@@ -137,3 +137,10 @@ npm.cmd run test:browser
 ```
 
 Browser tests use disposable profiles and ephemeral loopback ports. They cover keyboard comparison and focus return, apply and JSON export, phone layout, both motion preferences, a delayed response, retry after a failure, and real simulator outcomes. The timing test prints first-result latency and frame intervals measured on that machine. The exhaustive source audit runs separately.
+
+Battle visuals are separate from battle rules. GET /api/battle-visuals lists the installed
+base-species art and animated idle packs by National Dex number; no remote asset is required.
+Battle Room uses the appropriate normal or shiny animation when available, and otherwise
+uses the still artwork. Motion off always uses still artwork. Forms without separate art use
+the base species visual and retain their simulator identity. Move cues come from the public
+log and select shared contact, ranged, or status effects, not individual authored move clips.

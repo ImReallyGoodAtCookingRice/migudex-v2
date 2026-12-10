@@ -1,5 +1,5 @@
 // Keep the interface and its illustrated fallback independent of WebGL and model I/O.
-const stage = document.querySelector<HTMLElement>('.plate-surface, .builder-duo, #arena .battle-stage, #grid')
+const stage = document.querySelector<HTMLElement>('#arena .battle-stage, #grid')
 if (stage && 'IntersectionObserver' in window && 'WebGL2RenderingContext' in window) {
   const observer = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return

@@ -112,17 +112,6 @@ h1 em:hover {
     2px 2px #eb9cc444,
     0 0 20px #39c5bb22;
 }
-.hover-spark {
-  position: absolute;
-  z-index: 15;
-  pointer-events: none;
-  font-size: 14px;
-  line-height: 1;
-  color: var(--lime);
-  -webkit-text-fill-color: var(--lime);
-  text-shadow: 0 0 8px var(--lime);
-  filter: none;
-}
 .brand {
   position: relative;
   overflow: visible;
@@ -130,9 +119,6 @@ h1 em:hover {
 }
 .brand:hover {
   filter: drop-shadow(0 0 8px color-mix(in srgb, var(--lime) 45%, transparent));
-}
-.brand:hover .brand-miku-logo {
-  animation: gentle-rattle 0.28s linear 1;
 }
 .brand .brand-ball {
   display: none;
@@ -411,18 +397,6 @@ h1 em:hover {
 .motion-off h1 em:hover,
 .motion-off #collection-title:hover {
   animation: none !important;
-}
-@keyframes gentle-rattle {
-  0%,
-  100% {
-    transform: translate(0, 0) rotate(0);
-  }
-  25% {
-    transform: translate(1px, -1px) rotate(0.35deg);
-  }
-  75% {
-    transform: translate(-1px, 1px) rotate(-0.35deg);
-  }
 }
 @keyframes emblem-bounce {
   from {

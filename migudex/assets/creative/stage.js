@@ -32,7 +32,7 @@ function r() {
 	return Math.max(0, t.findIndex((e) => e.id === window.MiguTheme.scene));
 }
 function i(i) {
-	let a = i.querySelector(".plate-image"), o = i.querySelector(".plate-portrait picture"), [s, c] = o.querySelectorAll("source"), l = i.querySelector(".plate-surface"), u = i.querySelector(".plate-light"), d = i.querySelector(".plate-name"), f = i.querySelector(".plate-types"), p = i.querySelector(".plate-count"), m = i.querySelector(".plate-position"), h = i.querySelector(".plate-status"), g = i.querySelector(".plate-catalog"), _ = i.querySelector(".plate-open"), v = _.querySelector("svg"), y = i.querySelector(".plate-steps"), b = document.body.classList.contains("miku-colors"), x = b ? r() : 0, S = 0, C = 0, w = b ? n[0] : e[0], T, E;
+	let a = i.querySelector(".plate-image"), o = i.querySelector(".plate-portrait picture"), [s, c] = o.querySelectorAll("source"), l = i.querySelector(".plate-surface"), u = i.querySelector(".plate-light"), d = i.querySelector(".plate-name"), f = i.querySelector(".plate-types"), p = i.querySelector(".plate-count"), m = i.querySelector(".plate-position"), h = i.querySelector(".plate-status"), g = i.querySelector(".plate-catalog"), _ = i.querySelector(".plate-open"), v = _.querySelector("svg"), y = i.querySelector(".plate-steps"), b = document.body.classList.contains("miku-colors"), x = b ? r() : 0, S = 0, C = 0, w = b ? n[x] : e[0], T, E;
 	function D(e) {
 		if (T?.src === e) return T.ready;
 		let t = new Image();

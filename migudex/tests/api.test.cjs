@@ -161,3 +161,16 @@ test("compressed and identity transfers expose identical route content", async (
     assert.equal(await compressed.text(), await plain.text(), route);
   }
 });
+
+test("battle art inventory accurately reports locally served assets and gaps", async () => {
+  const {status, data} = await request("battle-visuals");
+  assert.equal(status, 200);
+  assert.equal(data.version, 1);
+  assert.deepEqual(data.assets.art, Array.from({length: 1025}, (_, i) => i + 1));
+  assert.ok(data.assets.animated.includes(149));
+  assert.ok(data.assets["animated-shiny"].includes(149));
+  assert.ok(!data.assets.animated.includes(1025));
+  const sprite = await fetch(base + "/assets/animated/149.gif", {method:"HEAD"});
+  assert.equal(sprite.status, 200);
+  assert.equal(sprite.headers.get("content-type"), "image/gif");
+});

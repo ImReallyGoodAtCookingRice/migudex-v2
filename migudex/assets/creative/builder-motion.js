@@ -12,11 +12,7 @@ function t(e) {
 		else if (!r) try {
 			let { gsap: s } = await import("./gsap-EF8x58Sv.js");
 			if (t !== i || !n || !o()) return;
-			r = !0, a = s.timeline({ defaults: { ease: "power3.out" } }).from(e.querySelector(".builder-ribbon"), {
-				xPercent: -6,
-				opacity: .6,
-				duration: .92
-			}, 0).from(e.querySelector(".builder-scout img"), {
+			r = !0, a = s.timeline({ defaults: { ease: "power3.out" } }).from(e.querySelector(".builder-scout img"), {
 				x: -19,
 				y: 7,
 				rotation: -5,
@@ -26,7 +22,7 @@ function t(e) {
 				y: -9,
 				rotation: 3,
 				duration: .86
-			}, .14).set(e.querySelectorAll(".builder-ribbon, .builder-subject img"), { clearProps: "transform,opacity" });
+			}, .14).set(e.querySelectorAll(".builder-subject img"), { clearProps: "transform,opacity" });
 		} catch {
 			r = !0;
 		}

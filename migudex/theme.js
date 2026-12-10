@@ -14,6 +14,8 @@
     {id: "matte", name: "Matte grain"},
     {id: "moving", name: "Moving grain"},
   ];
+  const switchChoices = ["ribbon", "portal", "none"];
+  let switchAnimation = "ribbon";
   let miku, scene, finish, dialog, opener, encoreTimer;
   function settings() {
     try {
@@ -24,15 +26,17 @@
   }
   function read() {
     const saved = settings();
+    switchAnimation = switchChoices.includes(saved.switchAnimation) ? saved.switchAnimation : "ribbon";
+    dialog?.querySelectorAll('input[name="switch-animation"]').forEach(input => { input.checked = input.value === switchAnimation; });
     // Only an explicitly saved switch carries an older user's preference.
     const choice = finishes.find(item => item.id === saved.backgroundFinish)?.id;
-    applyFinish(choice || (saved.movingGrain === true ? "moving" : saved.movingGrain === false ? "matte" : "solid"));
+    applyFinish(choice || (saved.movingGrain === false ? "matte" : "moving"));
     let mode = saved.miku;
     if (typeof mode !== "boolean") {
       try { mode = localStorage.getItem(legacy) !== "victini"; }
       catch { mode = true; }
     }
-    apply(mode, scenes.find(item => item.id === saved.scene)?.id || "classic");
+    apply(mode, scenes.find(item => item.id === saved.scene)?.id || "sakura");
   }
   function reflect() {
     const toggle = document.querySelector("[data-theme-switch]");
@@ -73,6 +77,10 @@
     document.body.classList.toggle("miku-colors", miku);
     if (document.body.classList.contains("dex-page")) document.body.classList.toggle("miku-mode", miku);
     document.body.dataset.scene = scene;
+    if (document.body.classList.contains("dex-page")) {
+      document.body.style.setProperty("--miku-scene-full", 'url("assets/miku/stage-' + scene + '.webp")');
+      document.body.style.setProperty("--miku-scene-preview", 'url("assets/miku/preview/stage-' + scene + '.webp")');
+    }
     document.querySelector('meta[name="theme-color"]').content = miku ? scenes.find(item => item.id === scene).ground : "#0d1113";
     reflect();
     document.dispatchEvent(new CustomEvent("migu:theme", {detail: {miku, scene}}));
@@ -123,6 +131,7 @@
           `<label class="studio-finish" data-finish="${item.id}">
             <input type="radio" name="background-finish" value="${item.id}" ${item.id === finish ? "checked" : ""}${item.id === "moving" ? ' aria-describedby="studio-grain-hint"' : ""}>
             <img src="assets/finishes/${item.id}.webp" alt="" width="64" height="64" decoding="async">
+            <svg class="ui-icon studio-finish-mark" aria-hidden="true"><use href="assets/ui-icons.svg#check"></use></svg>
             <span>${item.name}</span></label>`).join("")}</div>
         <p id="studio-grain-hint" hidden></p></fieldset>
       <h3 class="studio-group-title" id="studio-scene-label">Miku scene</h3>
@@ -130,11 +139,18 @@
         `<button type="button" class="studio-choice" data-studio-scene="${item.id}" data-scene="${item.id}" aria-pressed="false">
           <img src="assets/miku/preview/stage-${item.id}.webp" alt="" width="240" height="142" decoding="async">
           <span class="scene-caption">${item.name}<svg class="ui-icon" aria-hidden="true"><use href="assets/ui-icons.svg#check"></use></svg></span></button>`).join("")}</div>
+      <fieldset class="studio-switch-effect"><legend>Theme switch animation</legend><div class="studio-switch-options">
+        ${[["portal","Portal"],["ribbon","Ribbon sweep"],["none","Off"]].map(([value,label]) => `<label class="studio-switch-option"><input type="radio" name="switch-animation" value="${value}" ${value === switchAnimation ? "checked" : ""}><span>${label}</span></label>`).join("")}
+      </div></fieldset>
       <div class="studio-controls"><button type="button" id="miku-encore"><img class="sticker-image" alt="" src="assets/miku/dance-still.webp" width="38" height="38"><span>Encore!</span></button>
         <button type="button" class="studio-done">Done</button></div>`;
     document.body.append(dialog);
     dialog.addEventListener("change", event => {
       if (event.target.matches('input[name="background-finish"]:checked')) setFinish(event.target.value);
+      if (event.target.matches('input[name="switch-animation"]:checked') && switchChoices.includes(event.target.value)) {
+        switchAnimation = event.target.value;
+        try { localStorage.setItem(key, JSON.stringify({...settings(), switchAnimation})); } catch {}
+      }
     });
     dialog.addEventListener("click", event => {
       const button = event.target.closest("button");
@@ -181,13 +197,35 @@
     initial.focus({preventScroll: true});
     sticker();
   }
-  window.MiguTheme = {get miku() { return miku; }, get scene() { return scene; }, scenes, set, setScene, openStudio, settings};
+  // The parser supplies no visible placeholder: start exactly one responsive portrait.
+  function initialArt(picture, placement) {
+    const img = picture.querySelector("img");
+    const [phone, wide] = picture.querySelectorAll("source:not([media*=none])");
+    const art = miku ? "assets/miku/stage-" + scene + ".webp" : "assets/art/494.webp";
+    if (miku) phone.srcset = art.replace("miku/", "miku/preview/");
+    if (wide) wide.srcset = art;
+    img.alt = miku ? (placement === "home" ? scenes.find(item => item.id === scene).name + " Miku" : "Hatsune Miku") : "Victini";
+    img.src = art;
+    if (placement === "home" && miku) {
+      const plate = picture.closest(".feature-plate");
+      plate.dataset.tone = scene;
+      plate.setAttribute("data-miku", "");
+      delete plate.dataset.subject;
+      plate.querySelector(".plate-light").dataset.tone = scene;
+    }
+  }
+  window.MiguTheme = {initialArt, get miku() { return miku; }, get scene() { return scene; }, scenes, set, setScene, openStudio, settings};
   read();
   document.addEventListener("DOMContentLoaded", reflect, {once: true});
   document.addEventListener("click", event => {
     const trigger = event.target.closest?.("[data-open-studio]");
     if (trigger) { openStudio(trigger); return; }
-    if (event.target.closest?.("[data-theme-switch]")) set(!miku, true);
+    const toggle = event.target.closest?.("[data-theme-switch]");
+    if (!toggle) return;
+    const next = !miku;
+    const commit = () => set(next, true);
+    if (window.MiguExperience?.switchPalette) window.MiguExperience.switchPalette(switchAnimation, next, toggle, commit);
+    else commit();
   });
   window.addEventListener("storage", e => { if (!e.key || e.key === key || e.key === legacy) read(); });
   window.addEventListener("pageshow", e => { if (e.persisted) read(); });

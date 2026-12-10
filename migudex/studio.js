@@ -32,8 +32,6 @@
 
   function syncStudio() {
     const scene = theme.scene;
-    document.body.style.setProperty("--miku-scene-full", 'url("assets/miku/stage-' + scene + '.webp")');
-    document.body.style.setProperty("--miku-scene-preview", 'url("assets/miku/preview/stage-' + scene + '.webp")');
     for (const button of strip.children) {
       button.setAttribute("aria-pressed", String(theme.miku && button.dataset.stageScene === scene));
     }
@@ -46,36 +44,3 @@
   syncStudio();
   openLinkedStudio();
 })();
-function sparkBurst(element, count = 9) {
-  if (!motionAllowed()) return;
-  for (let i = 0; i < count; i++) {
-    const spark = document.createElement("span");
-    spark.className = "hover-spark";
-    spark.textContent = i % 2 ? "✧" : "✦";
-    spark.setAttribute("aria-hidden", "true");
-    spark.style.left = `${10 + Math.random() * 80}%`;
-    spark.style.top = `${10 + Math.random() * 75}%`;
-    element.append(spark);
-    const x = (Math.random() - 0.5) * 100,
-      y = -25 - Math.random() * 65;
-    const effect = window.MiguExperience.animate(spark,
-        [
-          { opacity: 0, transform: "translate(0,0) scale(.2) rotate(0deg)" },
-          { opacity: 1, offset: 0.25 },
-          {
-            opacity: 0,
-            transform: `translate(${x}px,${y}px) scale(1.2) rotate(90deg)`,
-          },
-        ],
-        { duration: 900, delay: i * 35, easing: "ease-out" },
-      );
-    if (effect) effect.finished.catch(() => {}).finally(() => spark.remove());
-    else spark.remove();
-  }
-}
-for (const element of document.querySelectorAll(
-  ".brand, .feature-label, h1 em, #collection-title",
-)) {
-  element.addEventListener("pointerenter", () => sparkBurst(element));
-  element.addEventListener("focus", () => sparkBurst(element));
-}

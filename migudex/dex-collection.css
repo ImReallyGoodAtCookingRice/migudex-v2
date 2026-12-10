@@ -1,4 +1,32 @@
 /* Browsing stays on the page ground. Type light belongs to each specimen. */
+.dex-page .hero-search:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  max-inline-size: 28rem;
+  gap: .55rem;
+}
+.dex-page .hero-search .hero-search-field {
+  min-inline-size: 0;
+  height: auto;
+  min-height: 50px;
+  padding-inline: .8rem;
+  gap: .55rem;
+  background: color-mix(in srgb, var(--panel) 68%, var(--bg));
+  border-color: color-mix(in srgb, var(--muted) 50%, transparent);
+}
+.dex-page .hero-search .hero-search-field:focus-within { border-color: var(--lime); }
+.dex-page .hero-search-field svg {
+  flex: none;
+  fill: none;
+  stroke: var(--lime);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.dex-page .hero-search .hero-search-field input { font-size: 1rem; }
+.dex-page .hero-search .hero-search-field input::placeholder { color: var(--muted); opacity: 1; }
+.dex-page .hero-search button { min-inline-size: 4.6rem; padding-inline: 1rem; }
+.dex-page #result-count { scroll-margin-top: 8rem; }
 .dex-page #collection {
   --shelf-ink: var(--text);
   --shelf-accent: var(--lime);

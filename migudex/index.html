@@ -2,10 +2,8 @@
 <!-- Prasant Baral | MIGUDEX -->
 <html lang="en">
 <head>
-    <style>@view-transition { navigation: auto }</style>
-    <script src="navigation.js"></script>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#090f20">
+  <meta name="theme-color" content="#1b121c">
   <meta name="description" content="Find your Pokémon, compare sourced movesets and build a team for your next gym or competitive match.">
     <link rel="canonical" href="http://127.0.0.1:5502/index.html">
     <meta property="og:type" content="website">
@@ -13,8 +11,8 @@
     <meta property="og:title" content="MIGUDEX · Pokédex &amp; Team Builder">
     <meta property="og:description" content="Find your Pokémon, compare sourced movesets and build a team for your next gym or competitive match.">
     <meta property="og:url" content="http://127.0.0.1:5502/index.html">
-    <meta property="og:image" content="http://127.0.0.1:5502/assets/miku/stage-classic.webp">
-    <meta property="og:image:alt" content="Classic Hatsune Miku studio artwork">
+    <meta property="og:image" content="http://127.0.0.1:5502/assets/miku/stage-sakura.webp">
+    <meta property="og:image:alt" content="Sakura Hatsune Miku studio artwork">
     <title>MIGUDEX · Pokédex &amp; Team Builder</title>
   <link rel="icon" href="favicon.svg"><link rel="stylesheet" href="hub.css"><link rel="stylesheet" href="home-cinematic.css">
   <link rel="stylesheet" href="experience.css">
@@ -24,7 +22,6 @@
   <script defer src="home.js"></script>
   <link rel="stylesheet" href="assets/creative/stage.css">
   <script type="module" src="assets/creative/stage.js"></script>
-  <script type="module" src="assets/creative/worlds.js"></script>
   <link rel="stylesheet" href="site-navigation.css">
 </head>
 <body class="home-cinematic">
@@ -55,10 +52,12 @@
           <div class="plate-field" data-scroll-layer aria-hidden="true"><div class="plate-light" data-tone="victini"></div></div>
           <div class="plate-portrait">
             <picture>
-              <source media="(scripting: enabled) and (max-width: 600px)" srcset="assets/miku/preview/stage-classic.webp">
-              <source media="(scripting: enabled)" srcset="assets/miku/stage-classic.webp">
-              <img class="plate-image" src="assets/art/494.webp" width="360" height="360" alt="Victini" fetchpriority="high">
+              <source media="(max-width: 600px)">
+              <source media="(scripting: enabled)">
+              <source media="(scripting: none)" srcset="assets/art/494.webp">
+              <img class="plate-image" width="360" height="360" alt="Victini" fetchpriority="high">
             </picture>
+            <script>window.MiguTheme?.initialArt(document.currentScript.previousElementSibling, "home");</script>
           </div>
           <span class="plate-catalog"><span class="catalog-source">National Pokédex </span><b>№ 0494</b></span>
         </div>

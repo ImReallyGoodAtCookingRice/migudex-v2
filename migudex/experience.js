@@ -79,6 +79,38 @@
     return animation;
   }
 
+  function sparkBurst(element, count = 9) {
+    if (!enabled()) return;
+    for (let i = 0; i < count; i++) {
+      const spark = document.createElement("span");
+      spark.className = "hover-spark";
+      spark.textContent = i % 2 ? "\u2726" : "\u2727";
+      spark.setAttribute("aria-hidden", "true");
+      spark.style.left = `${10 + Math.random() * 80}%`;
+      spark.style.top = `${10 + Math.random() * 75}%`;
+      element.append(spark);
+      const x = (Math.random() - 0.5) * 100,
+        y = -25 - Math.random() * 65;
+      const effect = animate(spark,
+          [
+            { opacity: 0, transform: "translate(0,0) scale(.2) rotate(0deg)" },
+            { opacity: 1, offset: 0.25 },
+            {
+              opacity: 0,
+              transform: `translate(${x}px,${y}px) scale(1.2) rotate(90deg)`,
+            },
+          ],
+          { duration: 900, delay: i * 35, easing: "ease-out" },
+        );
+      if (effect) effect.finished.catch(() => {}).finally(() => spark.remove());
+      else spark.remove();
+    }
+  }
+  for (const element of document.querySelectorAll(".site-header :is(.brand, .hub-brand), .dex-page :is(footer .brand, .feature-label, h1 em, #collection-title)")) {
+    element.addEventListener("pointerenter", event => { if (event.pointerType !== "touch") sparkBurst(element); });
+    element.addEventListener("focus", () => { if (element.matches(":focus-visible")) sparkBurst(element); });
+  }
+
   // A field preview owns one animation per element. Offscreen and background tabs
   // freeze the timeline; the DOM always contains the committed final values.
   const previews = new Map();
@@ -272,7 +304,129 @@
       animate(event.target, [{ opacity: .4, translate: "0 8px" }, { opacity: 1, translate: "0 0" }], { duration: 180 });
   }, true);
 
-  window.MiguExperience = { enabled, animate, preview, burst, get disabled() { return disabled; } };
+
+  // Restore only the old effects, not the old palette state or navigation.
+  const ribbonFields = new Map();
+  let ribbonMotion, portalMotion, portalInFlight = false;
+
+  function lightField(miku) {
+    if (!window.Worker || !window.OffscreenCanvas) return Promise.resolve(null);
+    if (!ribbonFields.has(miku)) ribbonFields.set(miku, new Promise(resolve => {
+      let worker;
+      try { worker = new Worker("theme-ribbon-worker.js"); }
+      catch { resolve(null); return; }
+      const finish = bitmap => {
+        clearTimeout(deadline);
+        worker.terminate();
+        resolve(bitmap);
+      };
+      const deadline = setTimeout(() => finish(null), 1800);
+      worker.onmessage = event => finish(event.data);
+      worker.onerror = () => finish(null);
+      worker.postMessage(miku);
+    }));
+    return ribbonFields.get(miku);
+  }
+
+  function ribbon(next) {
+    const band = document.createElement("div");
+    band.className = "theme-ribbon";
+    band.setAttribute("aria-hidden", "true");
+    body.append(band);
+    const motion = animate(band, [
+      {opacity: 0, transform: "translate3d(-34%,11%,0) rotate(-10deg)"},
+      {opacity: .86, offset: .35},
+      {opacity: 0, transform: "translate3d(32%,-12%,0) rotate(-5deg)"}
+    ], {duration: 470, easing: "cubic-bezier(.18,.56,.33,1)"});
+    if (!motion) { band.remove(); return; }
+    ribbonMotion = motion;
+    motion.finished.catch(() => {}).finally(() => {
+      band.remove();
+      if (ribbonMotion === motion) ribbonMotion = null;
+    });
+    lightField(next).then(image => {
+      if (!image || !band.isConnected || ribbonMotion !== motion || motion.currentTime > 150) return;
+      const canvas = document.createElement("canvas");
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const context = canvas.getContext("2d");
+      if (!context) return;
+      context.drawImage(image, 0, 0);
+      band.append(canvas);
+    });
+  }
+
+  // Give the selected portrait a short chance to decode under the covered
+  // frame. Unrelated pages, missing art, and reduced motion never block a switch.
+  function settlePortrait(next) {
+    const img = document.querySelector(".plate-image, #hero-image");
+    if (!img) return Promise.resolve();
+    const expected = next ? "stage-" + window.MiguTheme.scene + ".webp" : "/494.webp";
+    return new Promise(resolve => {
+      const finish = () => { observer.disconnect(); clearTimeout(deadline); resolve(); };
+      function check() {
+        if (img.getAttribute("src")?.endsWith(expected)) img.decode().then(finish, finish);
+      }
+      const observer = new MutationObserver(check);
+      const deadline = setTimeout(finish, 250);
+      observer.observe(img, {attributes: true, attributeFilter: ["src"]});
+      check();
+    });
+  }
+
+  async function switchPalette(style, next, button, change) {
+    if (portalInFlight) return;
+    ribbonMotion?.cancel();
+    if (!enabled() || document.hidden || style === "none") { change(); return; }
+    if (style !== "portal") { change(); ribbon(next); return; }
+    portalInFlight = true;
+    button.setAttribute("aria-busy", "true");
+    const overlay = document.createElement("div");
+    overlay.id = "theme-transition";
+    overlay.className = "transition-active" + (next ? "" : " to-victini");
+    overlay.setAttribute("aria-hidden", "true");
+    overlay.innerHTML = '<div class="transition-slice slice-a"></div><div class="transition-slice slice-b"></div><div class="transition-ring"></div><img src="assets/miku/miku-logo.svg" alt=""><div class="transition-streaks"></div>';
+    const rect = button.getBoundingClientRect();
+    const origin = (rect.left + rect.width / 2) + "px " + (rect.top + rect.height / 2) + "px";
+    overlay.style.clipPath = "circle(0px at " + origin + ")";
+    body.append(overlay);
+    let applied = false;
+    function commit() { if (!applied) { applied = true; change(); } }
+    try {
+      portalMotion = animate(overlay, [
+        { clipPath: "circle(0px at " + origin + ")", opacity: 1 },
+        { clipPath: "circle(" + Math.hypot(innerWidth, innerHeight) + "px at " + origin + ")", opacity: 1 },
+      ], {duration: 380, easing: "ease-in-out", fill: "forwards"});
+      if (!portalMotion) return;
+      await portalMotion.finished;
+      commit();
+      await settlePortrait(next);
+      if (document.hidden || !enabled() || !overlay.isConnected) return;
+      portalMotion = animate(overlay, [
+        { opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(1.06)" },
+      ], {duration: 300, easing: "ease-out", fill: "forwards"});
+      await portalMotion?.finished;
+    } catch {
+      // The finally block commits even when the user disables motion mid-wipe.
+    } finally {
+      commit();
+      overlay.getAnimations().forEach(animation => animation.cancel());
+      overlay.remove();
+      portalMotion = null;
+      button.removeAttribute("aria-busy");
+      portalInFlight = false;
+    }
+  }
+
+  function hidePaletteEffects() {
+    ribbonMotion?.cancel();
+    portalMotion?.cancel();
+    document.getElementById("theme-transition")?.remove();
+  }
+  window.addEventListener("pagehide", hidePaletteEffects);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) hidePaletteEffects(); });
+
+  window.MiguExperience = { enabled, animate, preview, burst, switchPalette, get disabled() { return disabled; } };
   // ResizeObserver delivers the first measurement after layout.
   if (!window.ResizeObserver) measure();
   sync();

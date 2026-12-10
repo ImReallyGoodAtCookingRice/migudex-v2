@@ -265,6 +265,7 @@ function reset() {
     limit: 24,
   });
   $("#search").value = "";
+  $("#hero-search").value = "";
   $("#generation").value = "";
   $("#sort").value = "number";
   $("#legendary").checked = false;
@@ -630,11 +631,23 @@ $("#import-file").addEventListener("change", async (event) => {
   }
   event.target.value = "";
 });
-$("#search").addEventListener("input", (event) => {
-  state.query = event.target.value;
+function updateDexQuery(value) {
+  state.query = value;
   state.limit = 24;
+  for (const field of [$("#search"), $("#hero-search")]) {
+    if (field.value !== value) field.value = value;
+  }
   render();
+}
+$("#search").addEventListener("input", event => updateDexQuery(event.target.value));
+$("#hero-search-form").addEventListener("submit", event => {
+  event.preventDefault();
+  updateDexQuery($("#hero-search").value.trim());
+  const result = $("#result-count");
+  result.focus({preventScroll:true});
+  result.scrollIntoView({block:"start", behavior:"instant"});
 });
+$("#hero-search-form").hidden = false;
 $("#generation").addEventListener("change", (event) => {
   state.generation = Number(event.target.value);
   state.limit = 24;

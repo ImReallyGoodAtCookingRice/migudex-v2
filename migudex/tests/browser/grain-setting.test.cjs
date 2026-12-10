@@ -27,7 +27,7 @@ test("three keyboard choices persist across all pages, tabs and history on a 320
   await other.goto(app.base + "/pokedex.html");
   const otherGroup = await openBackground(other);
   await page.goto(app.base + "/index.html");
-  await page.evaluate(() => localStorage.setItem("migudex-settings", JSON.stringify({miku: false, scene: "sakura", heroDisabled: true})));
+  await page.evaluate(() => localStorage.setItem("migudex-settings", JSON.stringify({miku: false, scene: "sakura", heroDisabled: true, backgroundFinish: "solid"})));
   await page.reload();
   await expectFinish(page, "solid", false);
   const group = await openBackground(page);
@@ -77,7 +77,7 @@ test("legacy explicit grain choices are honored and a saved finish takes precede
     [{movingGrain: true}, "moving", "Moving grain"],
     [{movingGrain: false}, "matte", "Matte grain"],
     [{movingGrain: true, backgroundFinish: "solid"}, "solid", "Solid"],
-    [{backgroundFinish: "unknown"}, "solid", "Solid"],
+    [{backgroundFinish: "unknown"}, "moving", "Moving grain"],
   ]) {
     await page.evaluate(prefs => localStorage.setItem("migudex-settings", JSON.stringify(prefs)), prefs);
     await page.reload();

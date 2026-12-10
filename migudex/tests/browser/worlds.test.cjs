@@ -38,45 +38,19 @@ async function expectScene(page, selector) {
   assert.equal(await page.locator(selector).evaluate(canvas => getComputedStyle(canvas).pointerEvents), "none");
 }
 
-test("the studio respects both motion controls and navigation opens the 3D team stage", async t => {
+test("Home and Team builder retain their illustrated layouts without 3D stages", async t => {
   const page = await openPage(t);
+  const worldRequests = [];
+  page.on("request", req => { if (/worlds\.js$|\.glb$/.test(req.url())) worldRequests.push(req.url()); });
   await page.goto(app.base);
-  await expectScene(page, ".plate-surface.world-ready canvas.world-canvas");
-  const motion = state => page.locator('.plate-surface[data-world-motion="' + state + '"]').waitFor();
-  await motion("running");
-  await page.locator(".experience-motion").click();
-  await motion("still");
-  await page.locator(".experience-motion").click();
-  await motion("running");
-  await page.emulateMedia({reducedMotion: "reduce"});
-  await motion("still");
-  await page.locator('.site-header nav a[href="competitive.html"]').click();
-  await expectScene(page, ".builder-duo.world-ready > .world-canvas");
-  assert.equal(await page.locator(".builder-duo").getAttribute("data-world-motion"), "still");
-});
-
-test("the studio recovers its existing canvas after losing the graphics context", async t => {
-  const page = await openPage(t, {reducedMotion: "reduce"});
-  await page.goto(app.base);
-  const selector = ".plate-surface.world-ready canvas.world-canvas";
-  await expectScene(page, selector);
-  const canvas = await page.locator(selector).elementHandle();
-  const supported = await canvas.evaluate(el => {
-    const ext = el.getContext("webgl2").getExtension("WEBGL_lose_context");
-    if (!ext) return false;
-    window.restoreScene = () => ext.restoreContext();
-    window.drawnCanvases.delete(el);
-    ext.loseContext();
-    return true;
-  });
-  if (!supported) return t.skip("No WEBGL_lose_context extension");
-  await page.locator(selector).waitFor({state: "detached"});
   await page.locator('[data-plate-step="1"]').press("Enter");
-  await page.locator('.feature-plate[data-tone="sakura"]').waitFor();
-  await page.evaluate(() => window.restoreScene());
-  await expectScene(page, selector);
-  assert.ok(await canvas.evaluate(el => el === document.querySelector(".world-canvas")));
-  assert.equal(await page.locator(".plate-surface").getAttribute("data-world-motion"), "still");
+  await page.locator('.feature-plate[data-tone="snow"]').waitFor();
+  assert.ok(await page.locator(".plate-image").evaluate(async img => { await img.decode(); return img.naturalWidth > 0; }));
+  assert.equal(await page.locator(".plate-surface .world-canvas").count(), 0);
+  await page.locator('.site-header nav a[href="competitive.html"]').click();
+  await page.locator(".builder-duo").waitFor({state: "attached"});
+  assert.equal(await page.locator(".builder-duo .world-canvas").count(), 0);
+  assert.deepEqual(worldRequests, []);
 });
 
 test("the Pokédex reuses one diorama as keyboard focus moves between cards", async t => {
@@ -119,26 +93,3 @@ test("the phone arena waits for a match, then stays rendered through a real turn
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 });
 
-test("the original gallery works without WebGL or when a model download fails", async t => {
-  for (const failure of ["webgl", "model"]) {
-    const page = await openPage(t);
-    if (failure === "webgl") {
-      await page.addInitScript(() => {
-        const original = HTMLCanvasElement.prototype.getContext;
-        HTMLCanvasElement.prototype.getContext = function (type, ...args) {
-          if (type.includes("webgl")) return null;
-          return original.call(this, type, ...args);
-        };
-      });
-    } else {
-      await page.route("**/*.glb", route => route.fulfill({status: 404}));
-    }
-    const failed = failure === "model" && page.waitForResponse(res => res.url().endsWith(".glb") && res.status() === 404);
-    await page.goto(app.base);
-    if (failed) await failed;
-    await page.locator('[data-plate-step="1"]').press("Enter");
-    await page.locator('.feature-plate[data-tone="sakura"]').waitFor();
-    assert.ok(await page.locator(".plate-image").evaluate(async img => { await img.decode(); return img.naturalWidth > 0; }));
-    assert.equal(await page.locator(".plate-surface.world-ready").count(), 0);
-  }
-});

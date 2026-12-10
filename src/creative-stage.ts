@@ -49,7 +49,7 @@ function mount(plate: HTMLElement) {
   let position = miku ? savedScene() : 0
   let speciesPosition = 0
   let revision = 0
-  let displayed = miku ? scenes[0] : species[0]
+  let displayed = miku ? scenes[position] : species[0]
   let prepared: { src: string; ready: Promise<HTMLImageElement> } | undefined
   let crossing: { effects: Animation[]; settled: Promise<void> } | undefined
 

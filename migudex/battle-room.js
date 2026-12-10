@@ -36,6 +36,31 @@
     }
     return spriteCatalogs.get(gen);
   }
+  const battleAssets = new Map();
+  function paintFighter(image) {
+    const {num, shiny} = image.dataset;
+    if (!/^[1-9][0-9]{0,5}$/.test(num)) return;
+    const still = shiny === "true" ? "shiny" : "art";
+    const motion = shiny === "true" ? "animated-shiny" : "animated";
+    const pack = window.MiguExperience.enabled() && battleAssets.get(motion)?.has(Number(num)) ? motion : still;
+    const fallback = "assets/" + still + "/" + num + ".webp";
+    const src = pack === still ? fallback : "assets/" + pack + "/" + num + ".gif";
+    if (image.getAttribute("src") === src) return;
+    image.hidden = false;
+    image.onerror = () => {
+      if (image.getAttribute("src") !== fallback) image.src = fallback;
+      else image.hidden = true;
+    };
+    image.src = src;
+  }
+  function repaintFighters() {
+    $("field").querySelectorAll("img[data-num]").forEach(paintFighter);
+  }
+  api.request("/api/battle-visuals").then(({assets}) => {
+    for (const [name, ids] of Object.entries(assets)) battleAssets.set(name, new Set(ids));
+    repaintFighters();
+  }).catch(() => {}); // An older server still renders static artwork.
+  document.addEventListener("migu:motion", repaintFighters);
   function readiness() {
     $("start-battle").disabled = !teams.every(team => team?.length);
   }
@@ -248,11 +273,12 @@
         x: (x - rect.left) / rect.width, y: 1 - (y - rect.top) / rect.height,
         dx: dx / rect.width, dy: -dy / rect.height, type: hit.moveType,
       }}));
-      return;
+      if (hit.style !== "contact") return;
     }
     const streak = el("i", undefined, "battle-streak");
     streak.setAttribute("aria-hidden", "true");
     streak.dataset.moveType = (hit.moveType || "").toLowerCase();
+    if (hit.style === "contact") streak.dataset.effect = "contact";
     streak.style.left = (x - origin.left) + "px"; streak.style.top = (y - origin.top) + "px";
     const angle = Math.atan2(dy, dx) + "rad";
     field.append(streak);
@@ -280,6 +306,7 @@
     const lastMove = state.newLog.filter(line => line.startsWith("|move|")).at(-1);
     if (lastMove) $("last-move").textContent = describe(lastMove);
     const transitions = [], portraits = new Map();
+    const cues = new Map((state.moveCues || []).map(cue => [cue.source, cue]));
     state.sides.forEach((side, s) => {
       const team = el("article", undefined, "room-side"), line = el("div", undefined, "active-line");
       team.append(el("h2", side.name), line);
@@ -288,8 +315,9 @@
         if (!mon) return;
         const row = el("div", undefined, "room-member"), portrait = el("div", undefined, "fighter-art"), img = el("img");
         portrait.append(img);
-        img.width = 140; img.height = 140; img.alt = ""; img.src = "assets/" + (mon.shiny ? "shiny/" : "art/") + mon.num + ".webp";
-        img.onerror = () => { img.hidden = true; };
+        img.width = 140; img.height = 140; img.alt = "";
+        img.dataset.num = mon.num; img.dataset.shiny = mon.shiny === true;
+        paintFighter(img);
         const values = el("div", undefined, "fighter-hud"), track = el("div", undefined, "room-health"), fill = el("i");
         track.setAttribute("aria-hidden","true");
         const key = s + ":" + index, old = health.get(key);
@@ -304,7 +332,18 @@
         portraits.set(actor, portrait);
         const events = activity.get(actor);
         if (events?.has("move")) {
-          transitions.push([img, [{transform:"none"}, {transform:`translate(${s ? "-" : ""}9px,-3px)`, offset:.4}, {transform:"none"}], 230]);
+          const cue = cues.get(actor);
+          const style = cue?.style || "ranged";
+          const direction = s ? -1 : 1;
+          const pose = style === "contact" ? "translate(" + direction * 19 + "px,-5px) rotate(" + direction * 5 + "deg)" :
+            style === "status" ? "translateY(-7px) scale(1.06)" : "translate(" + direction * -5 + "px,-3px) scale(.97)";
+          transitions.push([img, [{transform:"none"}, {transform:pose, offset:.42}, {transform:"none"}], 325]);
+          if (style === "status" && !events.has("-damage") && window.MiguExperience.enabled()) {
+            const aura = el("i", undefined, "battle-impact");
+            aura.dataset.effect = "stance"; aura.setAttribute("aria-hidden", "true"); portrait.append(aura);
+            transitions.push([aura, [{transform:"scale(.72)",opacity:0}, {opacity:.64,offset:.38},
+              {transform:"scale(1.10)",opacity:0}], 360]);
+          }
         }
         if (events) {
           const change = ["-terastallize", "-heal", "-damage", "-status"].find(event => events.has(event));
@@ -323,7 +362,8 @@
     $("conditions").textContent = [state.weather && "Weather · " + (state.weatherLabel || state.weather), state.terrain && (state.terrainLabel || state.terrain),
       ...state.sides.filter(s => s.tailwind).map(s => s.name + " · Tailwind")].filter(Boolean).join("   ");
     field.parentElement.dispatchEvent(new Event("migu:arena-turn"));
-    traceHit(field, portraits, state.lastHit);
+    const hit = state.lastHit;
+    traceHit(field, portraits, hit && {...hit, style: cues.get(hit.source)?.style});
     for (const [element, frames, duration] of transitions) {
       window.MiguExperience.preview(element, frames, {duration, easing:"cubic-bezier(.22,.61,.36,1)"});
     }

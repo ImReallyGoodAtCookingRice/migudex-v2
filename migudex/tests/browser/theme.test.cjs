@@ -6,7 +6,7 @@ let app;
 before(async () => { app = await openBrowser(); });
 after(async () => { await app?.close(); });
 
-test("first visits use Miku, and the header switch carries a choice across routes and tabs", async t => {
+test("first visits use Sakura and Moving grain, and the header switch carries a choice across routes and tabs", async t => {
   const context = await app.browser.newContext({viewport: {width: 320, height: 760}, reducedMotion: "reduce"});
   t.after(() => context.close());
   const dex = await context.newPage(), hub = await context.newPage();
@@ -15,7 +15,13 @@ test("first visits use Miku, and the header switch carries a choice across route
   assert.equal(await toggle.isChecked(), true);
   assert.match(await dex.locator("#hero-name").innerText(), /Miku/);
   await hub.goto(app.base);
-  await hub.locator(".plate-name").filter({hasText: "Classic Miku"}).waitFor();
+  await hub.locator(".plate-name").filter({hasText: "Sakura Miku"}).waitFor();
+  for (const file of ["index.html","pokedex.html","competitive.html","battle.html"]) {
+    await hub.goto(app.base + "/" + file);
+    assert.equal(await hub.locator("body").getAttribute("data-scene"), "sakura", file);
+    assert.equal(await hub.locator("body").getAttribute("data-background-finish"), "moving", file);
+  }
+  await hub.goto(app.base);
   await toggle.focus();
   await dex.keyboard.press("Space");
   await hub.locator(".plate-name").filter({hasText: "Victini"}).waitFor();

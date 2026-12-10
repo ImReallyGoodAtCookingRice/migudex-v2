@@ -98,6 +98,7 @@ for (const {width, dpr, clip} of [
   test(`the same untextured Solid ground reaches all four pages at ${width}px`, async t => {
     const page = await app.browser.newPage({viewport: {width, height: 800}, deviceScaleFactor: dpr, reducedMotion: "reduce"});
     t.after(() => page.close());
+    await page.addInitScript(() => localStorage.setItem("migudex-settings", JSON.stringify({scene: "classic", backgroundFinish: "solid", miku: JSON.parse(localStorage.getItem("migudex-settings"))?.miku})));
     for (const miku of [true, false]) {
       const expectedGround = miku ? [9, 15, 32] : [13, 17, 19];
       for (const route of ["index", "pokedex", "competitive", "battle"]) {

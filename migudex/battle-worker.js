@@ -13,7 +13,7 @@ function fieldCard(pokemon) {
   if (!pokemon) return null;
   const shown = visible(pokemon);
   const publicHp = /^(\d+)\/(\d+)/.exec(pokemon.getHealth().shared);
-  return {name: shown.name, species: shown.species.name, num: shown.species.num, shiny: shown.shiny,
+  return {name: shown.name, species: shown.species.name, num: shown.species.num, shiny: Boolean(shown.set.shiny),
     hp: publicHp ? Math.round(100 * Number(publicHp[1]) / Number(publicHp[2])) : 0, status: pokemon.fainted ? "fnt" : pokemon.status,
     tera: pokemon.terastallized || "", level: pokemon.level};
 }
@@ -121,6 +121,15 @@ function lastDirectHit(lines) {
   }
   return hit;
 }
+function moveCues(lines) {
+  return lines.flatMap(line => {
+    const [, event, source, name] = line.split("|");
+    if (event !== "move") return [];
+    const move = battle.dex.moves.get(name);
+    return [{source, id: move.id, type: move.type,
+      style: move.category === "Status" ? "status" : move.flags?.contact ? "contact" : "ranged"}];
+  });
+}
 function update() {
   // A pivot or faint can give the CPU several consecutive switches before the player acts.
   let turns = 0;
@@ -136,7 +145,7 @@ function update() {
     sides: battle.sides.map(s => ({name: s.name, active: s.active.map(fieldCard), tailwind: Boolean(s.sideConditions.tailwind)})),
     weather: battle.field.weather, terrain: battle.field.terrain,
     weatherLabel: battle.field.weather && battle.dex.conditions.get(battle.field.weather).name,
-    terrainLabel: battle.field.terrain && battle.dex.conditions.get(battle.field.terrain).name, newLog, lastHit: lastDirectHit(newLog)};
+    terrainLabel: battle.field.terrain && battle.dex.conditions.get(battle.field.terrain).name, newLog, moveCues: moveCues(newLog), lastHit: lastDirectHit(newLog)};
 }
 self.onmessage = ({data}) => {
   try {

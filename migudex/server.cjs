@@ -97,6 +97,8 @@ async function handleRequest(req, res) {
     if (url.pathname.startsWith("/vendor/") && serveReact(req, res, url.pathname)) return;
     if (url.pathname.startsWith("/api/")) {
       if (req.method === "GET") {
+        if (url.pathname === "/api/battle-visuals")
+          return json(res, 200, require("./scripts/battle-visuals.cjs").battleVisuals());
         if (url.pathname === "/api/meta") return json(res, 200, hub.meta());
         if (url.pathname === "/api/analysis-rules")
           return json(res, 200, hub.analysisRules(url.searchParams.get("format")));
@@ -122,13 +124,13 @@ async function handleRequest(req, res) {
       if (req.method === "POST") {
         const origin = req.headers.origin;
         const localPort = req.socket.localPort;
-        if (
-          origin &&
-          !["http://localhost:" + localPort, "http://127.0.0.1:" + localPort].includes(
-            origin,
-          )
-        )
-          return json(res, 403, { error: "Local requests only." });
+        const allowedOrigins = ["http://localhost:" + localPort, "http://127.0.0.1:" + localPort];
+        if (process.env.MIGUDEX_PUBLIC_ORIGIN) {
+          allowedOrigins.push(new URL(process.env.MIGUDEX_PUBLIC_ORIGIN).origin);
+        }
+        if (origin && !allowedOrigins.includes(origin)) {
+          return json(res, 403, { error: "Origin not allowed." });
+        }
         const data = await body(req);
         if (url.pathname === "/api/recommendations")
           return json(res, 200, require("./scripts/recommendations.cjs").recommend(data));
@@ -251,7 +253,7 @@ async function startServer({ port: listenPort = port, watch = false } = {}) {
   const server = createServer();
   await new Promise((resolve, reject) => {
     server.once("error", reject);
-    server.listen(listenPort, "127.0.0.1", () => {
+    server.listen(listenPort, process.env.MIGUDEX_HOST || "127.0.0.1", () => {
       server.removeListener("error", reject);
       resolve();
     });

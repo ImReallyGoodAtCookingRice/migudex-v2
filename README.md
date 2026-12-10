@@ -18,7 +18,7 @@ Use `npm.cmd` in Windows PowerShell if its execution policy blocks `npm.ps1`. St
 
 ## Play
 
-New profiles open in Miku’s cyan and pink palette. The **Miku mode** switch in each header also selects Victini’s lime and coral palette. Open **Customize** in any header to choose the background. New profiles use **Solid**. **Matte grain** adds a still paper texture, and **Moving grain** adds a slow particle animation. The finish and palette apply across pages and open tabs on the same origin.
+New profiles open in Miku’s cyan and pink palette. The **Miku mode** switch in each header also selects Victini’s lime and coral palette. Open **Customize** in any header to choose the background. New profiles use the **Sakura** scene and **Moving grain**. Saved preferences take precedence. **Matte grain** adds a still paper texture, and **Moving grain** adds a slow particle animation. The finish and palette apply across pages and open tabs on the same origin.
 
 - **Pokédex** groups 1,025 Pokémon by generation, type and favorites. Compare two, read their live move details, change studio scenes or import a collection backup.
 - **Team builder** keeps a six-slot team per format. Open a Pokémon, read a strategy, compare candidate builds, then take a concrete set through Showdown legality and save it to the bench. Switch to **Playthrough** to filter against game, level, available moves and items.
@@ -38,7 +38,7 @@ The [player guide](./migudex/GUIDE.md) covers controls, backups and battle flow.
 | `migudex/theme.js`, `experience.js` | Shared studio scene picker and palette, motion preferences, and the three shared background finishes on all four pages. |
 | `migudex/server.cjs` | Local HTML/assets, versioned React and battle-worker resources, and the existing HTTP API. |
 | `src/worlds.ts`, `src/world-runtime.ts` | Load the visible stage, decode GLBs, manage the WebGL 2 context and adapt the drawing resolution. |
-| `src/observatory.ts`, `src/dex-world.ts`, `src/arena.ts` | Stage lighting and camera, the shared Pokédex card scene and battle effects driven by turn and hit events. |
+| `src/dex-world.ts`, `src/arena.ts` | Stage lighting and camera, the shared Pokédex card scene and battle effects driven by turn and hit events. |
 | `migudex/assets/creative/` | Vite bundles, including the lazy Three.js chunks, local Mona Sans font and its SIL Open Font License. |
 | `migudex/assets/worlds/` | Packed stages, the reflection map and [third-party notices](./migudex/assets/worlds/LICENSES.txt). |
 | `migudex/tests/` | Node unit and contract tests, import/export round trips and Playwright browser tests. |
@@ -50,7 +50,7 @@ HTML includes per-page canonical and Open Graph metadata. The Node server uses i
 
 ## Rebuild the 3D stages
 
-The four animated GLBs and reflection map ship with the app. Normal setup, frontend builds and play use those local files. To change the stage geometry, edit [observatory.py](./scripts/observatory.py) or [arena.py](./scripts/arena.py). To adjust the reflection map, edit [reflections.py](./scripts/reflections.py). Run the following commands from the workspace root after setup.
+The active 3D card and arena features use the shipped local assets. To change the battle stage geometry, edit [arena.py](./scripts/arena.py). To adjust the reflection map, edit [reflections.py](./scripts/reflections.py). Run the following commands from the workspace root after setup.
 
 ```sh
 npm run build:worlds

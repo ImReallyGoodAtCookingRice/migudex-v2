@@ -314,3 +314,101 @@ body.miku-colors .site-theme[aria-checked="true"] i::after { background: var(--f
 .scene-studio .studio-controls { padding-top: .8rem; }
 #miku-studio.scene-studio #miku-encore { display:inline-flex; align-items:center; gap:.6rem; width:auto; min-height:40px; padding:0 .5rem 0 0; margin:0; background:transparent; border:0;color:var(--fx-ink); font:650 .87rem "Migu UI",system-ui,sans-serif; cursor:pointer; }
 #miku-studio.scene-studio #miku-encore img { width:38px;height:38px;object-fit:contain; }
+
+.scene-studio .studio-switch-effect{min-width:0;margin:1.15rem 0 .2rem;padding:.75rem 0 .85rem;border:0;border-top:1px solid var(--fx-edge)}
+.scene-studio .studio-switch-effect legend{float:left;width:100%;margin:0 0 .55rem;padding:0;font:650 .95rem/1.4 "Migu UI",system-ui,sans-serif}
+.studio-switch-options{clear:both;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem}
+.studio-switch-option{position:relative;display:grid;place-items:center;text-align:center;min-height:46px;min-width:0;box-sizing:border-box;padding:.25rem .3rem;border:1px solid var(--fx-edge);border-radius:.75rem;background:color-mix(in srgb,var(--fx-panel) 70%,var(--fx-ground));color:var(--fx-muted);cursor:pointer;font:650 clamp(.74rem,2.5vw,.87rem)/1.25 "Migu UI",system-ui,sans-serif}
+.studio-switch-option:has(:checked){border-color:var(--fx-citron);color:var(--fx-ink);background:color-mix(in srgb,var(--fx-citron) 12%,var(--fx-panel))}
+.studio-switch-option:has(:focus-visible){outline:2px solid var(--fx-citron);outline-offset:2px}
+.scene-studio :is(.studio-switch-option,.studio-finish) input[type="radio"]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.scene-studio .studio-finish-mark{position:absolute;top:.65rem;right:.55rem;width:.95rem;height:.95rem;color:var(--fx-citron);visibility:hidden;pointer-events:none}
+.scene-studio .studio-finish:has(:checked) .studio-finish-mark{visibility:visible}
+.scene-studio .studio-switch-effect + .studio-controls{border-top:1px solid var(--fx-edge)}
+@media(forced-colors:active){.studio-switch-option:has(:checked),.studio-finish:has(:checked){border-color:Highlight}.dex-page .hero-motion #hero-disable{appearance:auto}}
+
+/* Match the Pokédex Sort By reference without replacing native form semantics. */
+body {
+  --control-surface: color-mix(in srgb,var(--fx-panel) 68%,var(--fx-ground));
+  --control-edge: color-mix(in srgb,var(--fx-muted) 36%,transparent);
+  --control-menu: color-mix(in srgb,var(--fx-panel) 87%,var(--fx-ground));
+  --control-active: color-mix(in srgb,var(--fx-citron) 9%,var(--control-menu));
+}
+body :is(select,#strategy-panel select,#compare-sheet select):where(:not([hidden],[multiple],[size])) {
+  min-inline-size:0; max-inline-size:100%; min-block-size:40px; box-sizing:border-box;
+  border:1px solid var(--control-edge); border-radius:10px;
+  background:var(--control-surface); color:var(--fx-ink); color-scheme:dark;
+  padding:.5rem .7rem; font:650 .9rem/1.35 "DM Sans",system-ui,sans-serif;
+}
+body :is(select,#strategy-panel select,#compare-sheet select):where(:not([hidden],[multiple],[size])):is(:hover,:open):not(:disabled) {
+  border-color:var(--fx-citron);
+}
+body :is(select,#strategy-panel select,#compare-sheet select):where(:not([hidden],[multiple],[size])):focus-visible {
+  outline:2px solid var(--fx-citron); outline-offset:2px;
+}
+body :is(select,#strategy-panel select,#compare-sheet select):where(:not([hidden],[multiple],[size])):disabled { opacity:.54; cursor:not-allowed; }
+.dex-page .fancy-select .select-menu {
+  background:var(--control-menu); border-color:color-mix(in srgb,var(--fx-citron) 21%,transparent);
+  border-radius:14px; padding:6px; box-shadow:0 22px 50px #0007;
+}
+.dex-page .fancy-select .select-menu [aria-selected="true"] { color:var(--fx-citron); background:var(--control-active); }
+
+@supports (appearance:base-select) {
+  body :is(select,#strategy-panel select,#compare-sheet select):where(:not([hidden],[multiple],[size])),
+  select:where(:not([hidden],[multiple],[size]))::picker(select) { appearance:base-select; }
+  body select:where(:not([hidden],[multiple],[size]))::picker-icon {
+    content:""; box-sizing:border-box; width:7px; height:7px; flex:0 0 7px;
+    margin:.05rem .25rem 0 auto; border:solid var(--fx-citron);
+    border-width:0 1.5px 1.5px 0; transform:translateY(-2px) rotate(45deg);
+  }
+  body select:open::picker-icon { transform:translateY(2px) rotate(225deg); }
+  body select:where(:not([hidden],[multiple],[size]))::picker(select) {
+    color:var(--fx-ink); background:var(--control-menu);
+    border:1px solid color-mix(in srgb,var(--fx-citron) 21%,transparent);
+    border-radius:14px; box-shadow:0 22px 50px #0007;
+    padding:6px; margin-block:7px; box-sizing:border-box;
+    max-inline-size:calc(100vw - 16px); max-block-size:min(330px,52dvh);
+    scrollbar-width:thin; scrollbar-color:var(--control-edge) transparent;
+  }
+  body select:where(:not([hidden],[multiple],[size])) { counter-reset:migu-menu -1; }
+  body select:where(:not([hidden],[multiple],[size])) option {
+    counter-increment:migu-menu; display:flex; align-items:center; gap:10px; min-block-size:38px;
+    padding:9px 10px; border:0; border-radius:8px; background:transparent; color:var(--fx-ink);
+    font:600 .88rem/1.35 "DM Sans",system-ui,sans-serif;
+    white-space:normal; overflow-wrap:anywhere;
+  }
+  body select:where(:not([hidden],[multiple],[size])) option::before {
+    content:counter(migu-menu,decimal-leading-zero); flex:0 0 2ch;
+    font:.66rem ui-monospace,monospace; color:var(--fx-muted); opacity:.8;
+  }
+  body select:where(:not([hidden],[multiple],[size])) option:checked {
+    background:var(--control-active); color:var(--fx-citron);
+  }
+  body select:where(:not([hidden],[multiple],[size])) option:is(:hover,:focus-visible):not(:disabled) {
+    background:color-mix(in srgb,var(--fx-citron) 16%,var(--control-menu)); color:var(--fx-citron);
+  }
+  body select:where(:not([hidden],[multiple],[size])) option:disabled { opacity:.52; }
+  body select:where(:not([hidden],[multiple],[size])) option::checkmark {
+    content:"✓"; order:1; margin-inline-start:auto; color:var(--fx-citron);
+  }
+}
+/* Same real checkbox everywhere: outline, accent check, visible keyboard focus. */
+body :is(input[type="checkbox"],.hero-motion #hero-disable) {
+  appearance:none; width:.9rem; height:.9rem; flex:0 0 .9rem; box-sizing:border-box;
+  display:inline-grid; place-items:center; vertical-align:middle; margin:0; cursor:inherit;
+  border:1px solid color-mix(in srgb,var(--fx-muted) 75%,transparent); border-radius:.22rem;
+  background:var(--control-surface);
+}
+body :is(input[type="checkbox"],.hero-motion #hero-disable):checked {
+  border-color:var(--fx-citron); background:color-mix(in srgb,var(--fx-citron) 14%,var(--fx-panel));
+}
+body :is(input[type="checkbox"],.hero-motion #hero-disable):checked::before {
+  content:""; width:.43rem; height:.25rem; margin-top:-.08rem;
+  border:solid var(--fx-citron); border-width:0 0 1.5px 1.5px; transform:rotate(-45deg);
+}
+body :is(input[type="checkbox"],.hero-motion #hero-disable):focus-visible { outline:2px solid var(--fx-citron); outline-offset:3px; }
+body input[type="checkbox"]:disabled { opacity:.54; cursor:not-allowed; }
+@media(forced-colors:active) {
+  body :is(input[type="checkbox"],.hero-motion #hero-disable) { appearance:auto; }
+  body :is(input[type="checkbox"],.hero-motion #hero-disable):checked::before { content:none; }
+}
